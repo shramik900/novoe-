@@ -40,6 +40,7 @@ public final class LessonScene3DView extends GLSurfaceView {
             lastX = x; lastY = y; return true;
         }
         if (event.getAction() == MotionEvent.ACTION_UP || event.getAction() == MotionEvent.ACTION_CANCEL) {
+            if (event.getAction() == MotionEvent.ACTION_UP) renderer.nextStep();
             if (getParent() != null) getParent().requestDisallowInterceptTouchEvent(false);
         }
         return true;
@@ -63,6 +64,8 @@ public final class LessonScene3DView extends GLSurfaceView {
         private ShortBuffer indices;
         private int indexCount, program, positionHandle, normalHandle, mvpHandle, modelHandle, colorHandle;
         private volatile float dragX, dragY;
+        private volatile int practiceStep;
+        void nextStep() { practiceStep = (practiceStep + 1) % 4; }
         private float rotationX = -12f, rotationY = 0f;
         private long started;
 
@@ -116,20 +119,18 @@ public final class LessonScene3DView extends GLSurfaceView {
             dragX=0;dragY=0;
             long elapsed=System.currentTimeMillis()-started;
             float bob=(float)Math.sin(elapsed/850.0)*0.07f;
-            float[] color=mainColor();
-            drawSphere(0f,bob,0f,1.12f,rotationX,rotationY,color);
             float phase=(float)(elapsed/950.0);
-            if(subject.contains("биолог")) {
-                // Cell-like composition: nucleus and organelles move within the cell volume.
-                drawSphere((float)Math.cos(phase)*0.48f,0.22f+(float)Math.sin(phase*1.3f)*0.22f,0.45f,0.23f,rotationX,rotationY,new float[]{1f,0.66f,0.28f,1f});
-                drawSphere((float)Math.cos(phase+2.1f)*0.62f,-0.30f,0.18f,0.18f,rotationX,rotationY,new float[]{0.36f,0.82f,0.72f,1f});
-                drawSphere((float)Math.cos(phase+4.2f)*0.40f,0.48f,-0.30f,0.14f,rotationX,rotationY,new float[]{0.96f,0.48f,0.62f,1f});
-            } else {
-                // Floating 3D markers orbit the main object at different depths.
-                drawSphere((float)Math.cos(phase)*1.48f,0.36f,(float)Math.sin(phase)*0.58f,0.22f,rotationX*0.4f,rotationY*1.4f,new float[]{1f,0.66f,0.28f,1f});
-                drawSphere((float)Math.cos(phase+2.1f)*1.40f,-0.36f,(float)Math.sin(phase+2.1f)*0.62f,0.19f,rotationX,rotationY*1.2f,new float[]{0.36f,0.82f,0.72f,1f});
-                drawSphere((float)Math.cos(phase+4.2f)*1.52f,0.08f,(float)Math.sin(phase+4.2f)*0.48f,0.14f,rotationX,rotationY,new float[]{0.96f,0.48f,0.62f,1f});
-            }
+            if(subject.contains("хими")){ drawSphere(0f,bob,0f,0.42f,rotationX,rotationY,new float[]{0.95f,0.43f,0.28f,1f}); for(int i=0;i<3;i++){float q=phase*(0.8f+i*0.25f)+i*2.1f;drawSphere((float)Math.cos(q)*(0.88f+i*0.13f),(float)Math.sin(q)*(0.50f+i*0.10f),(float)Math.sin(q*0.7f)*0.28f,0.105f,rotationX,rotationY,new float[]{0.22f,0.55f,0.98f,1f});}}
+            else if(subject.contains("биолог")){drawSphere(0f,bob,0f,1.05f,rotationX,rotationY,new float[]{0.34f,0.72f,0.58f,0.22f});drawSphere(0f,0.05f,0.08f,0.36f,rotationX,rotationY,new float[]{0.63f,0.43f,0.88f,1f});for(int i=0;i<4;i++){float q=phase+i*1.57f;drawEllipsoid((float)Math.cos(q)*0.62f,(float)Math.sin(q*1.2f)*0.48f,(float)Math.sin(q)*0.48f,0.30f,0.12f,0.15f,rotationX,rotationY,new float[]{0.98f,0.62f,0.28f,1f});}}
+            else if(subject.contains("физик")){float swing=(float)Math.sin(phase*0.8f+practiceStep*0.28f)*0.52f;drawEllipsoid(0f,0.52f,-0.05f,0.045f,0.95f,0.045f,rotationX,rotationY,new float[]{0.38f,0.43f,0.54f,1f});drawSphere(swing,-0.50f,-0.05f,0.27f,rotationX,rotationY,new float[]{0.95f,0.47f,0.25f,1f});drawSphere(0f,1.42f,-0.05f,0.18f,rotationX,rotationY,new float[]{0.28f,0.55f,0.88f,1f});}
+            else if(subject.contains("географ")){drawSphere(0f,bob,0f,1.08f,rotationX,rotationY,new float[]{0.20f,0.48f,0.82f,1f});drawEllipsoid(-0.34f,0.42f,0.72f,0.28f,0.18f,0.08f,rotationX,rotationY,new float[]{0.30f,0.72f,0.43f,1f});drawEllipsoid(0.42f,-0.20f,0.70f,0.20f,0.34f,0.08f,rotationX,rotationY,new float[]{0.30f,0.72f,0.43f,1f});drawEllipsoid(-0.58f,-0.42f,0.36f,0.15f,0.24f,0.07f,rotationX,rotationY,new float[]{0.30f,0.72f,0.43f,1f});}
+            else if(subject.contains("алгеб")||subject.contains("математ")){drawEllipsoid(0f,0f,0f,1.15f,0.025f,0.025f,rotationX,rotationY,new float[]{0.25f,0.34f,0.52f,1f});drawEllipsoid(0f,0f,0f,0.025f,1.12f,0.025f,rotationX,rotationY,new float[]{0.25f,0.34f,0.52f,1f});for(int i=0;i<9;i++){float x=(i-4)*0.22f,y=0.42f*x*x-0.65f;drawSphere(x,y,0.08f,0.075f,rotationX,rotationY,new float[]{0.52f,0.38f,0.91f,1f});}}
+            else {drawSphere(0f,bob,0f,1.12f,rotationX,rotationY,mainColor());for(int i=0;i<3;i++){float q=phase+i*2.1f;drawSphere((float)Math.cos(q)*1.42f,(float)Math.sin(q)*0.45f,(float)Math.sin(q)*0.5f,0.18f,rotationX,rotationY,new float[]{1f,0.66f,0.28f,1f});}}
+        }
+        private void drawEllipsoid(float x,float y,float z,float sx,float sy,float sz,float rx,float ry,float[] color){
+            Matrix.setIdentityM(model,0);Matrix.translateM(model,0,x,y,z);Matrix.rotateM(model,0,rx,1f,0f,0f);Matrix.rotateM(model,0,ry,0f,1f,0f);Matrix.scaleM(model,0,sx,sy,sz);Matrix.multiplyMM(temp,0,view,0,model,0);Matrix.multiplyMM(mvp,0,projection,0,temp,0);
+            GLES20.glUniformMatrix4fv(mvpHandle,1,false,mvp,0);GLES20.glUniformMatrix4fv(modelHandle,1,false,model,0);GLES20.glUniform4fv(colorHandle,1,color,0);
+            vertices.position(0);GLES20.glVertexAttribPointer(positionHandle,3,GLES20.GL_FLOAT,false,24,vertices);GLES20.glEnableVertexAttribArray(positionHandle);vertices.position(3);GLES20.glVertexAttribPointer(normalHandle,3,GLES20.GL_FLOAT,false,24,vertices);GLES20.glEnableVertexAttribArray(normalHandle);indices.position(0);GLES20.glDrawElements(GLES20.GL_TRIANGLES,indexCount,GLES20.GL_UNSIGNED_SHORT,indices);
         }
         private float[] mainColor(){
             if(subject.contains("биолог")) return new float[]{0.32f,0.72f,0.58f,1f};
