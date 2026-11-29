@@ -39,6 +39,25 @@ jobs:
       - name: Run Android lint
         run: gradle --no-daemon -p extracted/znanie3d-android :app:lintDebug :parent:lintDebug -PznaykaGatewayUrl='${{ vars.ZNAYKA_GATEWAY_URL }}'
 
+      - name: Install Maestro CLI
+        run: |
+          curl -Ls "https://get.maestro.mobile.dev" | bash
+          echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
+
+      - name: Run native Android smoke tests
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_2
+          disable-animations: true
+          script: |
+            adb install extracted/znanie3d-android/app/build/outputs/apk/debug/app-debug.apk
+            adb install extracted/znanie3d-android/parent/build/outputs/apk/debug/parent-debug.apk
+            maestro test .maestro/child-smoke.yaml
+            maestro test .maestro/parent-smoke.yaml
+
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
