@@ -67,6 +67,7 @@ try {
         for(const name of names) if(!builtins.has(name) && typeof window[name]!=='function')
           out.missingHandlers.push(id+': missing function '+name);
       }
+      if(document.body.classList.contains('parent-locked')) window.exitParentMode();
       // Exercise the real drawer and bottom navigation links, not just direct screen switching.
       for(const link of document.querySelectorAll('.drawer-link')) {
         const match=(link.getAttribute('onclick')||'').match(/drawerGo\(['"]([^'"]+)['"]\)/);
