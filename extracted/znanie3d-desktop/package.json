@@ -42,7 +42,9 @@
       "target": [
         "AppImage",
         "deb"
-      ]
+      ],
+      "category": "Education",
+      "maintainer": "Знание 3D"
     },
     "extraResources": [
       {
@@ -53,5 +55,6 @@
         ]
       }
     ]
-  }
+  },
+  "homepage": "https://github.com/shramik900/novoe-"
 }
