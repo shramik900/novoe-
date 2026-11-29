@@ -938,18 +938,9 @@ public class MainActivity extends Activity {
     }
 
     private void programs() {
-        heading("Школьная программа","Обзор основных учебных направлений. Содержание можно расширять под учебный план школы.");
-        String[] grades={"1–4 классы","5–6 классы","7–9 классы","10–11 классы"};
-        String[] subjects={"Русский язык • математика • литературное чтение • окружающий мир","Русский язык • литература • математика • история • география • биология • иностранный язык","Алгебра • геометрия • физика • химия • биология • история • обществознание • информатика","Профильная математика • русский язык • физика • химия • биология • история • обществознание • информатика"};
-        for(int i=0;i<grades.length;i++){
-            LinearLayout c=card(); c.addView(label("ШКОЛЬНЫЙ ЭТАП",10,CYAN,true)); space(c,7);
-            c.addView(label(grades[i],18,TEXT,true)); space(c,6); c.addView(label(subjects[i],12,MUTED,false));
-        }
-        LinearLayout extra=card(); extra.addView(label("ВАЖНО О ПРОГРАММАХ",14,TEXT,true)); space(extra,6);
-        extra.addView(label("Это общий ориентир, а не утверждённая программа конкретной страны, школы или класса. Темы, часы и требования нужно сверять с действующим учебным планом.",12,MUTED,false));
-        space(extra,10); Button materials=action("Найти материалы по предметам  ↗",GOLD); extra.addView(materials);
-        materials.setOnClickListener(v->render("tutor"));
+        startActivity(new Intent(this, SchoolProgramActivity.class));
     }
+
     private void teacherHome() {
         heading("Кабинет учителя","Планируй занятия, выдавай задания и следи за результатами класса.");
         LinearLayout hero=column(); hero.setPadding(dp(20),dp(22),dp(20),dp(20));
