@@ -183,11 +183,14 @@ public final class GameWorldActivity extends Activity {
             if(world==0){ // Word workshop: floating letter blocks
                 for(int i=0;i<5;i++){float a=t*24+i*72;draw(cube,(i-2)*.9f,(float)Math.sin(t+i)*.12f,0,.68f,.68f,.68f,0,1,0,a+userRotation,.20f+.12f*i,.48f,.88f);}
                 draw(cube,0,-1.05f,0,4.7f,.18f,1.2f,0,0,0,0,.16f,.24f,.39f);
-            }else if(world==1){ // Laboratory: flask body, neck, liquid and bubbles
-                draw(sphere,0,-.1f,0,1.15f,1.35f,.85f,0,1,0,userRotation+(float)Math.sin(t*35)*3,.34f,.72f,.91f);
-                draw(cube,0,.92f,0,.42f,.9f,.42f,0,0,0,0,.62f,.78f,.91f);
-                for(int i=0;i<6;i++)draw(sphere,(float)Math.sin(t*1.2+i)*.42f,-.5f+(i%3)*.35f,0,.10f,.10f,.10f,0,0,0,0,.35f,.86f,.95f);
-                draw(cube,0,-1.08f,0,3.8f,.16f,1.1f,0,0,0,0,.17f,.25f,.39f);
+            }else if(world==1){ // Physics laboratory: a real 3D pendulum and measurement stand
+                float angle=(float)Math.sin(t*2.2f)*22f+userRotation;
+                draw(cube,0,1.55f,0,1.65f,.16f,.72f,0,0,0,0,.24f,.32f,.48f);
+                draw(cube,0,.78f,0,.075f,1.55f,.075f,0,0,1,angle,.55f,.65f,.78f);
+                float rad=(float)Math.toRadians(angle);
+                draw(sphere,(float)Math.sin(rad)*1.42f,-.68f+(1.42f-(float)Math.cos(rad)*1.42f),0,.34f,.34f,.34f,0,1,0,t*45,.98f,.58f,.22f);
+                draw(cube,0,-1.18f,0,3.6f,.16f,1.0f,0,0,0,0,.17f,.25f,.39f);
+                draw(sphere,0,1.58f,0,.16f,.16f,.16f,0,0,0,0,.42f,.57f,.76f);
             }else if(world==2){ // Biology: cell membrane and organelles
                 draw(sphere,0,0,0,1.65f,1.3f,1.05f,0,1,0,t*8+userRotation,.32f,.76f,.62f);
                 draw(sphere,-.28f,.12f,.62f,.52f,.52f,.42f,0,1,0,t*16,.48f,.35f,.82f);
