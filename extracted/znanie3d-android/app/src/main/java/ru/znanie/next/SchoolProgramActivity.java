@@ -88,19 +88,21 @@ public final class SchoolProgramActivity extends Activity {
         LessonContentCatalog.Lesson lesson=LessonContentCatalog.get(grade,subject,topic);
         new AlertDialog.Builder(this).setTitle(subject+" • "+grade+" класс")
           .setMessage(lesson.render(subject,topic,grade))
-          .setPositiveButton("К игровому тренажёру",(d,w)->launchGame(subject))
+          .setPositiveButton("Открыть 3D-практику",(d,w)->launchGame(subject,topic))
           .setNegativeButton("Закрыть",null).show();
     }
-    private void launchGame(String s){
+    private void launchGame(String s,String topic){
         String game=null;
-        if(s.contains("Алгебра")||s.contains("Матем")){startActivity(new Intent(this,AlgebraBalanceActivity.class));return;}
+        if(s.contains("Алгебра")||s.contains("Матем")){Intent i=new Intent(this,AlgebraBalanceActivity.class);i.putExtra("lesson_subject",s);i.putExtra("lesson_topic",topic);i.putExtra("lesson_grade",grade);startActivity(i);return;}
         if(s.contains("Рус")||s.contains("Татар"))game="language";
         else if(s.contains("Биолог"))game="biology";
         else if(s.contains("Географ"))game="geography";
         else if(s.contains("Истор"))game="history";
         else if(s.contains("Информ"))game="informatics";
-        else if(s.contains("Физ")||s.contains("Хим")||s.contains("Окружа"))game="science";
-        if(game!=null){Intent i=new Intent(this,GameWorldActivity.class);i.putExtra("game",game);startActivity(i);}
+        else if(s.contains("Физ")||s.contains("Хим")||s.contains("Окружа")||s.contains("Естеств"))game="science";
+        else if(s.contains("Литератур")||s.contains("Чтение"))game="language";
+        else if(s.contains("Технолог"))game="informatics";
+        if(game!=null){Intent i=new Intent(this,GameWorldActivity.class);i.putExtra("game",game);i.putExtra("lesson_subject",s);i.putExtra("lesson_topic",topic);i.putExtra("lesson_grade",grade);startActivity(i);}
         else new AlertDialog.Builder(this).setMessage("Интерактивный тренажёр для этого предмета будет добавлен отдельно.")
           .setPositiveButton("Хорошо",null).show();
     }
