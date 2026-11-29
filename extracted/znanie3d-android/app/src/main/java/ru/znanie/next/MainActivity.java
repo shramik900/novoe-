@@ -114,6 +114,8 @@ public class MainActivity extends Activity {
         else if ("teacherTasks".equals(screen)) teacherTasks();
         else if ("teacherClass".equals(screen)) teacherClass();
         else if ("premium".equals(screen)) premium();
+        else if ("olympiads".equals(screen)) olympiads();
+        else if ("programs".equals(screen)) programs();
     }
     private View bottomBar() {
         LinearLayout nav = row(); nav.setGravity(Gravity.CENTER);
@@ -178,6 +180,8 @@ public class MainActivity extends Activity {
         feature("✧","ИИ-помощник","Разбор вопросов и поиск материалов","tutor");
         feature("◔","Твой прогресс","Баллы, достижения и история занятий","progress");
         feature("✦","Знайка Premium","Персональный план, цели и расширенные достижения","premium");
+        feature("🏆","Олимпиады","Тренировочные задачи и подготовка к соревнованиям","olympiads");
+        feature("▤","Школьная программа","Темы и предметы с 1 по 11 класс","programs");
         LinearLayout online=card();
         online.addView(label(isOnline()?"Интернет подключён":"Нет подключения к интернету",15,TEXT,true));
         space(online,5); online.addView(label(isOnline()?"Сетевые функции доступны.":"Проверь Wi‑Fi или мобильную сеть.",12,MUTED,false));
@@ -322,6 +326,34 @@ public class MainActivity extends Activity {
         LinearLayout info=card(); info.addView(label("О СТАТУСЕ PREMIUM",14,TEXT,true)); space(info,6);
         info.addView(label("В этой сборке Premium-функции доступны в демонстрационном режиме. Оплата, подписка и серверная синхронизация пока не подключены.",12,MUTED,false));
     }
+    private void olympiads() {
+        heading("Олимпиады и конкурсы","Тренируйся по направлениям. Здесь представлены учебные тренировки, а не регистрация на официальные соревнования.");
+        String[] names={"Математика","Русский язык","Информатика","Естествознание","Логика и мышление"};
+        String[] desc={"Числовые закономерности, задачи и геометрия","Орфография, грамматика и работа с текстом","Алгоритмы, логика и основы программирования","Природа, физика и окружающий мир","Нестандартные задачи и внимательность"};
+        for(int i=0;i<names.length;i++){
+            final String subject=names[i];
+            LinearLayout c=card(); c.addView(label("ОЛИМПИАДНАЯ ПОДГОТОВКА",10,GOLD,true)); space(c,7);
+            c.addView(label(subject,17,TEXT,true)); space(c,5); c.addView(label(desc[i],12,MUTED,false)); space(c,10);
+            Button b=action("Тренировочный раунд  →",GOLD); c.addView(b);
+            b.setOnClickListener(v->{Toast.makeText(this,"Откроем тренировку: "+subject,Toast.LENGTH_SHORT).show();render("quiz");});
+        }
+        LinearLayout note=card(); note.addView(label("КАК УЧАСТВОВАТЬ В ОФИЦИАЛЬНЫХ ОЛИМПИАДАХ",14,TEXT,true)); space(note,6);
+        note.addView(label("Сроки, правила и регистрация зависят от организатора и региона. Уточняй их у школы и на официальном сайте конкретной олимпиады.",12,MUTED,false));
+    }
+
+    private void programs() {
+        heading("Школьная программа","Обзор основных учебных направлений. Содержание можно расширять под учебный план школы.");
+        String[] grades={"1–4 классы","5–6 классы","7–9 классы","10–11 классы"};
+        String[] subjects={"Русский язык • математика • литературное чтение • окружающий мир","Русский язык • литература • математика • история • география • биология • иностранный язык","Алгебра • геометрия • физика • химия • биология • история • обществознание • информатика","Профильная математика • русский язык • физика • химия • биология • история • обществознание • информатика"};
+        for(int i=0;i<grades.length;i++){
+            LinearLayout c=card(); c.addView(label("ШКОЛЬНЫЙ ЭТАП",10,CYAN,true)); space(c,7);
+            c.addView(label(grades[i],18,TEXT,true)); space(c,6); c.addView(label(subjects[i],12,MUTED,false));
+        }
+        LinearLayout extra=card(); extra.addView(label("ВАЖНО О ПРОГРАММАХ",14,TEXT,true)); space(extra,6);
+        extra.addView(label("Это общий ориентир, а не утверждённая программа конкретной страны, школы или класса. Темы, часы и требования нужно сверять с действующим учебным планом.",12,MUTED,false));
+        space(extra,10); Button materials=action("Найти материалы по предметам  ↗",GOLD); extra.addView(materials);
+        materials.setOnClickListener(v->render("tutor"));
+    }
     private void teacherHome() {
         heading("Кабинет учителя","Планируй занятия, выдавай задания и следи за результатами класса.");
         LinearLayout hero=column(); hero.setPadding(dp(20),dp(22),dp(20),dp(20));
@@ -340,6 +372,8 @@ public class MainActivity extends Activity {
         feature("✎","Конструктор заданий","Создавайте задания и сохраняйте их на устройстве","teacherTasks");
         feature("♙","Мой класс","Код приглашения и управление подключением учеников","teacherClass");
         feature("▤","Материалы урока","Открывайте учебные материалы и поиск по темам","tutor");
+        feature("🏆","Олимпиады","Подборка направлений для подготовки учеников","olympiads");
+        feature("▤","Школьная программа","Обзор тем по классам и предметам","programs");
         LinearLayout note=card(); note.addView(label("ПРОСТРАНСТВО УЧИТЕЛЯ",15,TEXT,true)); space(note,6);
         note.addView(label("Пока класс хранится локально. Для реального подключения учеников с разных устройств понадобится сервер и учётные записи.",12,MUTED,false));
     }
