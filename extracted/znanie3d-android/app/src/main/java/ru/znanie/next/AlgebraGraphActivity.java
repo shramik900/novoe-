@@ -30,7 +30,7 @@ public final class AlgebraGraphActivity extends Activity {
         formula=new TextView(this);formula.setTextSize(19);formula.setTextColor(0xff315a9a);formula.setGravity(Gravity.CENTER);root.addView(formula,new LinearLayout.LayoutParams(-1,dp(42)));
         graph=new GraphView();root.addView(graph,new LinearLayout.LayoutParams(-1,0,1));
         status=new TextView(this);status.setTextSize(14);status.setTextColor(0xff315a9a);status.setPadding(0,dp(8),0,dp(8));root.addView(status);
-        addSlider(root,"Наклон k",0,6,3,true);
+        addSlider(root,"Наклон k",0,6,4,true);
         addSlider(root,"Сдвиг b",0,6,4,false);
         Button verify=new Button(this);verify.setText("Проверить точку на графике");verify.setAllCaps(false);root.addView(verify);
         verify.setOnClickListener(v->{if(AlgebraGraphMath.isOnGraph(pointX,pointY,k,b)){status.setText("Верно! Точка лежит на графике функции.");verify.setText("Задание выполнено ✓");}else status.setText("Пока неверно. При x="+fmt(pointX)+" значение функции y="+fmt(k*pointX+b)+".");});
