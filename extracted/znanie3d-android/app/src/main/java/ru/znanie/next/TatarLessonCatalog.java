@@ -15,6 +15,10 @@ public final class TatarLessonCatalog {
         String t = topic.toLowerCase(java.util.Locale.ROOT);
         boolean state = TatarProgramProfile.STATE_LANGUAGE.equals(variant);
         boolean nativeTatar = TatarProgramProfile.NATIVE_TATAR.equals(variant);
+        if (nativeTatar) {
+            LessonContentCatalog.Lesson imported = TatarCourseCatalog.get(grade, subject, topic);
+            if (imported != null) return imported;
+        }
 
         if (s.contains("татар") && !s.contains("литератур")) {
             if (t.contains("әлифба") || t.contains("аваз") || t.contains("хәреф")) {
@@ -126,6 +130,14 @@ public final class TatarLessonCatalog {
             }
         }
         return null;
+    }
+
+
+    public static String[] topicTitles(int grade, String subject, String variant) {
+        if (TatarProgramProfile.NATIVE_TATAR.equals(variant)) {
+            return TatarCourseCatalog.topicTitles(grade, subject);
+        }
+        return CurriculumCatalog.topics(grade, subject);
     }
 
     private static LessonContentCatalog.Lesson lesson(String o,String e,String k,String w,String p,String a,String c) {
