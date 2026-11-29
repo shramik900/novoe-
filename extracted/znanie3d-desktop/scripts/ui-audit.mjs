@@ -5,7 +5,7 @@ import { pathToFileURL } from 'node:url';
 
 const root = path.resolve(process.cwd(), 'extracted/znanie3d-android/app/src/main/assets');
 const html = path.join(root, 'index.html');
-const screens = ['home','school','classes','exams','games','errors','settings','character','curriculum','world','subjects','lessons','rewards','shop','quiz','olymp','glossary','notebook','chat','parent'];
+const screens = ['home','school','classes','exams','games','errors','settings','character','curriculum','world','subjects','lessons','rewards','shop','quiz','olymp','ticketCatalog','competitionSubjectPage','glossary','notebook','chat','parent'];
 const viewports = [
   {name:'small-android',width:320,height:640},
   {name:'android-compact',width:360,height:800},
@@ -29,6 +29,12 @@ try {
     await page.waitForTimeout(100);
     const results = await page.evaluate(async (screenIds) => {
       const out = {screens:[], overflows:[], badControls:[], missingHandlers:[]};
+      const bankAudit=typeof window.validateQuestionBanks==='function'?window.validateQuestionBanks():null;
+      if(!bankAudit) out.screens.push('question bank validator is not available');
+      else {
+        out.bankAudit={total:bankAudit.total,structuralErrors:bankAudit.issues.length,possibleExactDuplicates:bankAudit.duplicates.length,issueDetails:bankAudit.issues,duplicateDetails:bankAudit.duplicates};
+        if(bankAudit.issues.length) out.screens.push('question bank structural errors: '+bankAudit.issues.length);
+      }
       window.prompt=()=> '1234'; window.alert=()=>{}; window.confirm=()=>true;
       const viewportWidth=document.documentElement.clientWidth;
       const builtins=new Set(['if','for','while','switch','function','alert','confirm','prompt','setTimeout','setInterval','clearTimeout','clearInterval','parseInt','parseFloat','String','Number','Math','Date','JSON','Array','Object','Boolean','RegExp','encodeURIComponent','decodeURIComponent']);
@@ -100,6 +106,62 @@ try {
           if(!document.querySelector('#question')?.textContent.trim()) out.screens.push('quiz next action did not keep question view');
         }
       } catch(e) { out.screens.push('quiz interaction: '+e.message); }
+      // Exercise the syllabus selector and ensure its class heading/topics stay in sync.
+      try {
+        const previousGrade=document.querySelector('#gradeSelect')?.value||'1';
+        window.renderCurriculum();
+        window.show('curriculum');
+        window.changeSyllabusGrade('5');
+        if(document.querySelector('#syllabusGrade')?.value!=='5') out.screens.push('syllabus grade selector did not update to grade 5');
+        if(!document.querySelector('#curriculumContent')?.textContent.includes('5 класс')) out.screens.push('syllabus heading did not refresh for grade 5');
+        if(!document.querySelector('#syllabusTopics .syllabus-topic')) out.screens.push('syllabus topics did not render');
+        window.changeSyllabusGrade('11');
+        if(document.querySelector('#syllabusGrade')?.value!=='11') out.screens.push('syllabus grade selector did not update to grade 11');
+        window.changeGrade(previousGrade);
+      } catch(e) { out.screens.push('syllabus interaction: '+e.message); }
+      // Exercise school and olympiad ticket catalog navigation and the 20-question lock.
+      try {
+        window.openTicketCatalog('math','school');
+        const tiles=document.querySelectorAll('#ticketGrid button');
+        if(tiles.length!==1000) out.screens.push('ticket catalog did not render 1000 ticket slots');
+        const mathCount=window.qsFor('math').length;
+        if(mathCount<20 && tiles[0] && !tiles[0].disabled) out.screens.push('incomplete school ticket was not locked');
+        if(mathCount<20) {
+          window.startTicket(0,'math');
+          if(document.querySelector('#ticketCatalog')?.classList.contains('active')===false) out.screens.push('incomplete ticket unexpectedly opened');
+        }
+        window.show('olymp');
+        window.renderOlympiadCatalog();
+        window.showCompetitionSubjects('zainsk-school');
+        if(!document.querySelector('#competitionSubjectList')?.textContent.includes('Математика')) out.screens.push('olympiad subject list did not render');
+        window.openTicketCatalog('math','olympiad','zainsk-school');
+        if(!document.querySelector('#ticketCatalogTitle')?.textContent.includes('Олимпиадные билеты')) out.screens.push('olympiad ticket catalog title is incorrect');
+        window.show('home');
+      } catch(e) { out.screens.push('ticket catalog interaction: '+e.message); }
+      // Exercise the full-screen draft: question preview, text persistence, eraser mode and cleanup on ticket exit.
+      try {
+        window.startQuiz('math','UI audit draft');
+        window.openQuestionDraft();
+        const qText=document.querySelector('#question')?.textContent||'';
+        if(document.querySelector('#draftQuestionPreview b')?.textContent!==qText) out.screens.push('draft does not show the current question');
+        const draft=document.querySelector('#questionDraft');
+        draft.value='audit scratch note';
+        window.saveQuestionDraft();
+        const key=window.questionDraftKey();
+        if(JSON.parse(localStorage.getItem(key)||'null')!=='audit scratch note') out.screens.push('draft text was not saved');
+        window.setQuestionInkMode('erase');
+        if(!document.querySelector('#inkEraserBtn')?.classList.contains('active')) out.screens.push('draft eraser mode did not activate');
+        window.minimizeQuestionDraft();
+        draft.value='';
+        window.renderQ();
+        window.openQuestionDraft();
+        if(draft.value!=='audit scratch note') out.screens.push('draft text did not restore after reopening');
+        const sessionPrefix=key.replace(/_[0-9]+$/,'_');
+        localStorage.setItem(sessionPrefix+'1',JSON.stringify('second question note'));
+        localStorage.setItem(sessionPrefix+'1_ink',JSON.stringify([{points:[[0.1,0.1]],mode:'pen'}]));
+        window.show('home');
+        if(Object.keys(localStorage).some(k=>k.startsWith(sessionPrefix))) out.screens.push('draft data remained after leaving the ticket');
+      } catch(e) { out.screens.push('draft interaction: '+e.message); }
       // Check generated lab controls too; these are built dynamically after the first page load.
       try {
         for(const key of ['math','rus','phys','chem','hist','info']) {
@@ -122,6 +184,7 @@ try {
       }
       return out;
     }, screens);
+    if(viewport.name==='small-android' && results.bankAudit) console.log('Question bank audit: '+JSON.stringify(results.bankAudit));
     for(const key of ['screens','overflows','badControls','missingHandlers']) {
       if(results[key].length) failures.push({viewport:viewport.name,check:key,details:results[key]});
     }

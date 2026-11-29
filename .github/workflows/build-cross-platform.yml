@@ -1,6 +1,8 @@
 name: Build and verify Android + desktop
 
 on:
+  push:
+    branches: [feature/znayka-school-subjects-olympiads-flow]
   pull_request:
     branches: [main]
   workflow_dispatch:
