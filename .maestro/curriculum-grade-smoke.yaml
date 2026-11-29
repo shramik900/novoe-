@@ -17,7 +17,7 @@ appId: ru.znanie.next
 - assertVisible: "ОБЪЯСНЕНИЕ"
 - assertVisible: "РАЗОБРАННЫЙ ПРИМЕР"
 - assertVisible: "ОТВЕТ И РАЗБОР"
-- assertVisible: "СТАТУС МАТЕРИАЛА"
+- assertVisible: "МАТЕРИАЛ ПРОХОДИТ ПРОВЕРКУ"
 - assertVisible: "x=4"
 - assertVisible: "Открыть 3D-практику"
 - tapOn: "Открыть 3D-практику"
