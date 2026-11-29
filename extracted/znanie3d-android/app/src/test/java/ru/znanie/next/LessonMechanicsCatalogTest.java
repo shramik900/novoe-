@@ -44,4 +44,14 @@ public class LessonMechanicsCatalogTest {
         assertNull(LessonMechanicsCatalog.resolve(
             1, "Музыка", "Пение и ритм"));
     }
+
+    @Test
+    public void mapsChemistryAtomicStructureToAtomBuilder() {
+        LessonMechanicsCatalog.Profile p = LessonMechanicsCatalog.resolve(
+            8, "Химия", "Строение атома. Протоны и электроны");
+        assertNotNull(p);
+        assertEquals("chemistry", p.mode);
+        assertEquals(0, p.mechanicRound);
+        assertTrue(p.instruction.toLowerCase().contains("протон"));
+    }
 }
