@@ -95,9 +95,17 @@ public final class GameMechanicsPanel {
           for(int i=0;i<names.length;i++){float x=w*(.2f+i*.3f),y=h*.84f;p.setColor(placed[i]?0xffb5c3d3:0xff5876df);c.drawRoundRect(new RectF(x-dp(getContext(),47),y-dp(getContext(),20),x+dp(getContext(),47),y+dp(getContext(),20)),12,12,p);p.setColor(Color.WHITE);p.setTextSize(dp(getContext(),9));c.drawText(placed[i]?"ГОТОВО":names[i],x,y+dp(getContext(),4),p);}
           p.setColor(INK);p.setTextSize(dp(getContext(),12));c.drawText("Перетащи органоид к подходящей зоне",w/2,h*.97f,p);
         }
-        @Override public boolean onTouchEvent(MotionEvent e){if(e.getAction()!=MotionEvent.ACTION_UP)return true;float x=e.getX(),y=e.getY(),w=getWidth(),h=getHeight();
-          if(y>h*.73f){int i=Math.round((x/w*3)-.5f);if(i>=0&&i<names.length&&!placed[i])selected=i;}
-          else if(selected>=0){float dx=x/w-tx[selected],dy=y/h-ty[selected];if(Math.sqrt(dx*dx+dy*dy)<.23){placed[selected]=true;count++;selected=-1;invalidate();if(count==names.length)done.run();}else{selected=-1;invalidate();}}
+        @Override public boolean onTouchEvent(MotionEvent e){
+          float x=e.getX(),y=e.getY(),w=getWidth(),h=getHeight();
+          if(e.getAction()==MotionEvent.ACTION_DOWN){
+            if(y>h*.73f){int i=Math.round((x/w*3)-.5f);if(i>=0&&i<names.length&&!placed[i])selected=i;}
+            return true;
+          }
+          if(e.getAction()==MotionEvent.ACTION_UP&&selected>=0){
+            float dx=x/w-tx[selected],dy=y/h-ty[selected];
+            if(Math.sqrt(dx*dx+dy*dy)<.23){placed[selected]=true;count++;selected=-1;invalidate();if(count==names.length)done.run();}
+            else{selected=-1;invalidate();}
+          }
           return true;
         }
     }
