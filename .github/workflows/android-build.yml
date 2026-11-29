@@ -2,7 +2,7 @@ name: Android build and APK
 
 on:
   push:
-    branches: [main, feature/znayka-premium-redesign, feature/znayka-native-premium, feature/znayka-cloud-gateway, feature/znayka-module-port, feature/znayka-free-cloudflare-gateway, feature/znayka-school-subjects-olympiads-flow]
+    branches: [main, feature/znayka-premium-redesign, feature/znayka-native-premium, feature/znayka-cloud-gateway, feature/znayka-module-port, feature/znayka-free-cloudflare-gateway, feature/znayka-school-subjects-olympiads-flow, feature/znayka-split-parent-app]
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -34,12 +34,14 @@ jobs:
           gradle-version: '8.9'
 
       - name: Build Android debug APK
-        run: gradle --no-daemon -p extracted/znanie3d-android :app:assembleDebug -PznaykaGatewayUrl='${{ vars.ZNAYKA_GATEWAY_URL }}'
+        run: gradle --no-daemon -p extracted/znanie3d-android :app:assembleDebug :parent:assembleDebug -PznaykaGatewayUrl='${{ vars.ZNAYKA_GATEWAY_URL }}'
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: znanie3d-debug-apk
-          path: extracted/znanie3d-android/app/build/outputs/apk/debug/*.apk
+          name: znayka-and-parent-debug-apks
+          path: |
+            extracted/znanie3d-android/app/build/outputs/apk/debug/*.apk
+            extracted/znanie3d-android/parent/build/outputs/apk/debug/*.apk
           if-no-files-found: error
           retention-days: 14
