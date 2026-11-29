@@ -1,6 +1,8 @@
 package ru.znanie.next;
 
 import android.app.Activity;
+import android.app.AlertDialog;
+import android.widget.PopupWindow;
 import android.content.Context;
 import android.content.Intent;
 import android.graphics.Color;
@@ -47,6 +49,7 @@ public class MainActivity extends Activity {
     private int taskCount;
     private boolean premiumEnabled;
     private String quizSubject = "Математика";
+    private int nativeCardIndex = 0;
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
@@ -98,7 +101,13 @@ public class MainActivity extends Activity {
         root.setPadding(dp(18), dp(12), dp(18), dp(8));
         setContentView(root);
         LinearLayout header = row();
+        TextView menu = label("☰", 25, GOLD, true);
+        menu.setGravity(Gravity.CENTER);
+        menu.setBackground(shape(PANEL2,14,Color.rgb(48,65,101)));
+        header.addView(menu,new LinearLayout.LayoutParams(dp(46),dp(44)));
+        menu.setOnClickListener(v -> openSideMenu(menu));
         TextView brand = label("✦  ЗНАЙКА", 19, TEXT, true);
+        brand.setPadding(dp(12),0,0,0);
         header.addView(brand, new LinearLayout.LayoutParams(0,dp(48),1));
         TextView net = label((isOnline() ? "● В СЕТИ" : "○ НЕТ СЕТИ"), 10, isOnline()?CYAN:MUTED, true);
         net.setPadding(dp(10),dp(8),dp(10),dp(8)); net.setBackground(shape(PANEL2,18,0));
@@ -121,6 +130,173 @@ public class MainActivity extends Activity {
         else if ("olympiads".equals(screen)) olympiads();
         else if ("programs".equals(screen)) programs();
         else if ("parent".equals(screen)) parentCabinet();
+        else if ("fgos".equals(screen)) fgos();
+        else if ("cards".equals(screen)) cards();
+        else if ("notebook".equals(screen)) notebook();
+        else if ("homework".equals(screen)) homework();
+    }
+    private void openSideMenu(View anchor) {
+        LinearLayout panel = column();
+        panel.setBackground(shape(BG,0,Color.rgb(55,75,116)));
+        panel.setPadding(dp(16),dp(18),dp(12),dp(16));
+        panel.addView(label("✦  ЗНАЙКА",20,TEXT,true));
+        space(panel,4);
+        panel.addView(label(student+" • "+roleName(),11,MUTED,false));
+        space(panel,16);
+        ScrollView scroll = new ScrollView(this);
+        LinearLayout entries = column();
+        String[][] items = {
+            {"⌂","Главная","home",""},
+            {"▤","Учебник ФГОС","fgos",""},
+            {"🎮","Обучающие карточки 3D","cards",""},
+            {"▦","Предметы и тренажёры","learn",""},
+            {"🏆","Олимпиады","olympiads",""},
+            {"📐","Школьная программа","programs",""},
+            {"📝","Домашние задания","homework","tasks"},
+            {"📒","Блокнот ошибок","notebook","notes"},
+            {"✧","ИИ-помощник","tutor",""},
+            {"◔","Мой прогресс","progress",""},
+            {"👨‍👩‍👧","Родительский кабинет","parent",""},
+            {"👨‍🏫","Кабинет учителя","teacherTasks",""},
+            {"⭐","Знайка Premium","premium",""},
+            {"⚙","Профиль и настройки","profile",""}
+        };
+        PopupWindow[] holder = new PopupWindow[1];
+        for(String[] item:items) {
+            if ("parent".equals(item[2]) && !"parent".equals(role) && !"student".equals(role)) continue;
+            if ("teacherTasks".equals(item[2]) && !"teacher".equals(role)) continue;
+            LinearLayout line=row();
+            line.setPadding(dp(9),dp(12),dp(9),dp(12));
+            TextView icon=label(item[0],19,GOLD,true);
+            line.addView(icon,new LinearLayout.LayoutParams(dp(34),-2));
+            line.addView(label(item[1],14,TEXT,true),new LinearLayout.LayoutParams(0,-2,1));
+            String badgeText="";
+            if("tasks".equals(item[3])) badgeText=String.valueOf(taskCount);
+            if("notes".equals(item[3])) badgeText=String.valueOf(readNotes().length());
+            if(!badgeText.isEmpty()) {
+                TextView badge=label(badgeText,11,GOLD,true);
+                badge.setGravity(Gravity.CENTER);
+                badge.setPadding(dp(9),dp(5),dp(9),dp(5));
+                badge.setBackground(shape(PANEL2,14,0));
+                line.addView(badge);
+            }
+            line.setOnClickListener(v->{if(holder[0]!=null)holder[0].dismiss();render(item[2]);});
+            entries.addView(line);
+            View divider=new View(this); divider.setBackgroundColor(Color.rgb(37,52,82));
+            entries.addView(divider,new LinearLayout.LayoutParams(-1,dp(1)));
+        }
+        scroll.addView(entries);
+        panel.addView(scroll,new LinearLayout.LayoutParams(dp(286),0,1));
+        panel.addView(label("Учись • исследуй • достигай",10,MUTED,false));
+        PopupWindow popup=new PopupWindow(panel,dp(310),-1,true);
+        holder[0]=popup;
+        popup.setBackgroundDrawable(shape(BG,0,0));
+        popup.setOutsideTouchable(true);
+        popup.setElevation(dp(18));
+        popup.showAtLocation(root,Gravity.LEFT|Gravity.TOP,0,0);
+    }
+    private String roleName() {
+        if("teacher".equals(role)) return "Учитель";
+        if("parent".equals(role)) return "Родитель";
+        return "Ученик";
+    }
+    private JSONArray readNotes() {
+        try { return new JSONArray(prefs.getString("error_notes","[]")); }
+        catch(Exception e) { return new JSONArray(); }
+    }
+    private void saveMistake(NativeContent.Question q) {
+        JSONArray notes=readNotes();
+        notes.put(q.subject+": "+q.question+" Ответ: "+q.answer);
+        prefs.edit().putString("error_notes",notes.toString()).apply();
+    }
+    private void fgos() {
+        heading("Учебник ФГОС","Подборка заданий с подсказками и объяснениями. Материалы можно проходить офлайн.");
+        String[] subjects={"ОБЗР","ИЗО","Музыка","Технология","Экология","Математика","Химия","Информатика","Физика","Русский язык","География","Биология"};
+        for(String subject:subjects) {
+            int count=0;
+            for(NativeContent.Question q:NativeContent.FGOS) if(q.subject.equals(subject)) count++;
+            LinearLayout c=card();
+            c.addView(label("ФГОС • ПРЕДМЕТ",10,CYAN,true)); space(c,5);
+            c.addView(label(subject,16,TEXT,true)); space(c,4);
+            c.addView(label(count+" подготовленных заданий в локальной подборке",11,MUTED,false));
+            Button open=action("Открыть тренажёр  →",GOLD); c.addView(open);
+            open.setOnClickListener(v->{nativeCardIndex=0;runNativeCards(subject);});
+        }
+        LinearLayout info=card();
+        info.addView(label("О содержании",14,TEXT,true)); space(info,5);
+        info.addView(label("Это начальная нативная подборка из проверяемых уникальных вопросов, а не обещание 1000 уникальных билетов. Содержание можно расширять по классам и темам.",12,MUTED,false));
+    }
+    private void cards() {
+        heading("Обучающие карточки 3D","Карточки с вопросом, подсказкой и разбором ответа.");
+        LinearLayout c=card();
+        c.addView(label("ТРЕНАЖЁР ЗНАЙКИ",10,CYAN,true)); space(c,8);
+        c.addView(label("Выбери предмет — пройди серию заданий и сохрани сложные вопросы в блокнот ошибок.",13,MUTED,false));
+        space(c,12);
+        Button start=action("Начать смешанную тренировку  →",GOLD); c.addView(start);
+        start.setOnClickListener(v->{nativeCardIndex=0;runNativeCards(null);});
+        space(page,4);
+        for(String subject:new String[]{"Математика","Русский язык","Информатика","ОБЗР","Экология","Физика"}) {
+            Button b=action(subject,PANEL2); b.setTextColor(TEXT);
+            LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,dp(46)); p.bottomMargin=dp(8); page.addView(b,p);
+            b.setOnClickListener(v->{nativeCardIndex=0;runNativeCards(subject);});
+        }
+    }
+    private void runNativeCards(String subject) {
+        java.util.ArrayList<NativeContent.Question> deck=new java.util.ArrayList<>();
+        for(NativeContent.Question q:NativeContent.FGOS) if(subject==null || q.subject.equals(subject)) deck.add(q);
+        if(deck.isEmpty()){Toast.makeText(this,"Для этого предмета материалы добавляются",Toast.LENGTH_SHORT).show();render("fgos");return;}
+        if(nativeCardIndex>=deck.size()) {Toast.makeText(this,"Тренировка завершена!",Toast.LENGTH_LONG).show();render("progress");return;}
+        NativeContent.Question q=deck.get(nativeCardIndex);
+        heading("Карточка "+(nativeCardIndex+1)+" из "+deck.size(),q.subject+" • "+points+" баллов");
+        LinearLayout c=card();
+        c.addView(label("ВОПРОС",10,GOLD,true)); space(c,10);
+        c.addView(label(q.question,19,TEXT,true)); space(c,12);
+        TextView hint=label("💡 Подсказка: "+q.hint,12,CYAN,false);
+        hint.setVisibility(View.GONE); c.addView(hint);
+        Button showHint=action("Показать подсказку",PANEL2); showHint.setTextColor(TEXT); c.addView(showHint);
+        showHint.setOnClickListener(v->hint.setVisibility(View.VISIBLE));
+        space(c,10);
+        for(String option:q.options) {
+            Button answer=action(option,PANEL2); answer.setTextColor(TEXT);
+            LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,dp(48)); p.bottomMargin=dp(7); c.addView(answer,p);
+            answer.setOnClickListener(v->{
+                boolean ok=q.answer.equals(option);
+                if(ok) {
+                    points+=10; completed++;
+                    prefs.edit().putInt("points",points).putInt("completed",completed).apply();
+                    CloudSyncClient.sendProgress(this,student,points,completed);
+                } else saveMistake(q);
+                new AlertDialog.Builder(this).setTitle(ok?"Верно! +10 баллов":"Добавлено в блокнот ошибок")
+                    .setMessage(q.explanation+"\n\nПравильный ответ: "+q.answer)
+                    .setPositiveButton(nativeCardIndex+1>=deck.size()?"Завершить":"Следующая карточка",(d,w)->{nativeCardIndex++;runNativeCards(subject);})
+                    .setNegativeButton("В блокнот",(d,w)->render("notebook")).show();
+            });
+        }
+    }
+    private void notebook() {
+        JSONArray notes=readNotes();
+        heading("Блокнот ошибок","Сложные вопросы сохраняются здесь, чтобы к ним можно было вернуться.");
+        LinearLayout add=card();
+        EditText note=new EditText(this); note.setTextColor(TEXT); note.setHintTextColor(MUTED);
+        note.setHint("Добавить личную заметку…"); note.setMinLines(2); note.setGravity(Gravity.TOP);
+        note.setPadding(dp(12),dp(10),dp(12),dp(10)); note.setBackground(shape(BG,14,Color.rgb(67,88,133)));
+        add.addView(note); space(add,8);
+        Button save=action("Сохранить заметку",GOLD); add.addView(save);
+        save.setOnClickListener(v->{String value=note.getText().toString().trim();if(value.isEmpty()){note.setError("Напиши заметку");return;}JSONArray a=readNotes();a.put(value);prefs.edit().putString("error_notes",a.toString()).apply();render("notebook");});
+        LinearLayout list=card();
+        list.addView(label("ЗАПИСИ • "+notes.length(),15,TEXT,true)); space(list,8);
+        if(notes.length()==0) list.addView(label("Пока нет ошибок и заметок. Ошибочные ответы из карточек будут сохраняться автоматически.",12,MUTED,false));
+        for(int i=notes.length()-1;i>=0;i--) list.addView(label("• "+notes.optString(i),13,TEXT,false));
+        if(notes.length()>0) {space(page,2);Button clear=action("Очистить блокнот",PANEL2);clear.setTextColor(TEXT);page.addView(clear);clear.setOnClickListener(v->new AlertDialog.Builder(this).setTitle("Очистить блокнот?").setMessage("Все локальные записи будут удалены.").setNegativeButton("Отмена",null).setPositiveButton("Очистить",(d,w)->{prefs.edit().putString("error_notes","[]").apply();render("notebook");}).show());}
+    }
+    private void homework() {
+        heading("Домашние задания","Список заданий, сохранённых в кабинете учителя на этом устройстве.");
+        if(taskCount==0) {LinearLayout empty=card();empty.addView(label("Пока заданий нет",17,TEXT,true));space(empty,6);empty.addView(label("Учитель может создать задание в кабинете преподавателя. Назначение на другие устройства появится после серверной интеграции класса.",12,MUTED,false));}
+        for(int i=taskCount;i>=1;i--) {
+            LinearLayout c=card();c.addView(label("ЗАДАНИЕ №"+i,10,GOLD,true));space(c,5);
+            c.addView(label(prefs.getString("task_"+i,"Задание"),16,TEXT,true));space(c,5);
+            c.addView(label(prefs.getString("task_details_"+i,""),12,MUTED,false));
+        }
     }
     private View bottomBar() {
         LinearLayout nav = row(); nav.setGravity(Gravity.CENTER);
