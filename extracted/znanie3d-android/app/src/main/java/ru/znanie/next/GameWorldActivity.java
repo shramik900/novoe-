@@ -103,9 +103,17 @@ public final class GameWorldActivity extends Activity {
     private Task task(){return TASKS[indexOf(mode)][round%3];}
     private void showTask(){
         if(round>=3){finishLevel();return;}
-        Task t=task();prompt.setText("ЗАДАНИЕ "+(round+1)+"  •  "+t.prompt);
+        Task t=task();
         score.setText("⭐ "+correct+"  •  Прогресс "+round+"/3");
         choices.removeAllViews();
+        if("science".equals(mode)||"biology".equals(mode)||"geography".equals(mode)||"history".equals(mode)||"informatics".equals(mode)){
+            prompt.setText(GameMechanicsPanel.prompt(mode,round));
+            View mechanic=GameMechanicsPanel.create(this,mode,round,grade,()->mechanicDone());
+            choices.addView(mechanic,new LinearLayout.LayoutParams(-1,-2));
+            feedback.setText("Выполни опыт или практическое действие. Модель показывает результат.");
+            return;
+        }
+        prompt.setText("ЗАДАНИЕ "+(round+1)+"  •  "+t.prompt);
         if(wordMode && round==0){
             builtWord.setLength(0);
             TextView assembled=text("Собрано: —",16,BLUE,true);assembled.setPadding(dp(8),dp(10),dp(8),dp(10));choices.addView(assembled);
@@ -127,6 +135,16 @@ public final class GameWorldActivity extends Activity {
             }
         }
         feedback.setText("Выполни действие и проверь результат. После каждого шага будет объяснение.");
+    }
+    private void mechanicDone(){
+        correct++;
+        prefs.edit().putInt("points",prefs.getInt("points",0)+10).apply();
+        score.setText("⭐ "+correct+"  •  Прогресс "+(round+1)+"/3");
+        feedback.setText("✓ Отлично! Практическое задание выполнено. +10 баллов.");
+        feedback.setTextColor(0xff16865c);
+        Button next=new Button(this);next.setText(round==2?"Завершить мир":"Следующий этап →");next.setAllCaps(false);next.setTextColor(Color.WHITE);next.setBackground(bg(BLUE,15));
+        choices.addView(next,new LinearLayout.LayoutParams(-1,dp(48)));
+        next.setOnClickListener(v->{round++;showTask();});
     }
     private void check(String choice){
         Task t=task();boolean ok=t.answer.equalsIgnoreCase(choice.trim());
