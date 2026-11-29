@@ -83,6 +83,20 @@
         @Override public boolean performClick(){super.performClick();return true;}
     }
 
+    private String learningModeForSubject(String subject) {
+        String s=subject==null?"":subject.toLowerCase(java.util.Locale.ROOT);
+        if(s.contains("математ")||s.contains("алгеб")||s.contains("геометр"))return "math";
+        if(s.contains("рус")||s.contains("татар")||s.contains("язык"))return "language";
+        if(s.contains("литератур"))return "literature";
+        if(s.contains("хими")||s.contains("окружа")||s.contains("естеств"))return "science";
+        if(s.contains("биолог")||s.contains("эколог"))return "biology";
+        if(s.contains("географ"))return "geography";
+        if(s.contains("истор"))return "history";
+        if(s.contains("информ"))return "informatics";
+        if(s.contains("физ"))return "physics";
+        return "science";
+    }
+
     private void runNativeCards(String subject) {
         java.util.ArrayList<NativeContent.Question> deck=new java.util.ArrayList<>();
         for(NativeContent.Question q:NativeContent.FGOS) if(subject==null || q.subject.equals(subject)) deck.add(q);
@@ -96,7 +110,7 @@
             lab.setTextColor(Color.rgb(42,112,166)); c.addView(lab);
             lab.setOnClickListener(v->render("chemistryLab")); space(c,8);
         }
-        c.addView(new SubjectAnimationView(this,q.subject),new LinearLayout.LayoutParams(-1,dp(112)));
+        c.addView(new Learning3DView(this,learningModeForSubject(q.subject)),new LinearLayout.LayoutParams(-1,dp(150)));
         space(c,10);
         c.addView(label("ВОПРОС",10,GOLD,true)); space(c,10);
         c.addView(label(q.question,19,TEXT,true)); space(c,12);
@@ -524,7 +538,7 @@
             lab.setTextColor(Color.rgb(42,112,166)); c.addView(lab);
             lab.setOnClickListener(v->render("chemistryLab"));
         }
-        c.addView(new SubjectAnimationView(this,quizSubject),new LinearLayout.LayoutParams(-1,dp(112)));
+        c.addView(new Learning3DView(this,learningModeForSubject(quizSubject)),new LinearLayout.LayoutParams(-1,dp(150)));
         space(c,12);
         c.addView(label(question,20,TEXT,true)); space(c,14);
         for(String option:options) {
