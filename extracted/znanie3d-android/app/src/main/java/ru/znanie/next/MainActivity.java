@@ -51,6 +51,8 @@ public class MainActivity extends Activity {
     private String quizSubject = "Математика";
     private String selectedHomeSubject = "Математика";
     private int nativeCardIndex = 0;
+    private String selectedLearningGame = "math";
+    private int learningGameStep = 0;
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
@@ -323,7 +325,7 @@ public class MainActivity extends Activity {
         void reset(){step=0;invalidate();}
         @Override protected void onAttachedToWindow(){super.onAttachedToWindow();animator=android.animation.ValueAnimator.ofFloat(0f,6.28318f);animator.setDuration(3200);animator.setRepeatCount(android.animation.ValueAnimator.INFINITE);animator.addUpdateListener(a->{phase=(Float)a.getAnimatedValue();invalidate();});animator.start();}
         @Override protected void onDetachedFromWindow(){if(animator!=null){animator.cancel();animator=null;}super.onDetachedFromWindow();}
-        private void sphere(android.graphics.Canvas c,float x,float y,float r,int color){paint.setShader(new android.graphics.RadialGradient(x-r*.35f,y-r*.4f,new float[]{0f,.65f,1f},new int[]{Color.WHITE,color,Color.rgb(35,55,90)},null,android.graphics.Shader.TileMode.CLAMP));c.drawCircle(x,y,r,paint);paint.setShader(null);}
+        private void sphere(android.graphics.Canvas c,float x,float y,float r,int color){paint.setShader(new android.graphics.RadialGradient(x-r*.35f,y-r*.4f,r,new int[]{Color.WHITE,color,Color.rgb(35,55,90)},new float[]{0f,.65f,1f},android.graphics.Shader.TileMode.CLAMP));c.drawCircle(x,y,r,paint);paint.setShader(null);}
         private void cube(android.graphics.Canvas c,float x,float y,float size,int color){
             float d=size*.34f;paint.setColor(color);android.graphics.Path front=new android.graphics.Path();front.moveTo(x-size/2,y-size/2+d);front.lineTo(x+size/2,y-size/2+d);front.lineTo(x+size/2,y+size/2+d);front.lineTo(x-size/2,y+size/2+d);front.close();c.drawPath(front,paint);
             paint.setColor(Color.rgb(255,255,255));paint.setAlpha(90);android.graphics.Path top=new android.graphics.Path();top.moveTo(x-size/2,y-size/2+d);top.lineTo(x,y-size/2);top.lineTo(x+size/2,y-size/2+d);top.lineTo(x,y);top.close();c.drawPath(top,paint);paint.setAlpha(255);
