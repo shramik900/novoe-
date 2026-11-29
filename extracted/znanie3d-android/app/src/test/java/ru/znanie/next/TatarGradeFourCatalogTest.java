@@ -26,6 +26,15 @@ public class TatarGradeFourCatalogTest {
         }
     }
 
+    @Test public void gradeFourNativeTatarUsesItsOwnImportedSequence() {
+        for (String subject : new String[]{"Татарский язык", "Татарская литература"}) {
+            for (String topic : TatarCourseCatalog.topicTitles(4, subject)) {
+                assertNotNull(TatarLessonCatalog.get(
+                    4, subject, topic, TatarProgramProfile.NATIVE_TATAR));
+            }
+        }
+    }
+
     @Test public void gradeFourTracksHaveDifferentInstructionalDepth() {
         String topic = CurriculumCatalog.topics(4, "Татарский язык")[0];
         LessonContentCatalog.Lesson nativeLesson =
