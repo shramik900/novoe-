@@ -1114,17 +1114,19 @@ function openTicketCatalog(subjectKey,mode,competitionId){
  const meta=subjectMeta[subjectKey],bank=qsFor(subjectKey);
  $('ticketCatalogTitle').textContent=(mode==='olympiad'?'🏆 Олимпиадные билеты · ':'📚 Школьные предметы · ')+meta[0];
  $('ticketCatalogGrade').textContent=grade+' класс';
- $('ticketCatalogNote').textContent='Каталог рассчитан на 1000 билетов по 20 неповторяющихся вопросов. Сейчас в банке этого класса: '+bank.length+' вопросов. Незаполненные билеты не выдаются за готовые.';
+ const ready=Math.floor(bank.length/20),partial=bank.length%20;
+ $('ticketCatalogNote').textContent='Цель: 1000 билетов × 20 вопросов = 20 000 вопросов. В банке сейчас '+bank.length+' вопросов: полных билетов по количеству — '+ready+'. '+(partial?'Ещё '+partial+' вопросов не хватает до следующего полного билета. ':'')+'Неполные билеты заблокированы и не выдаются за готовые.';
  $('ticketGrid').innerHTML=Array.from({length:1000},function(_,i){
-  const from=i*20,to=Math.min(from+20,bank.length),available=from<bank.length,count=Math.max(0,to-from);
-  return '<button class="olymp-card" '+(available?'':'disabled')+' style="background:'+(available?'linear-gradient(135deg,#304b82,#1b2850)':'#e7ebf3')+';color:'+(available?'#fff':'#7b8498')+';opacity:'+(available?'1':'.72')+'" onclick="'+(available?'startTicket('+i+',&quot;'+subjectKey+'&quot;)':'void(0)')+'"><b>🎟️ Билет №'+(i+1)+'</b><span class="olymp-grade-tag">'+(available?count+' из 20 вопросов':'Ожидает наполнения')+'</span><div class="olymp-desc">'+(available?'Открыть билет':'Вопросы будут добавлены после проверки по программе '+grade+' класса')+'</div></button>';
+  const from=i*20,to=Math.min(from+20,bank.length),count=Math.max(0,to-from),available=count===20;
+  const status=available?'20 из 20 вопросов':(count?'Не готов · '+count+' из 20':'Ожидает наполнения');
+  const description=available?'Открыть билет':(count?'Билет откроется, когда будут добавлены ещё '+(20-count)+' вопросов':'Вопросы будут добавлены после подготовки и проверки по программе '+grade+' класса');
+  return '<button class="olymp-card" '+(available?'':'disabled')+' style="background:'+(available?'linear-gradient(135deg,#304b82,#1b2850)':'#e7ebf3')+';color:'+(available?'#fff':'#7b8498')+';opacity:'+(available?'1':'.72')+'" onclick="'+(available?'startTicket('+i+',&quot;'+subjectKey+'&quot;)':'void(0)')+'"><b>🎟️ Билет №'+(i+1)+'</b><span class="olymp-grade-tag">'+status+'</span><div class="olymp-desc">'+description+'</div></button>';
  }).join('');
  show('ticketCatalog');
 }
 function startTicket(ticketIndex,subjectKey){
  const bank=qsFor(subjectKey),start=ticketIndex*20,questions=bank.slice(start,start+20);
- if(!questions.length){alert('В этом билете пока нет проверенных вопросов.');return;}
- if(questions.length<20)alert('В этом билете пока '+questions.length+' из 20 вопросов. Остальные будут добавлены после проверки.');
+ if(questions.length!==20){alert('Этот билет ещё не готов: для него нужны 20 вопросов. Сейчас доступно '+questions.length+'.');return;}
  currentSubject=subjectKey;
  const c=activeTicketCompetition?olympiadCompetitions.find(x=>x.id===activeTicketCompetition):null;
  lastSubject=(activeTicketMode==='olympiad'?(c?c.name+' · ':'Олимпиада · '):'Школьный предмет · ')+subjectMeta[subjectKey][0]+' · билет '+(ticketIndex+1)+' · '+grade+' класс';
