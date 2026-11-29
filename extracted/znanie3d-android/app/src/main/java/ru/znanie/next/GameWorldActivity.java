@@ -14,6 +14,7 @@ import android.view.MotionEvent;
 import android.view.View;
 import android.widget.Button;
 import android.widget.LinearLayout;
+import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
 import java.nio.ByteBuffer;
@@ -96,7 +97,7 @@ public final class GameWorldActivity extends Activity {
         gap(root,8);
         score=text("⭐ "+correct+"  •  Уровень "+(round+1)+"/3",12,BLUE,true);root.addView(score);
         prompt=text("",16,INK,true);prompt.setPadding(dp(4),dp(9),dp(4),dp(10));root.addView(prompt);
-        choices=new LinearLayout(this);choices.setOrientation(LinearLayout.VERTICAL);root.addView(choices,new LinearLayout.LayoutParams(-1,0,1));
+        choices=new LinearLayout(this);choices.setOrientation(LinearLayout.VERTICAL);ScrollView gameScroll=new ScrollView(this);gameScroll.setFillViewport(false);gameScroll.addView(choices);root.addView(gameScroll,new LinearLayout.LayoutParams(-1,0,1));
         feedback=text("Выбери действие — модель отреагирует на твой ответ.",12,MUTED,false);feedback.setPadding(dp(4),dp(8),dp(4),dp(8));root.addView(feedback);
         showTask();
     }
