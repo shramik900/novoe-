@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#10172f"><meta name="description" content="Знание 3D — интерактивная образовательная вселенная: уроки, игры, олимпиады и достижения."><meta name="application-name" content="Знание 3D"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./app-icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="./app-icon.svg"><title>Знание 3D — вселенная знаний</title>
+<meta name="theme-color" content="#f7f9ff"><meta name="description" content="Знание 3D — интерактивная образовательная вселенная: уроки, игры, олимпиады и достижения."><meta name="application-name" content="Знание 3D"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./app-icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="./app-icon.svg"><title>Знание 3D — вселенная знаний</title>
 <style>
 :root{--bg:#10172f;--panel:#1b2850;--panel2:#243563;--gold:#ffd166;--cyan:#5eead4;--pink:#ff7eb6;--text:#f7f8ff;--muted:#b8c5e8}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 20% 0%,#263d78 0,#10172f 45%,#0b1023 100%);color:var(--text);font-family:system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
@@ -556,12 +556,50 @@ button:disabled{cursor:not-allowed;filter:saturate(.55);opacity:.58}
  *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
 
+
+/* Светлый современный дизайн Знайки */
+:root{color-scheme:light;--text:#263653;--muted:#7d899e;--zn-shadow:0 10px 26px rgba(38,57,92,.09)}
+html,body{background:#f6f8fc!important;color:#263653!important}body{background:linear-gradient(180deg,#fff,#f4f7fc)!important}
+header{background:rgba(255,255,255,.94)!important;border-bottom:1px solid #edf0f6;box-shadow:0 4px 18px #1f34580b}
+.brand{color:#273653!important}.wallet,.menu-open{background:#fff!important;border:1px solid #e8ecf5!important;color:#5870dc!important;box-shadow:0 5px 14px #26395c0b}
+.zn-home-hero{background:linear-gradient(135deg,#eaf2ff,#f7f3ff 58%,#fff0f5)!important;border:1px solid #e5eafa!important;box-shadow:0 14px 35px #465b911a!important;color:#253653!important}
+.zn-home-hero:before{opacity:.12!important}.zn-hero-copy h1{color:#263755!important;text-shadow:none!important}.zn-hero-copy p{color:#64728c!important}.zn-kicker{color:#687caa!important}
+.zn-cta,.zn-claim{background:linear-gradient(135deg,#627ce9,#8297f2)!important;color:#fff!important;box-shadow:0 8px 18px #657de944!important}
+.zn-level-pill,.zn-context,.zn-stat,.zn-mission,.zn-grade-chip,.zn-school-card,.zn-program-card,.zn-profile-link{background:#fff!important;color:#34415b!important;border:1px solid #e8edf5!important;box-shadow:0 8px 20px #26395c0d!important}
+.zn-level-pill small,.zn-context small,.zn-stat small,.zn-mission small,.zn-grade-chip small,.zn-school-card small,.zn-profile-link small{color:#8490a5!important}
+.zn-context select{background:#f8faff!important;color:#34425c!important;border-color:#e5eaf4!important}
+.zn-section-head h2{color:#273653!important}.zn-section-head span{color:#8793aa!important}.zn-section-head button{color:#5871dd!important}
+.zn-stat b{color:#35466b!important}.zn-feature{color:#34425e!important;border:1px solid #e7ebf4!important;background:#fff!important;box-shadow:0 8px 20px #26395c12!important}
+.zn-feature.study{background:linear-gradient(145deg,#eef3ff,#fff)!important}.zn-feature.map{background:linear-gradient(145deg,#eaf8ff,#fff)!important}.zn-feature.awards{background:linear-gradient(145deg,#fff6e8,#fff)!important}.zn-feature.store{background:linear-gradient(145deg,#fff0f5,#fff)!important}
+.zn-feature b{color:#2e3d59!important}.zn-feature small{color:#8591a7!important}.zn-feature>span{filter:drop-shadow(0 7px 5px #3a4d7830)}
+.zn-mission-line span{color:#7d899e!important}.zn-mission-track{background:#edf1f8!important}
+.zn-olymp-feature{background:linear-gradient(120deg,#fff8e9,#fff)!important;border:1px solid #f1e4c9!important;color:#38435b!important;box-shadow:var(--zn-shadow)!important}
+.zn-olymp-copy b{color:#33415b!important}.zn-olymp-copy em,.zn-academic-note{color:#7c879c!important}
+.home-subject-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px!important}
+.home-subject{position:relative;isolation:isolate;overflow:hidden;min-height:145px!important;padding:16px!important;border:1px solid #e7ebf4!important;border-radius:22px!important;background:linear-gradient(145deg,#fff,#f8faff)!important;color:#2e3d59!important;text-align:left!important;box-shadow:0 9px 22px #2b3e6313,inset 0 1px #fff!important}
+.home-subject:before{content:"";position:absolute;z-index:-1;width:90px;height:90px;right:-20px;top:-20px;border-radius:28px;background:linear-gradient(145deg,#edf2ff,#f7f9ff);transform:rotate(22deg);box-shadow:8px 10px 18px #495f9414}
+.home-subject .subject-emoji{width:52px!important;height:52px!important;display:grid!important;place-items:center!important;border-radius:17px!important;background:linear-gradient(145deg,#f0f4ff,#fff)!important;font-size:30px!important;filter:drop-shadow(0 7px 5px #3348772e);box-shadow:0 7px 14px #536b9b12}
+.home-subject b{display:block;margin-top:12px!important;color:#2d3b56!important;font-size:14px!important}.home-subject small{display:block;color:#8792a6!important;font-size:10px!important;margin-top:4px}
+.home-subject em{display:block;margin-top:9px;color:#6278df;font-style:normal;font-size:10px;font-weight:800}
+.main-nav{background:rgba(255,255,255,.95)!important;border:1px solid #e8edf5!important;box-shadow:0 -6px 28px #26395c14!important}.main-nav button{color:#8792a7!important}.main-nav button.active{background:#eef1ff!important;color:#5269df!important;box-shadow:none!important}
+.side-drawer{background:#fff!important;color:#34415b!important;border-right:1px solid #e8edf5!important}.drawer-brand{color:#2e3d59!important}.drawer-link{color:#46536d!important}.drawer-link:hover,.drawer-link:active{background:#f1f4ff!important;border-color:#e4e9fb!important}.drawer-shade{background:#26365355!important}
+.screen .back{background:#fff!important;color:#5269d9!important;border:1px solid #e4e9f4!important;box-shadow:0 4px 12px #24395c0b}
+.screen .card,.screen .curriculum-card,.screen .grade-card,.screen .level-row,.screen .achievement,.screen .map3d,.screen .world-card,.screen .world-location,.screen .olymp-detail{background:#fff!important;color:#34415b!important;border:1px solid #e7ebf3!important;box-shadow:0 8px 22px #26395c10!important}
+.screen .muted,.screen small{color:#7e8aa0}.screen .olymp-card{color:#34415b!important;background:linear-gradient(145deg,#fff,#f8faff)!important;border:1px solid #e7ebf4!important;box-shadow:0 8px 20px #26395c10!important}
+.screen .olymp-grade-tag{background:#eef2ff!important;color:#5a70d7!important}.screen .olymp-desc{color:#7d899e!important}
+.screen input,.screen textarea,.screen select{background:#fff!important;color:#34415b!important;border-color:#e1e7f1!important}.screen .choice{background:#f8faff!important;color:#34415b!important;border-color:#e3e9f3!important}
+.screen .secondary{background:#eef1ff!important;color:#5269d9!important}.screen .primary{background:linear-gradient(135deg,#627ce9,#8297f2)!important;color:#fff!important}
+.exit-shade{position:fixed;inset:0;z-index:100;background:#1c2a4461;backdrop-filter:blur(5px);display:none;align-items:center;justify-content:center;padding:24px}.exit-shade.open{display:flex}
+.exit-dialog{width:min(100%,340px);padding:25px 22px 20px;border-radius:27px;background:#fff;border:1px solid #e9edf5;box-shadow:0 24px 70px #192a4b38;text-align:center;color:#2d3b56}
+.exit-illustration{width:76px;height:76px;margin:0 auto 13px;border-radius:24px;display:grid;place-items:center;font-size:39px;background:linear-gradient(145deg,#eef3ff,#fff4e8);box-shadow:0 8px 20px #334a7617}
+.exit-dialog h2{font-size:20px;margin:4px 0 7px}.exit-dialog p{font-size:13px;line-height:1.5;color:#7e8aa0;margin:0 0 18px}.exit-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px}.exit-actions button{border:0;border-radius:14px;padding:12px;font-weight:800}.exit-stay{background:#eef2fb;color:#50617f}.exit-leave{background:linear-gradient(135deg,#627ce9,#8297f2);color:white}
+@media(min-width:650px){.home-subject-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}}@media(max-width:380px){.home-subject{min-height:132px!important;padding:13px!important}.home-subject .subject-emoji{width:46px!important;height:46px!important}}
 </style></head><body>
 <header><div class="header-left"><button class="menu-open" onclick="toggleDrawer(true)">☰</button><div class="brand">🌟 ЗНАЙКА</div></div><div class="wallet">🪙 <b id="coins">100</b></div></header><div class="drawer-shade" onclick="toggleDrawer(false)"></div><aside class="side-drawer"><div class="drawer-brand">🌟 ЗНАНИЕ <span>3D</span></div><button class="drawer-link" onclick="drawerGo('home')"><i>🏠</i>Главная</button><button class="drawer-link" onclick="drawerGo('school')"><i>🏫</i>Школа</button><button class="drawer-link" onclick="drawerGo('classes')"><i>🎓</i>Классы</button><button class="drawer-link" onclick="drawerGo('olymp')"><i>🏆</i>Олимпиады</button><button class="drawer-link" onclick="drawerGo('exams')"><i>📝</i>Экзамены</button><button class="drawer-link" onclick="drawerGo('games')"><i>🎮</i>Игры</button><button class="drawer-link" onclick="drawerGo('errors')"><i>🧠</i>Работа над ошибками</button><button class="drawer-link" onclick="drawerGo('notebook')"><i>📒</i>Блокнот</button><button class="drawer-link" onclick="drawerGo('settings')"><i>⚙️</i>Настройки</button><button class="drawer-link" onclick="drawerGo('parent')"><i>👨‍👩‍👧</i>Родительский кабинет</button></aside>
 <main>
 <section id="home" class="screen active">
 <div class="zn-home-hero">
-<div class="zn-hero-copy"><span class="zn-kicker">ТВОЯ ВСЕЛЕННАЯ ЗНАНИЙ</span><h1>Привет,<br>исследователь!</h1><p>Учись, играй и открывай новые миры каждый день.</p><button class="zn-cta" onclick="startDaily()">Начать занятие <b>➜</b></button></div>
+<div class="zn-hero-copy"><span class="zn-kicker">ТВОЯ ВСЕЛЕННАЯ ЗНАНИЙ</span><h1>Привет,<br>ученик!</h1><p>Открывай предметы, решай задания и собирай достижения.</p><button class="zn-cta" onclick="startDaily()">Начать занятие <b>➜</b></button></div>
 <div class="zn-space-art"><span class="zn-earth">🌍</span><span class="zn-rocket">🚀</span><span class="zn-hero-person" id="znHeroArt">🧑‍🚀</span><span class="zn-robot">🤖</span><i class="zn-star a">✦</i><i class="zn-star b">✧</i><i class="zn-star c">✦</i></div>
 <div class="zn-level-pill"><span>⭐</span><div><b>Уровень <span id="profileLevel">1</span></b><small><span id="profileXp">0 XP</span> · до следующего уровня</small><div class="zn-xp"><i id="xpbar"></i></div></div></div>
 </div>
@@ -588,11 +626,11 @@ button:disabled{cursor:not-allowed;filter:saturate(.55);opacity:.58}
  <div class="zn-section-head"><div><span>СОРЕВНУЙСЯ И ПОБЕЖДАЙ</span><h2>Олимпиады Заинского района 🏆</h2></div><button onclick="show('olymp')">Все олимпиады ›</button></div>
  <button class="zn-olymp-feature" onclick="show('olymp')"><span class="zn-olymp-orb">🏅</span><span class="zn-olymp-copy"><small>МУНИЦИПАЛЬНЫЙ ЭТАП · ТАТАРСТАН</small><b>ВСОШ и республиканские олимпиады</b><em>Подготовка по предметам для выбранного класса · Заинский район</em></span><strong>➜</strong></button>
  <p class="zn-academic-note">Тренировочные задания для подготовки. Это не регистрация и не официальный тур олимпиады.</p>
- <div class="zn-section-head"><div><span>ТВОЙ УРОВЕНЬ</span><h2>Выбери свой класс</h2></div><span class="zn-grade-current" id="znCurrentGrade">5 класс</span></div>
+ <div class="zn-section-head"><div><span>ТВОЙ УРОВЕНЬ</span><h2>Выбери свой класс</h2></div><span class="zn-grade-current" id="znCurrentGrade">1 класс</span></div>
  <div class="zn-grade-grid" id="znGradeGrid"></div>
  <div class="zn-section-head"><div><span>ПО ШКОЛЬНОЙ ПРОГРАММЕ</span><h2>Программа выбранного класса</h2></div><button onclick="show('curriculum')">Вся программа ›</button></div>
- <div class="zn-program-card"><div class="zn-program-top"><span class="zn-program-icon">🎓</span><div><small id="znSchoolStage">ШКОЛЬНАЯ ПРОГРАММА</small><b id="znProgramTitle">5 класс · основные темы</b></div></div><p id="znProgramText"></p><div class="zn-program-actions"><button class="zn-program-btn" onclick="show('curriculum')">Открыть программу</button><button class="zn-program-link" onclick="show('school')">Моя школа ›</button></div></div>
- <div class="zn-section-head"><div><span>УЧИСЬ ПО СВОЕМУ КЛАССУ</span><h2>Предметы</h2></div><button onclick="show('subjects')">Все предметы ›</button></div>
+ <div class="zn-program-card"><div class="zn-program-top"><span class="zn-program-icon">🎓</span><div><small id="znSchoolStage">ШКОЛЬНАЯ ПРОГРАММА</small><b id="znProgramTitle">1 класс · основные темы</b></div></div><p id="znProgramText"></p><div class="zn-program-actions"><button class="zn-program-btn" onclick="show('curriculum')">Открыть программу</button><button class="zn-program-link" onclick="show('school')">Моя школа ›</button></div></div>
+ <div class="zn-section-head"><div><span>УЧИСЬ ПО СВОЕМУ КЛАССУ</span><h2>Мои предметы</h2></div><button onclick="show('subjects')">Все предметы ›</button></div>
 </section>
 <div id="homeSubjectGrid" class="home-subject-grid"></div>
 <div class="zn-profile-link" onclick="show('character')"><span id="avatarBig">🧑‍🚀</span><div><b>Твой герой</b><small>Настрой персонажа и выбери питомца</small></div><strong>›</strong></div>
@@ -687,7 +725,7 @@ button:disabled{cursor:not-allowed;filter:saturate(.55);opacity:.58}
 const $=id=>document.getElementById(id);
 const get=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
 const put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){console.warn("Не удалось сохранить данные:",k,e);return false}};
-let coins=get('coins',100),done=get('done',0),notes=get('notes',[]),qi=0,current=[],currentSubject='math',lastSubject='Математика',xp=get('xp',0),grade=get('grade',5),hero=get('hero','🧑‍🚀'),dailyCount=get('dailyCount',0),dailyClaimed=get('dailyClaimed',false),dailyDate=get('dailyDate','');
+let coins=get('coins',100),done=get('done',0),notes=get('notes',[]),qi=0,current=[],currentSubject='math',lastSubject='Математика',xp=get('xp',0),grade=get('grade',1),hero=get('hero','🧑‍🚀'),dailyCount=get('dailyCount',0),dailyClaimed=get('dailyClaimed',false),dailyDate=get('dailyDate','');
 
 const subjects=[
  ['math','Математика','🔢','Числа, вычисления, алгебра и геометрия'],
@@ -1142,7 +1180,7 @@ function refresh(){
  $('activity').textContent=done?`Выполнено ответов: ${done}. Последний предмет: ${lastSubject}.`:'Пока нет учебной активности.';
  renderBadges();renderWorld();
 }
-function toggleDrawer(open){document.body.classList.toggle('drawer-open',!!open);}function drawerGo(id){toggleDrawer(false);show(id);}function openHomeSubject(key){if(key&&subjectMeta[key])startQuiz(key,subjectMeta[key][0]);}function renderGradeCards(targetId){
+function toggleDrawer(open){document.body.classList.toggle('drawer-open',!!open);}function drawerGo(id){toggleDrawer(false);show(id);}function openHomeSubject(key){if(key&&subjectMeta[key])openTicketCatalog(key,'school');}function renderGradeCards(targetId){
  const box=$(targetId);if(!box)return;
  box.innerHTML=Array.from({length:11},(_,i)=>i+1).map(n=>'<button class="zn-grade-chip '+(n===grade?'active':'')+'" onclick="changeGrade('+n+')"><b>'+n+' класс</b><small>'+(n<=4?'Начальная':n<=9?'Основная':'Старшая')+'</small></button>').join('');
 }
@@ -1156,7 +1194,7 @@ function renderAcademicHub(){
  const current=$('znCurrentGrade');if(current)current.textContent=grade+' класс';
  renderGradeCards('znGradeGrid');renderGradeCards('znGradeGridPage');
 }
-function renderHomeSubjects(){renderAcademicHub();const allowed=gradeSubjects[grade]||gradeSubjects[5],box=$('homeSubjectGrid');if(!box)return;box.innerHTML=allowed.map(k=>{const m=subjectMeta[k];return '<button class="home-subject" onclick="startQuiz(\''+k+'\',\''+m[0].replace(/'/g,'')+'\')"><span class="subject-emoji">'+m[1]+'</span><b>'+m[0]+'</b><small>'+m[2]+'</small></button>';}).join('');const sel=$('homeSubjectSelect');if(sel){const keep=sel.value;sel.innerHTML='<option value="">Выбери предмет</option>'+allowed.map(k=>'<option value="'+k+'">'+subjectMeta[k][1]+' '+subjectMeta[k][0]+'</option>').join('');sel.value=allowed.includes(keep)?keep:'';}}function startInteractiveLabFromMenu(){startQuiz('math','Математика');setTimeout(()=>startInteractiveLab(),80);}function renderErrorList(){const box=$('errorList');if(!box)return;const errors=get('mistakes',[]);box.innerHTML=errors.length?errors.map(e=>'<div class="card"><b>'+escapeHtml(e.subject||'Задание')+'</b><p>'+escapeHtml(e.question||'')+'</p></div>').join(''):'<div class="empty">Пока нет сохранённых ошибок. Добавляй разборы в блокнот.</div>';}function show(id){
+function renderHomeSubjects(){renderAcademicHub();const allowed=gradeSubjects[grade]||gradeSubjects[1],box=$('homeSubjectGrid');if(!box)return;box.innerHTML=allowed.map(k=>{const m=subjectMeta[k];return '<button class="home-subject" onclick="openTicketCatalog(\''+k+'\',\'school\')"><span class="subject-emoji">'+m[1]+'</span><b>'+m[0]+'</b><small>'+m[2]+'</small><em>Открыть билеты →</em></button>';}).join('');const sel=$('homeSubjectSelect');if(sel){const keep=sel.value;sel.innerHTML='<option value="">Выбери предмет</option>'+allowed.map(k=>'<option value="'+k+'">'+subjectMeta[k][1]+' '+subjectMeta[k][0]+'</option>').join('');sel.value=allowed.includes(keep)?keep:'';}}function startInteractiveLabFromMenu(){startQuiz('math','Математика');setTimeout(()=>startInteractiveLab(),80);}function renderErrorList(){const box=$('errorList');if(!box)return;const errors=get('mistakes',[]);box.innerHTML=errors.length?errors.map(e=>'<div class="card"><b>'+escapeHtml(e.subject||'Задание')+'</b><p>'+escapeHtml(e.question||'')+'</p></div>').join(''):'<div class="empty">Пока нет сохранённых ошибок. Добавляй разборы в блокнот.</div>';}function show(id){
  document.querySelectorAll('.screen').forEach(x=>x.classList.remove('active'));
  $(id).classList.add('active');
  document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x.dataset.page===id));
@@ -1193,7 +1231,7 @@ function renderWorld(){
  if(!$('worldLocations'))return;
  const allowed=gradeSubjects[grade]||gradeSubjects[5];
  const names={math:['🔢','Гора чисел','Математические испытания'],rus:['🔤','Башня слова','Грамотность и язык'],lit:['📚','Библиотека историй','Чтение и литература'],eng:['🇬🇧','Остров английского','Слова и грамматика'],sci:['🌱','Зелёный архипелаг','Окружающий мир'],hist:['🏛️','Долина времени','Исторические эпохи'],geo:['🌍','Атлас-планета','Географические открытия'],bio:['🧬','Живая лаборатория','Живые организмы'],phys:['⚛️','Физическая станция','Законы природы'],chem:['🧪','Алхимическая лаборатория','Вещества и реакции'],info:['💻','Кибер-город','Алгоритмы и код'],soc:['⚖️','Город общества','Человек и право'],obzr:['🛟','Остров безопасности','Безопасные решения'],tat:['🕌','Остров татарского языка','Сүзлек һәм грамматика'],tatlit:['📜','Татар әдәбияты бакчасы','Халык иҗаты һәм язучылар']};
- $('worldLocations').innerHTML=allowed.map(k=>`<div class="world-location" onclick="startQuiz('${k}','${subjectMeta[k][0]}')"><span>${names[k][0]}</span><b>${names[k][1]}</b><small>${names[k][2]}</small></div>`).join('');
+ $('worldLocations').innerHTML=allowed.map(k=>`<div class="world-location" onclick="openTicketCatalog('${k}','school')"><span>${names[k][0]}</span><b>${names[k][1]}</b><small>${names[k][2]}</small></div>`).join('');
 }
 // Голосовой педагог и настройки, которыми управляет родитель.
 let sessionLimit=get('sessionLimit',20);
@@ -1546,7 +1584,7 @@ function validateQuestionBanks(){
  if(issues.length)console.warn('Проверка банка вопросов: найдены ошибки',issues);else console.info(`Проверка банка вопросов: ${total} заданий; структура и совпадение правильных ответов с вариантами проверены.`);
  return {total,issues};
 }
-(function init(){validateQuestionBanks();sessionLimit=get('sessionLimit',20);coins=get('coins',100);done=get('done',0);notes=get('notes',[]);grade=get('grade',5);hero=get('hero','🧑‍🚀');dailyCount=get('dailyCount',0);dailyClaimed=get('dailyClaimed',false);dailyDate=get('dailyDate','');$('gradeSelect').value=String(grade);$('avatarBig').textContent=hero;refresh();renderSubjects();renderHomeSubjects();let g=get('goal','');if(g)$('goal').value=g;['voiceEnabled','voiceLang','voiceChoice','voiceRate'].forEach(id=>$(id)?.addEventListener('change',saveVoiceSettings));})();
+(function init(){validateQuestionBanks();sessionLimit=get('sessionLimit',20);coins=get('coins',100);done=get('done',0);notes=get('notes',[]);grade=get('grade',1);hero=get('hero','🧑‍🚀');dailyCount=get('dailyCount',0);dailyClaimed=get('dailyClaimed',false);dailyDate=get('dailyDate','');$('gradeSelect').value=String(grade);$('avatarBig').textContent=hero;refresh();renderSubjects();renderHomeSubjects();let g=get('goal','');if(g)$('goal').value=g;['voiceEnabled','voiceLang','voiceChoice','voiceRate'].forEach(id=>$(id)?.addEventListener('change',saveVoiceSettings));})();
 
 // Parent-managed visibility settings: hidden features disappear from the child's UI.
 const CHILD_FEATURES = [
@@ -1597,6 +1635,16 @@ show = function(id){
  if(id==='quiz'){if(!studyTimer){const limit=Number(get('dailyStudyLimit',0))||0;if(limit&&studySecondsToday()>=limit*60){alert('Дневной лимит занятий на сегодня исчерпан.');id='home';originalShow(id);}else startStudyTimer();}}else stopStudyTimer();
  applyChildTiles();
 };
+
+
+function openExitDialog(){const box=$('exitConfirm');if(box){box.classList.add('open');document.body.style.overflow='hidden';}}
+function closeExitDialog(){const box=$('exitConfirm');if(box)box.classList.remove('open');document.body.style.overflow='';}
+function confirmExitApp(){closeExitDialog();try{if(window.AndroidApp&&typeof AndroidApp.exitApp==='function'){AndroidApp.exitApp();return;}if(window.Android&&typeof Android.exitApp==='function'){Android.exitApp();return;}if(window.Znayka&&typeof Znayka.exitApp==='function'){Znayka.exitApp();return;}}catch(e){console.warn('Android exit bridge unavailable',e);}alert('Чтобы закрыть приложение, используй системную кнопку «Назад» ещё раз.');}
+(function installBackConfirmation(){
+ try{history.pushState({znaykaHome:true},'',location.href);}catch(e){}
+ window.addEventListener('popstate',function(){const home=$('home');if(home&&home.classList.contains('active'))openExitDialog();else show('home');try{history.pushState({znaykaHome:true},'',location.href);}catch(e){}});
+ document.addEventListener('keydown',function(e){if(e.key==='Escape'||e.key==='Backspace'){const modal=$('exitConfirm');if(modal&&modal.classList.contains('open')){closeExitDialog();e.preventDefault();return;}const active=document.querySelector('.screen.active');if(active&&active.id==='home'){openExitDialog();e.preventDefault();}}});
+})();
 
 function resetLearningProgress(){
  if(!confirm('Сбросить ответы, опыт, монеты, историю и список ошибок? Настройки и вопросы останутся.'))return;
