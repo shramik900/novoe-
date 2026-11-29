@@ -93,7 +93,8 @@ public final class SchoolProgramActivity extends Activity {
     }
     private void launchGame(String s,String topic){
         String game=null;
-        if(s.contains("Алгебра")||s.contains("Матем")){Intent i=new Intent(this,AlgebraBalanceActivity.class);i.putExtra("lesson_subject",s);i.putExtra("lesson_topic",topic);i.putExtra("lesson_grade",grade);startActivity(i);return;}
+        if(s.contains("Алгебра")&&topic.toLowerCase(java.util.Locale.ROOT).contains("линейные уравнения")){Intent i=new Intent(this,AlgebraBalanceActivity.class);i.putExtra("lesson_subject",s);i.putExtra("lesson_topic",topic);i.putExtra("lesson_grade",grade);startActivity(i);return;}
+        if(s.contains("Математика")||s.contains("Алгебра")){new AlertDialog.Builder(this).setMessage("Для этой темы ещё не готов отдельный 3D-тренажёр. Не подменяем его несоответствующей игрой.") .setPositiveButton("Понятно",null).show();return;}
         if(s.contains("Рус")||s.contains("Татар"))game="language";
         else if(s.contains("Биолог"))game="biology";
         else if(s.contains("Географ"))game="geography";
