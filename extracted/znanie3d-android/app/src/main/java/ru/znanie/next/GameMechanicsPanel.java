@@ -33,6 +33,7 @@ public final class GameMechanicsPanel {
         LinearLayout l=new LinearLayout(a);l.setOrientation(LinearLayout.VERTICAL);return l;
     }
     public static String prompt(String mode,int round){
+        if("chemistry".equals(mode))return new String[]{"Атом водорода • собери нейтральный атом","Атом гелия • проверь число частиц","Атом углерода • собери электронную оболочку"}[round%3];
         if("science".equals(mode))return new String[]{"Физический опыт 1/3 • маятник","Физический опыт 2/3 • электрическая цепь","Физический опыт 3/3 • наклонная плоскость"}[round%3];
         if("biology".equals(mode))return new String[]{"Собери клетку • перетащи органоиды на места","Растительная клетка • найди её структуры","Клеточная станция • размести органоиды по функциям"}[round%3];
         if("geography".equals(mode))return new String[]{"Экспедиция • найди экватор на карте","Экспедиция • найди Африку","Экспедиция • найди Тихий океан"}[round%3];
@@ -40,6 +41,7 @@ public final class GameMechanicsPanel {
         return new String[]{"Робот • запрограммируй маршрут к цели","Алгоритм • обойди препятствия","Цикл • составь короткую программу"}[round%3];
     }
     public static View create(Activity a,String mode,int round,int grade,Runnable completed){
+        if("chemistry".equals(mode))return chemistry(a,round,completed);
         if("science".equals(mode))return science(a,round,completed);
         if("biology".equals(mode))return biology(a,round,completed);
         if("geography".equals(mode))return geography(a,round,completed);
@@ -167,5 +169,63 @@ public final class GameMechanicsPanel {
         void setRobot(int x,int y,boolean ok){rx=x;ry=y;success=ok;invalidate();}
         @Override protected void onDraw(Canvas c){float cw=getWidth()/5f,ch=getHeight()/5f;p.setStrokeWidth(2);for(int y=0;y<5;y++)for(int x=0;x<5;x++){p.setColor(0xffd5e0ef);c.drawRect(x*cw+2,y*ch+2,(x+1)*cw-2,(y+1)*ch-2,p);if(round==1&&x==2&&y>=1&&y<=3){p.setColor(0xff8292a8);c.drawRoundRect(new RectF(x*cw+5,y*ch+5,(x+1)*cw-5,(y+1)*ch-5),8,8,p);}}
           p.setColor(0xff42b883);c.drawCircle((target[0]+.5f)*cw,(target[1]+.5f)*ch,Math.min(cw,ch)*.3f,p);p.setColor(0xff5876df);c.drawRoundRect(new RectF(rx*cw+cw*.2f,ry*ch+ch*.2f,(rx+1)*cw-cw*.2f,(ry+1)*ch-ch*.2f),8,8,p);p.setColor(Color.WHITE);p.setTextAlign(Paint.Align.CENTER);p.setTextSize(ch*.5f);c.drawText("🤖",(rx+.5f)*cw,(ry+.68f)*ch,p);}
+    }
+
+    /** Hands-on atom model: learners adjust subatomic particles and validate charge and atomic number. */
+    private static View chemistry(Activity a,int round,Runnable done){
+        LinearLayout root=column(a);
+        final int target=round==0?1:round==1?2:6;
+        final String element=round==0?"водорода":round==1?"гелия":"углерода";
+        root.addView(label(a,"Собери атом "+element+". Меняй число протонов и электронов, затем проверь заряд атома.",13,INK,true));
+        final int[] protons={Math.max(0,target-1)};
+        final int[] electrons={target};
+        final TextView readout=label(a,"",14,BLUE,true);root.addView(readout);
+        final AtomBoard board=new AtomBoard(a,protons,electrons,target);root.addView(board,new LinearLayout.LayoutParams(-1,dp(a,190)));
+        LinearLayout controls=column(a);
+        root.addView(label(a,"ПРОТОНЫ (+)",11,MUTED,true));
+        LinearLayout pRow=new LinearLayout(a);controls.addView(pRow);
+        Button pMinus=button(a,"−");Button pPlus=button(a,"+");
+        TextView pValue=label(a,""+protons[0],15,INK,true);
+        pRow.addView(pMinus,new LinearLayout.LayoutParams(0,dp(a,44),1));pRow.addView(pValue,new LinearLayout.LayoutParams(0,dp(a,44),1));pRow.addView(pPlus,new LinearLayout.LayoutParams(0,dp(a,44),1));
+        root.addView(label(a,"ЭЛЕКТРОНЫ (−)",11,MUTED,true));
+        LinearLayout eRow=new LinearLayout(a);root.addView(eRow);
+        Button eMinus=button(a,"−");Button ePlus=button(a,"+");
+        TextView eValue=label(a,""+electrons[0],15,INK,true);
+        eRow.addView(eMinus,new LinearLayout.LayoutParams(0,dp(a,44),1));eRow.addView(eValue,new LinearLayout.LayoutParams(0,dp(a,44),1));eRow.addView(ePlus,new LinearLayout.LayoutParams(0,dp(a,44),1));
+        Runnable refresh=()->{
+            pValue.setText(""+protons[0]);eValue.setText(""+electrons[0]);
+            readout.setText("Протонов: "+protons[0]+"  •  электронов: "+electrons[0]+"  •  заряд: "+(protons[0]-electrons[0]));
+            board.invalidate();
+        };
+        pMinus.setOnClickListener(v->{if(protons[0]>0)protons[0]--;refresh.run();});
+        pPlus.setOnClickListener(v->{if(protons[0]<10)protons[0]++;refresh.run();});
+        eMinus.setOnClickListener(v->{if(electrons[0]>0)electrons[0]--;refresh.run();});
+        ePlus.setOnClickListener(v->{if(electrons[0]<10)electrons[0]++;refresh.run();});
+        Button verify=button(a,"Проверить строение атома");root.addView(verify);
+        verify.setOnClickListener(v->{
+            if(protons[0]==target&&electrons[0]==target){
+                readout.setText("Верно! Ядро содержит "+target+" протон(ов), атом нейтрален.");
+                verify.setText("Задание выполнено ✓");verify.setEnabled(false);done.run();
+            }else if(protons[0]!=target){
+                readout.setText("Проверь порядковый номер: он равен числу протонов.");
+            }else{
+                readout.setText("Атом должен быть нейтральным: число электронов равно числу протонов.");
+            }
+        });
+        refresh.run();return root;
+    }
+    private static final class AtomBoard extends View{
+        final Paint p=new Paint(3);final int[] protons,electrons;final int target;
+        AtomBoard(Activity a,int[] pr,int[] el,int t){super(a);protons=pr;electrons=el;target=t;setBackgroundColor(0xffedf4ff);}
+        @Override protected void onDraw(Canvas c){
+            float w=getWidth(),h=getHeight(),cx=w*.5f,cy=h*.5f;
+            p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(dp(getContext(),2));p.setColor(0xff91a8ca);
+            c.drawCircle(cx,cy,Math.min(w,h)*.29f,p);c.drawCircle(cx,cy,Math.min(w,h)*.40f,p);
+            p.setStyle(Paint.Style.FILL);
+            for(int i=0;i<protons[0];i++){float angle=(float)(i*2.399);float r=dp(getContext(),3)*(i%3);p.setColor(0xffe66d58);c.drawCircle(cx+(float)Math.cos(angle)*r,cy+(float)Math.sin(angle)*r,dp(getContext(),7),p);}
+            for(int i=0;i<electrons[0];i++){double angle=2*Math.PI*i/Math.max(1,electrons[0]);float radius=(i<2?Math.min(w,h)*.29f:Math.min(w,h)*.40f);float ex=cx+(float)Math.cos(angle)*radius,ey=cy+(float)Math.sin(angle)*radius;p.setColor(0xff397bd5);c.drawCircle(ex,ey,dp(getContext(),5),p);}
+            p.setColor(INK);p.setTextAlign(Paint.Align.CENTER);p.setTextSize(dp(getContext(),11));c.drawText("ЯДРО",cx,cy+dp(getContext(),4),p);
+            p.setTextAlign(Paint.Align.LEFT);c.drawText("Красный: протоны  •  синий: электроны",dp(getContext(),8),h-dp(getContext(),9),p);
+        }
     }
 }
