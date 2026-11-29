@@ -24,7 +24,7 @@ import java.nio.FloatBuffer;
 /** Six subject-specific learning worlds: real OpenGL ES geometry plus answer-checked gameplay. */
 public final class GameWorldActivity extends Activity {
     private static final int INK=0xff24334f, MUTED=0xff71809a, BLUE=0xff5876df, BG=0xfff5f8ff;
-    private String mode;
+    private String mode, lessonSubject, lessonTopic;
     private int round=0, correct=0, grade=1;
     private GLSurfaceView gl;
     private WorldRenderer worldRenderer;
@@ -68,9 +68,12 @@ public final class GameWorldActivity extends Activity {
     @Override public void onCreate(Bundle b){
         super.onCreate(b);
         mode=getIntent().getStringExtra("game"); if(mode==null)mode="science";
+        lessonSubject=getIntent().getStringExtra("lesson_subject");
+        lessonTopic=getIntent().getStringExtra("lesson_topic");
+        int requestedGrade=getIntent().getIntExtra("lesson_grade",0);
         int idx=indexOf(mode); if(idx<0)idx=1;
         prefs=getSharedPreferences("znayka_profile",MODE_PRIVATE);
-        grade=prefs.getInt("grade",prefs.getInt("selected_grade",1));
+        grade=requestedGrade>0?requestedGrade:prefs.getInt("grade",prefs.getInt("selected_grade",1));
         grade=Math.max(1,Math.min(11,grade));
         wordMode="language".equals(mode);
         buildScreen(idx);
@@ -87,7 +90,7 @@ public final class GameWorldActivity extends Activity {
         Button back=new Button(this);back.setText("‹");back.setTextSize(25);back.setBackground(bg(Color.WHITE,14));top.addView(back,new LinearLayout.LayoutParams(dp(48),dp(44)));back.setOnClickListener(v->finish());
         TextView title=text(TITLES[idx],19,INK,true);title.setPadding(dp(12),0,0,0);top.addView(title,new LinearLayout.LayoutParams(0,dp(46),1));
         top.addView(text("КЛАСС "+grade,10,BLUE,true));root.addView(top);
-        TextView subtitle=text(SUBS[idx],12,MUTED,false);subtitle.setPadding(dp(3),dp(6),dp(3),dp(6));root.addView(subtitle);
+        TextView subtitle=text(SUBS[idx]+(lessonTopic==null?"":"\\nТЕМА УРОКА: "+lessonTopic),12,MUTED,false);subtitle.setPadding(dp(3),dp(6),dp(3),dp(6));root.addView(subtitle);
         gl=new GLSurfaceView(this);gl.setEGLContextClientVersion(2);worldRenderer=new WorldRenderer(idx);gl.setRenderer(worldRenderer);gl.setRenderMode(GLSurfaceView.RENDERMODE_CONTINUOUSLY);
         gl.setOnTouchListener((view,event)->{
             if(event.getAction()==MotionEvent.ACTION_DOWN){lastTouchX=event.getX();return true;}
