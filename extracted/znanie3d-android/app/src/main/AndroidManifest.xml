@@ -19,6 +19,11 @@
             </intent-filter>
         </activity>
         <activity
+            android:name=".SchoolProgramActivity"
+            android:exported="false"
+            android:label="Знайка — школьная программа"
+            android:screenOrientation="unspecified" />
+        <activity
             android:name=".GameWorldActivity"
             android:exported="false"
             android:label="Знайка — 3D-обучающие миры"
