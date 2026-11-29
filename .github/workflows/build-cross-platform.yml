@@ -54,10 +54,17 @@ jobs:
         include:
           - os: windows-latest
             artifact: znanie3d-windows
+            artifact_paths: extracted/znanie3d-desktop/dist/*.exe
           - os: macos-latest
             artifact: znanie3d-macos
+            artifact_paths: |
+              extracted/znanie3d-desktop/dist/*.dmg
+              extracted/znanie3d-desktop/dist/*.zip
           - os: ubuntu-latest
             artifact: znanie3d-linux
+            artifact_paths: |
+              extracted/znanie3d-desktop/dist/*.AppImage
+              extracted/znanie3d-desktop/dist/*.deb
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
@@ -76,6 +83,6 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: ${{ matrix.artifact }}
-          path: extracted/znanie3d-desktop/dist/*
+          path: ${{ matrix.artifact_paths }}
           if-no-files-found: error
           retention-days: 14
