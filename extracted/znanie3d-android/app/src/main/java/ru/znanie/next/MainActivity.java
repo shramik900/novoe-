@@ -256,9 +256,9 @@ public class MainActivity extends Activity {
             startActivity(new android.content.Intent(this, AlgebraBalanceActivity.class));
         } else if ("language".equals(game) || "science".equals(game) ||
                    "biology".equals(game) || "geography".equals(game) ||
-                   "history".equals(game) || "informatics".equals(game)) {
+                   "history".equals(game) || "informatics".equals(game) || "physics".equals(game)) {
             Intent intent=new Intent(this, GameWorldActivity.class);
-            intent.putExtra("game",game);
+            intent.putExtra("game","physics".equals(game)?"science":game);
             startActivity(intent);
         } else {
             render("learningGame");
