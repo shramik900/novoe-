@@ -59,9 +59,9 @@ try {
             out.badControls.push({screen:id,tag:el.tagName,id:el.id,cls:String(el.className).slice(0,70),left:Math.round(r.left),right:Math.round(r.right)});
         }
         const names=new Set();
-        for(const el of document.querySelectorAll('#'+CSS.escape(id)+' [onclick]')) {
+        for(const el of document.querySelectorAll('#'+CSS.escape(id)+' [onclick],#'+CSS.escape(id)+' [onchange],#'+CSS.escape(id)+' [oninput],#'+CSS.escape(id)+' [onsubmit],#'+CSS.escape(id)+' [ondragstart],#'+CSS.escape(id)+' [ondragover],#'+CSS.escape(id)+' [ondrop]')) {
           const code=el.getAttribute('onclick')||'';
-          try { new Function(code); } catch(e) { out.missingHandlers.push(id+': invalid onclick: '+code.slice(0,100)); }
+          for(const attr of [...el.attributes].filter(a=>/^on/i.test(a.name))) { try { new Function(attr.value); } catch(e) { out.missingHandlers.push(id+': invalid '+attr.name+': '+attr.value.slice(0,100)); } }
           for(const m of code.matchAll(/(?<![.\w$])([A-Za-z_$][\w$]*)\s*\(/g)) names.add(m[1]);
         }
         for(const name of names) if(!builtins.has(name) && typeof window[name]!=='function')
@@ -104,9 +104,8 @@ try {
         for(const key of ['math','rus','phys','chem','hist','info']) {
           window.startQuiz(key,key);
           window.startInteractiveLab();
-          for(const el of document.querySelectorAll('#interactiveLab [onclick]')) {
-            const code=el.getAttribute('onclick')||'';
-            try { new Function(code); } catch(e) { out.missingHandlers.push('lab '+key+': invalid onclick '+code.slice(0,100)); }
+          for(const el of document.querySelectorAll('#interactiveLab [onclick],#interactiveLab [onchange],#interactiveLab [oninput],#interactiveLab [onsubmit],#interactiveLab [ondragstart],#interactiveLab [ondragover],#interactiveLab [ondrop]')) {
+            for(const attr of [...el.attributes].filter(a=>/^on/i.test(a.name))) { try { new Function(attr.value); } catch(e) { out.missingHandlers.push('lab '+key+': invalid '+attr.name+' '+attr.value.slice(0,100)); } }
           }
         }
       } catch(e) { out.screens.push('interactive lab rendering: '+e.message); }
