@@ -83,7 +83,8 @@ public class MainActivity extends Activity {
                 runOnUiThread(() -> {
                     // Only the bundled app may request media permissions, and only
                     // camera/microphone capabilities used by its local preview.
-                    if (!request.getOrigin().toString().startsWith("file:///android_asset/")) {
+                    Uri origin = request.getOrigin();
+                    if (origin == null || !"file".equalsIgnoreCase(origin.getScheme())) {
                         request.deny();
                         return;
                     }
