@@ -2,7 +2,7 @@ name: Android build and APK
 
 on:
   push:
-    branches: [main, feature/znayka-premium-redesign, feature/znayka-native-premium, feature/znayka-cloud-gateway, feature/znayka-module-port]
+    branches: [main, feature/znayka-premium-redesign, feature/znayka-native-premium, feature/znayka-cloud-gateway, feature/znayka-module-port, feature/znayka-free-cloudflare-gateway]
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -34,7 +34,7 @@ jobs:
           gradle-version: '8.9'
 
       - name: Build Android debug APK
-        run: gradle --no-daemon -p extracted/znanie3d-android :app:assembleDebug
+        run: gradle --no-daemon -p extracted/znanie3d-android :app:assembleDebug -PznaykaGatewayUrl='${{ vars.ZNAYKA_GATEWAY_URL }}'
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
