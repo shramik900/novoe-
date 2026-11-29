@@ -85,7 +85,7 @@ public final class GameWorldActivity extends Activity {
         wordMode="language".equals(mode);
         buildScreen(idx);
     }
-    private int indexOf(String s){for(int i=0;i<MODES.length;i++)if(MODES[i].equals(s))return i;return -1;}
+    private int indexOf(String s){if("chemistry".equals(s))return 1;for(int i=0;i<MODES.length;i++)if(MODES[i].equals(s))return i;return -1;}
     private int dp(float x){return (int)(x*getResources().getDisplayMetrics().density+.5f);}
     private GradientDrawable bg(int color,int radius){GradientDrawable d=new GradientDrawable();d.setColor(color);d.setCornerRadius(dp(radius));return d;}
     private TextView text(String s,int size,int color,boolean bold){TextView t=new TextView(this);t.setText(s);t.setTextSize(size);t.setTextColor(color);t.setGravity(Gravity.CENTER_VERTICAL);if(bold)t.setTypeface(Typeface.DEFAULT,Typeface.BOLD);return t;}
