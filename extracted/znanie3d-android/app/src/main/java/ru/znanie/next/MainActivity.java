@@ -70,6 +70,35 @@ public class MainActivity extends Activity {
         w.setNavigationBarColor(Color.rgb(255, 255, 255));
         if (Build.VERSION.SDK_INT >= 23) w.getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);
         render("home");
+        if (!prefs.contains(TatarProgramProfile.KEY)) showTatarProgramSetup();
+    }
+
+    private void showTatarProgramSetup() {
+        new AlertDialog.Builder(this)
+            .setTitle("Выбери программу татарского языка")
+            .setMessage("Этот выбор влияет на содержание уроков. Его можно изменить в профиле.")
+            .setItems(TatarProgramProfile.labels(), (dialog, which) -> {
+                String value = TatarProgramProfile.values()[which];
+                prefs.edit().putString(TatarProgramProfile.KEY, value).apply();
+                Toast.makeText(this, "Программа сохранена", Toast.LENGTH_SHORT).show();
+            })
+            .setCancelable(false)
+            .show();
+    }
+
+    private void chooseTatarProgram() {
+        String currentValue = prefs.getString(TatarProgramProfile.KEY, TatarProgramProfile.NATIVE_RUSSIAN);
+        new AlertDialog.Builder(this)
+            .setTitle("Вариант татарской программы")
+            .setSingleChoiceItems(TatarProgramProfile.labels(), TatarProgramProfile.indexOf(currentValue), (dialog, which) -> {
+                String value = TatarProgramProfile.values()[which];
+                prefs.edit().putString(TatarProgramProfile.KEY, value).apply();
+                dialog.dismiss();
+                Toast.makeText(this, "Выбор сохранён: " + TatarProgramProfile.label(value), Toast.LENGTH_LONG).show();
+                render("profile");
+            })
+            .setNegativeButton("Отмена", null)
+            .show();
     }
 
     private int dp(float v) { return (int)(v * getResources().getDisplayMetrics().density + 0.5f); }
@@ -875,6 +904,17 @@ public class MainActivity extends Activity {
         name.setText(student); name.setPadding(dp(13),dp(12),dp(13),dp(12)); name.setBackground(shape(BG,14,Color.rgb(67,88,133))); c.addView(name);
         space(c,10); Button save=action("Сохранить профиль",GOLD); c.addView(save);
         save.setOnClickListener(v->{String n=name.getText().toString().trim(); if(!n.isEmpty()){student=n;prefs.edit().putString("student",student).apply();Toast.makeText(this,"Профиль сохранён",Toast.LENGTH_SHORT).show();render("profile");}});
+        LinearLayout tatarProgram = card();
+        tatarProgram.addView(label("ТАТАРСКАЯ ОБРАЗОВАТЕЛЬНАЯ ПРОГРАММА",10,GOLD,true));
+        space(tatarProgram,7);
+        String selectedTatarProgram = prefs.getString(TatarProgramProfile.KEY, TatarProgramProfile.NATIVE_RUSSIAN);
+        tatarProgram.addView(label(TatarProgramProfile.label(selectedTatarProgram),14,TEXT,true));
+        space(tatarProgram,6);
+        tatarProgram.addView(label("Отдельная программа и уровень объяснений для выбранной языковой модели.",12,MUTED,false));
+        space(tatarProgram,10);
+        Button changeTatarProgram = action("Изменить вариант программы",CYAN);
+        tatarProgram.addView(changeTatarProgram);
+        changeTatarProgram.setOnClickListener(v -> chooseTatarProgram());
         if ("student".equals(role)) {
             LinearLayout pair=card(); pair.addView(label("СВЯЗЬ С РОДИТЕЛЕМ",15,TEXT,true)); space(pair,6);
             pair.addView(label("Создай одноразовый код и введи его в родительском кабинете на другом телефоне.",12,MUTED,false)); space(pair,10);
