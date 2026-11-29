@@ -139,7 +139,14 @@ public final class GameWorldActivity extends Activity {
             feedback.setText("Выполни опыт или практическое действие. Модель показывает результат.");
             return;
         }
-        prompt.setText("ЗАДАНИЕ "+(round+1)+"  •  "+t.prompt);
+        prompt.setText(topicMechanic && mechanicTitle!=null
+                ? mechanicTitle+"  •  "+t.prompt
+                : "ЗАДАНИЕ "+(round+1)+"  •  "+t.prompt);
+        if(topicMechanic && mechanicInstruction!=null){
+            TextView instruction=text(mechanicInstruction,13,INK,false);
+            instruction.setPadding(dp(6),dp(4),dp(6),dp(8));
+            choices.addView(instruction);
+        }
         if(wordMode){
             builtWord.setLength(0);
             TextView assembled=text("Собрано: —  •  нажимай части по порядку",14,BLUE,true);assembled.setPadding(dp(8),dp(10),dp(8),dp(10));choices.addView(assembled);
