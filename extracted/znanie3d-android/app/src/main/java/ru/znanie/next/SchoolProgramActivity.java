@@ -58,42 +58,39 @@ public final class SchoolProgramActivity extends Activity {
     }
     private void renderSubjects(){
       page.removeAllViews();header.setText("Класс "+grade+" • темы и уроки только этого класса");
-      int band=grade<=4?0:grade<=6?1:grade<=9?2:3;
-      String[] names=band==0?new String[]{"Математика","Русский язык","Литературное чтение","Окружающий мир","Татарский язык","Татарская литература"}:
-        band==1?new String[]{"Математика","Русский язык","Литература","История","География","Биология","Татарский язык","Татарская литература","Информатика"}:
-        band==2?new String[]{"Алгебра","Геометрия","Русский язык","Литература","История","География","Биология","Физика","Химия","Информатика","Татарский язык","Татарская литература"}:
-        new String[]{"Алгебра","Геометрия","Русский язык","Литература","История","География","Биология","Физика","Химия","Информатика","Обществознание","Татарский язык","Татарская литература"};
+      String[] names=CurriculumCatalog.subjects(grade);
       for(String subject:names){
-        String topic=findTopic(subject,band);
+        String[] topics=CurriculumCatalog.topics(grade,subject);
         LinearLayout card=new LinearLayout(this);card.setOrientation(LinearLayout.VERTICAL);card.setPadding(dp(15),dp(13),dp(15),dp(13));card.setBackground(shape(Color.WHITE,18));LinearLayout.LayoutParams cp=new LinearLayout.LayoutParams(-1,-2);cp.bottomMargin=dp(9);page.addView(card,cp);
-        card.addView(label("КЛАСС "+grade+"  •  ПРЕДМЕТ",10,BLUE,true));TextView h=label(subject,16,INK,true);h.setPadding(0,dp(5),0,dp(3));card.addView(h);card.addView(label(topic,12,MUTED,false));
-        Button open=new Button(this);open.setText("Открыть урок  →");open.setAllCaps(false);open.setTextColor(Color.WHITE);open.setBackground(shape(BLUE,13));LinearLayout.LayoutParams bp=new LinearLayout.LayoutParams(-1,dp(44));bp.topMargin=dp(10);card.addView(open,bp);open.setOnClickListener(v->lesson(subject,topic));
+        card.addView(label("КЛАСС "+grade+"  •  УЧЕБНЫЙ ПРЕДМЕТ",10,BLUE,true));
+        TextView h=label(subject,16,INK,true);h.setPadding(0,dp(5),0,dp(3));card.addView(h);
+        card.addView(label(topics.length+" тематических разделов • объяснения • примеры • практика",12,MUTED,false));
+        Button open=new Button(this);open.setText("Открыть темы  →");open.setAllCaps(false);open.setTextColor(Color.WHITE);open.setBackground(shape(BLUE,13));LinearLayout.LayoutParams bp=new LinearLayout.LayoutParams(-1,dp(44));bp.topMargin=dp(10);card.addView(open,bp);
+        open.setOnClickListener(v->showTopics(subject,topics));
       }
-      TextView note=label("Программа — учебный маршрут-основа. Конкретный календарный план и глубину тем нужно сверять с действующей программой школы и региона.",11,MUTED,false);note.setPadding(dp(5),dp(8),dp(5),dp(8));page.addView(note);
+      TextView note=label(CurriculumCatalog.sourceNote(grade)+" Последовательность тем и профильные варианты будут сверяться с рабочим учебным планом школы и региональной программой.",11,MUTED,false);note.setPadding(dp(5),dp(8),dp(5),dp(8));page.addView(note);
     }
-    private String findTopic(String subject,int band){
-      for(int i=0;i<TOPICS[band].length;i++){String t=TOPICS[band][i];if(t.startsWith(subject+" ")||t.startsWith(subject+" •")||t.startsWith(subject+" —"))return t;}
-      // Select a topic from the relevant grade band by subject name, with safe fallback.
-      if(subject.equals("Математика"))return TOPICS[band][0];
-      if(subject.equals("Русский язык"))return TOPICS[band][1];
-      if(subject.equals("Литература")||subject.equals("Литературное чтение"))return TOPICS[band][2];
-      if(subject.equals("История"))return TOPICS[band][3];
-      if(subject.equals("География"))return TOPICS[band][4];
-      if(subject.equals("Биология"))return TOPICS[band][5];
-      if(subject.equals("Информатика"))return TOPICS[band][6];
-      if(subject.equals("Алгебра"))return TOPICS[band][7];
-      if(subject.equals("Геометрия"))return TOPICS[band][8];
-      if(subject.equals("Физика"))return TOPICS[band][9];
-      if(subject.equals("Химия"))return TOPICS[band][10];
-      if(subject.contains("Татар"))return "Татарский язык и литература • грамматика, чтение и культура";
-      if(subject.equals("Окружающий мир"))return "Природа, человек и окружающий мир • наблюдения и опыты";
-      return "Основные темы и практические задания по предмету";
+    private void showTopics(String subject,String[] topics){
+      new AlertDialog.Builder(this).setTitle(subject+" • "+grade+" класс").setItems(topics,(d,which)->lesson(subject,topics[which])).setNegativeButton("Закрыть",null).show();
     }
     private void lesson(String subject,String topic){
-      String explanation="Сегодня изучаем тему: "+topic+". Сначала прочитай правило, затем разберись с примером и выполни проверочное задание. Материал относится к "+grade+" классу.";
-      String example=subject.contains("Матем")||subject.contains("Алгебра")?"Пример: выпиши условие, выбери действие, реши по шагам и проверь обратным действием.":subject.contains("Рус")?"Пример: найди орфограмму, подбери проверочное слово и объясни написание.":"Пример: определи ключевое понятие, объясни его своими словами и приведи пример.";
-      String check="Проверка усвоения: объясни основное правило и реши одно новое задание без подсказки.";
-      new AlertDialog.Builder(this).setTitle(subject+" • "+grade+" класс").setMessage(explanation+"\n\nПРИМЕР\n"+example+"\n\nПРОВЕРКА\n"+check)
+      String explanation="Тема этого урока: "+topic+". Изучай её по шагам: сначала понятие и правило, затем разбор примера, самостоятельная практика и проверка результата. Материал выбран для "+grade+" класса.";
+      String rule=subject.contains("Матем")||subject.contains("Алгебра")||subject.contains("Геометрия")?"ПРАВИЛО И СПОСОБ: запиши условие, выдели известные и неизвестные величины, выбери формулу или действие, выполни вычисления и проверь результат обратным способом.":
+        subject.contains("Рус")||subject.contains("Татар")?"ПРАВИЛО И СПОСОБ: определи языковое явление, найди его признаки в слове или предложении, сформулируй правило и проверь написание по алгоритму.":
+        subject.contains("Физ")||subject.contains("Хим")||subject.contains("Биолог")||subject.contains("Естеств")?"ПРАВИЛО И СПОСОБ: сформулируй гипотезу, измени один параметр опыта, наблюдай результат, запиши данные и объясни вывод с опорой на научное понятие.":
+        subject.contains("Истор")?"ПРАВИЛО И СПОСОБ: установи время и место события, найди причины и последствия, сравни источники и отличай факт от оценки.":
+        subject.contains("Географ")?"ПРАВИЛО И СПОСОБ: используй карту, легенду, масштаб и координаты; сначала определи объект, затем его положение и взаимосвязи.":
+        subject.contains("Информ")?"ПРАВИЛО И СПОСОБ: опиши входные данные и цель, составь последовательность команд, проверь граничные случаи и исправь ошибки.":
+        "ПРАВИЛО И СПОСОБ: выдели главную мысль, найди подтверждение в материале и объясни ответ своими словами.";
+      String example=subject.contains("Матем")||subject.contains("Алгебра")?"ПРИМЕР: если 3x=12, раздели обе части на 3 и получи x=4; проверка: 3·4=12.":
+        subject.contains("Рус")?"ПРИМЕР: в слове «лесной» безударную гласную корня проверяем словом «лес».":
+        subject.contains("Физ")?"ПРИМЕР: измерь путь и время движения; средняя скорость равна отношению пути ко времени.":
+        subject.contains("Истор")?"ПРИМЕР: расположи события по датам, затем объясни, какое событие стало причиной следующего.":
+        subject.contains("Географ")?"ПРИМЕР: найди объект по параллели и меридиану, сверяясь с градусной сеткой.":
+        subject.contains("Информ")?"ПРИМЕР: команда «повтори 4 раза: шаг вперёд» заменяет четыре одинаковые команды.":
+        "ПРИМЕР: найди ключевое понятие в тексте и приведи один точный пример его применения.";
+      String check="ПРАКТИКА И КОНТРОЛЬ: выполни задание по теме, объясни каждый шаг и проверь себя без подсказки. После ошибки сначала прочитай объяснение, затем повтори задание.";
+      new AlertDialog.Builder(this).setTitle(subject+" • "+grade+" класс").setMessage(explanation+"\n\n"+rule+"\n\n"+example+"\n\n"+check)
        .setPositiveButton("К игровому тренажёру",(d,w)->launchGame(subject))
        .setNegativeButton("Понятно",null).show();
     }
