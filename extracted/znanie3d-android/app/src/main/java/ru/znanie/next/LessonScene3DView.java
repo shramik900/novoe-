@@ -32,11 +32,15 @@ public final class LessonScene3DView extends GLSurfaceView {
     @Override public boolean onTouchEvent(MotionEvent event) {
         float x = event.getX(), y = event.getY();
         if (event.getAction() == MotionEvent.ACTION_DOWN) {
+            if (getParent() != null) getParent().requestDisallowInterceptTouchEvent(true);
             lastX = x; lastY = y; return true;
         }
         if (event.getAction() == MotionEvent.ACTION_MOVE) {
             renderer.drag(x - lastX, y - lastY);
             lastX = x; lastY = y; return true;
+        }
+        if (event.getAction() == MotionEvent.ACTION_UP || event.getAction() == MotionEvent.ACTION_CANCEL) {
+            if (getParent() != null) getParent().requestDisallowInterceptTouchEvent(false);
         }
         return true;
     }
