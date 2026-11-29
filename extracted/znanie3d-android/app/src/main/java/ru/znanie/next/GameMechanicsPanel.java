@@ -231,7 +231,7 @@ public final class GameMechanicsPanel {
                 if(dragging==1&&Math.hypot(x-cx,y-cy)<unit*.27f&&protons[0]<10){protons[0]++;dropped=true;}
                 if(dragging==2&&Math.abs(Math.hypot(x-cx,y-cy)-unit*.36f)<unit*.13f&&electrons[0]<10){electrons[0]++;dropped=true;}
                 isDragging=false;dragging=0;invalidate();
-                if(dropped){changed.run();if(message!=null)message.setText("Частица размещена. Продолжай сборку или нажми «Проверить».");}
+                if(dropped){changed.run();}
                 else if(message!=null)message.setText("Не попал в нужную область. Протон — в ядро, электрон — на синюю оболочку.");
                 return true;
             }
