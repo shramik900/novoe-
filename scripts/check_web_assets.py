@@ -66,7 +66,7 @@ end = source.find("const olympiadCompetitions=", start)
 if start < 0 or end < 0:
     raise SystemExit("Could not locate question-bank declarations for validation")
 bank_source = source[start:end]
-validation_js = "let grade=5;\\n" + bank_source + r'''
+validation_js = "let grade=5;\n" + bank_source + r'''
 const banks = [["tier", QB], ["grade", GRADE_BANK], ["tatar", TATAR_BANK]];
 const issues = [];
 let total = 0;
@@ -94,7 +94,7 @@ for (let g=1; g<=11; g++) {
     if (!Array.isArray(questions) || !questions.length) issues.push("No question bank for grade "+g+"/"+subject);
   }
 }
-if (issues.length) { console.error(issues.join("\\n")); process.exit(1); }
+if (issues.length) { console.error(issues.join("\n")); process.exit(1); }
 console.log("Question banks passed: "+total+" valid stored questions; coverage checked for grades 1–11.");
 '''
 with tempfile.NamedTemporaryFile("w", suffix=".js", encoding="utf-8") as temp:
@@ -102,5 +102,5 @@ with tempfile.NamedTemporaryFile("w", suffix=".js", encoding="utf-8") as temp:
     temp.flush()
     result = subprocess.run(["node", temp.name], capture_output=True, text=True)
     if result.returncode:
-        raise SystemExit("Question-bank validation failed:\\n" + result.stderr)
+        raise SystemExit("Question-bank validation failed:\n" + result.stderr)
     print(result.stdout.strip())
