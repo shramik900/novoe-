@@ -882,9 +882,11 @@ function recordLearningDay(){
 
 function renderAvatar(){
  const eq=shopEquipped(),pet=SHOP_ITEMS.find(x=>x.id===eq.pet),outfit=SHOP_ITEMS.find(x=>x.id===eq.outfit);
- const markup='<span class="avatar-body">'+hero+'</span>'+(outfit?'<span class="avatar-outfit">'+outfit.icon+'</span>':'')+(pet?'<span class="avatar-pet">'+pet.icon+'</span>':'');
+ // The selected avatar is read from local storage; escape it before inserting into markup.
+ const avatar=safeText(String(hero||'🧑‍🚀').slice(0,16));
+ const markup='<span class="avatar-body">'+avatar+'</span>'+(outfit?'<span class="avatar-outfit">'+safeText(outfit.icon)+'</span>':'')+(pet?'<span class="avatar-pet">'+safeText(pet.icon)+'</span>':'');
  const a=$("avatarBig"),c=$("characterPreview"),m=document.querySelector(".map-hero");
- if(a){a.innerHTML=markup;a.setAttribute("aria-label","Герой "+hero+(pet?", питомец "+pet.name:"")+(outfit?", экипировка "+outfit.name:""));}
+ if(a){a.innerHTML=markup;a.setAttribute("aria-label","Герой "+String(hero||'🧑‍🚀').slice(0,16)+(pet?", питомец "+pet.name:"")+(outfit?", экипировка "+outfit.name:""));}
  if(c)c.innerHTML=markup;
  if(m)m.innerHTML=markup;
 }
@@ -1173,15 +1175,36 @@ function checkLessonPractice(){
 }
 function finishLesson(){
  const k=activeLessonCourse,index=activeLessonIndex,l=COURSE_DATA[k][grade-1][index],reflection=($('lessonReflection').value||'').trim();
- if(reflection.length<8){$('lessonFeedback').textContent='Добавь собственный пример или объяснение (не менее нескольких слов), затем отметь урок.';return;}
- put(lessonDoneKey(k,index),true);
- recordStudyAnswer({subject:COURSE_META[k].title,question:l[0]+' · самостоятельная работа',answer:reflection},true);
- renderLessonCatalog();
- const fb=$('lessonFeedback');if(fb)fb.textContent='Урок отмечен как пройденный. Отлично! Переходи к следующей теме.';
+ const key=lessonDoneKey(k,index),fb=$('lessonFeedback');
+ if(reflection.length<8){if(fb)fb.textContent='Добавь собственный пример или объяснение (не менее нескольких слов), затем отметь урок.';return;}
+ if(get(key,false)){if(fb)fb.textContent='Этот урок уже отмечен как пройденный. Выбери следующую тему.';return;}
+ put(key,true);
+ recordStudyAnswer({subject:COURSE_META[k].title,question:l[0]+' · самостоятельная работа'},true);
+ recordLearningDay();
+ coins+=5;xp+=15;dailyCount=Math.min(5,dailyCount+1);
+ put('coins',coins);put('xp',xp);put('dailyCount',dailyCount);
+ put('dailyXp',(Number(get('dailyXp',0))||0)+15);
+ refresh();renderLessonCatalog();
+ if(fb)fb.textContent='Урок отмечен как пройденный. Получено 5 монет и 15 XP. Отлично!';
 }
 
-function startQuiz(key,title){currentSubject=key;lastSubject=title;const bank=qsFor(key);if(!bank||!bank.length){alert('Для этого предмета пока нет заданий в банке выбранного класса.');return;}current=bank.slice();qi=0;sessionLimit=(key==='daily'?5:Number(get('sessionLimit',20))||20);show('quiz');renderQ();}
-function startDaily(){const daily=['math','rus','lit','eng','sci'];const key=daily[(grade+done)%daily.length];currentSubject=key;lastSubject='Урок дня · '+subjectMeta[key][0];const bank=qsFor(key);if(!bank.length){alert('Для урока дня пока нет заданий.');return;}current=bank.slice();qi=0;sessionLimit=5;show('quiz');renderQ();}
+function startQuiz(key,title){
+ currentSubject=key;lastSubject=title;
+ const bank=qsFor(key);
+ if(!bank||!bank.length){alert('Для этого предмета пока нет заданий в банке выбранного класса.');return;}
+ current=bank.slice();qi=0;
+ const requested=Math.max(1,Number(get('sessionLimit',20))||20);
+ sessionLimit=Math.min(requested,current.length);
+ show('quiz');renderQ();
+}
+function startDaily(){
+ const daily=['math','rus','lit','eng','sci'],key=daily[(grade+done)%daily.length];
+ currentSubject=key;lastSubject='Урок дня · '+subjectMeta[key][0];
+ const bank=qsFor(key);
+ if(!bank.length){alert('Для урока дня пока нет заданий.');return;}
+ current=bank.slice();qi=0;sessionLimit=Math.min(5,current.length);
+ show('quiz');renderQ();
+}
 // Интерактивные мини-испытания по шести предметам. Это отдельные учебные примеры,
 // они не подменяют основной банк вопросов и не выдаются за официальные олимпиадные задания.
 const LAB_TASKS={
@@ -1227,7 +1250,15 @@ function checkInteractiveLab(){
  else if(t.kind==='match'){ok=t.pairs.every(([a,b],i)=>$('labMatch'+i)?.value===b);detail=ok?'Все пары соединены правильно. ':'Есть несовпадения — проверь единицы измерения. ';}
  else if(t.kind==='order'){ok=labOrder.every((x,i)=>x===t.answer[i]);detail=ok?'Порядок правильный. ':'Попробуй изменить порядок стрелками. ';}
  const status=$('labStatus');if(status)status.textContent=(ok?'🌟 Отлично! ':'💡 '+detail)+(ok?t.explain:'Попробуй ещё раз — подсказка: '+t.explain);
- if(ok&&!labTaskDone){labTaskDone=true;coins+=10;xp+=15;done++;put('coins',coins);put('xp',xp);put('done',done);refresh();}
+ if(ok&&!labTaskDone){
+  labTaskDone=true;coins+=10;xp+=15;done++;
+  recordStudyAnswer({subject:'Интерактивная лаборатория · '+labSubject,question:t.prompt||t.title},true);
+  recordLearningDay();
+  dailyCount=Math.min(5,dailyCount+1);
+  put('dailyCount',dailyCount);put('dailyCorrect',(Number(get('dailyCorrect',0))||0)+1);
+  put('dailyXp',(Number(get('dailyXp',0))||0)+15);
+  put('coins',coins);put('xp',xp);put('done',done);refresh();
+ }
 }
 
 function renderQ(){let q=current[qi%current.length];$('quizmeta').textContent=lastSubject+' · Вопрос '+(qi+1)+' из '+sessionLimit;$('question').textContent=q[0];$('feedback').textContent='';$('next').style.display='none';$('next').textContent='Дальше →';$('next').onclick=nextQuestion;$('questionDraft').value=get(questionDraftKey(),'');$('draftStatus').textContent='Сохраняется автоматически';$('answers').innerHTML=q[1].map(a=>`<button class="choice" onclick="answer(this,${JSON.stringify(a).replace(/"/g,'&quot;')})">${a}</button>`).join('');speakText(q[0]);}
@@ -1242,9 +1273,15 @@ function studyDateKey(){const d=new Date();return d.getFullYear()+'-'+String(d.g
 function studySecondsKey(){return 'studySeconds_'+studyDateKey();}
 function studySecondsToday(){return Math.max(0,Number(get(studySecondsKey(),0))||0);}
 function updateDailyTimeStatus(){const el=$('dailyTimeStatus');if(!el)return;const limit=Number(get('dailyStudyLimit',0))||0,used=studySecondsToday();el.textContent='Сегодня использовано '+Math.floor(used/60)+' мин '+(used%60)+' сек'+(limit?' из '+limit+' мин.':' · без ограничения.');}
-function startStudyTimer(){if(studyTimer)return;studyTimer=setInterval(()=>{const key=studySecondsKey(),used=studySecondsToday()+1;put(key,used);if(used%5===0)updateDailyTimeStatus();const limit=Number(get('dailyStudyLimit',0))||0;if(limit&&used>=limit*60){clearInterval(studyTimer);studyTimer=null;originalShow('home');applyChildTiles();alert('Дневной лимит занятий исчерпан. Можно продолжить завтра.');}},1000);}
+function startStudyTimer(){if(studyTimer)return;studyTimer=setInterval(()=>{if(document.hidden){stopStudyTimer();return;}const key=studySecondsKey(),used=studySecondsToday()+1;put(key,used);if(used%5===0)updateDailyTimeStatus();const limit=Number(get('dailyStudyLimit',0))||0;if(limit&&used>=limit*60){clearInterval(studyTimer);studyTimer=null;originalShow('home');applyChildTiles();alert('Дневной лимит занятий исчерпан. Можно продолжить завтра.');}},1000);}
 function stopStudyTimer(){if(studyTimer){clearInterval(studyTimer);studyTimer=null;}updateDailyTimeStatus();}
-function recordStudyAnswer(q,correct){const history=get('studyHistory',[]);history.unshift({subject:lastSubject,grade,question:q[0],correct:!!correct,time:Date.now()});put('studyHistory',history.slice(0,200));}
+function recordStudyAnswer(q,correct){
+ const history=get('studyHistory',[]);
+ const subject=q&&!Array.isArray(q)&&q.subject?q.subject:lastSubject;
+ const question=Array.isArray(q)?q[0]:(q&&q.question)||'';
+ history.unshift({subject,grade,question:String(question),correct:!!correct,time:Date.now()});
+ put('studyHistory',history.slice(0,200));
+}
 function parentDayKey(value){const d=new Date(value);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
 function renderParentInsights(){const h=get('studyHistory',[]),today=parentDayKey(Date.now()),todayItems=h.filter(x=>parentDayKey(x.time||Date.now())===today),correct=h.filter(x=>x.correct).length;const acc=$('parentAccuracy'),ta=$('parentTodayAnswers'),tt=$('parentTodayTime');if(acc)acc.textContent=h.length?Math.round(correct/h.length*100)+'%':'—';if(ta)ta.textContent=String(todayItems.length);if(tt)tt.textContent=Math.floor(studySecondsToday()/60)+' мин';const groups={};h.forEach(x=>{const key=String(x.subject||'Другие');if(!groups[key])groups[key]={all:0,ok:0};groups[key].all++;if(x.correct)groups[key].ok++;});const subjects=$('parentSubjectStats');if(subjects){const rows=Object.entries(groups).sort((a,b)=>b[1].all-a[1].all);subjects.innerHTML=rows.length?rows.map(([name,v])=>{const pct=Math.round(v.ok/v.all*100);return '<div class="parent-subject-row"><span>'+safeText(name)+'</span><div class="parent-progress"><i style="width:'+pct+'%"></i></div><b>'+pct+'% · '+v.all+'</b></div>';}).join(''):'Пока нет ответов для статистики по предметам.';}const week=$('parentWeekStats');if(week){const days=[];for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);const key=parentDayKey(d);days.push({key,label:d.toLocaleDateString('ru-RU',{weekday:'short'}),count:h.filter(x=>parentDayKey(x.time||Date.now())===key).length});}const max=Math.max(1,...days.map(x=>x.count));week.innerHTML=days.map(x=>'<div class="parent-day" title="'+x.count+' ответов"><b>'+x.count+'</b><i style="height:'+Math.max(4,Math.round(x.count/max*58))+'px"></i><span>'+x.label+'</span></div>').join('');}}
 function renderParentActivity(){const box=$('parentActivityHistory');if(!box)return;const h=get('studyHistory',[]);box.innerHTML=h.length?'<h4>Последние ответы</h4>'+h.slice(0,20).map(x=>'<p> '+(x.correct?'✅':'❌')+' '+safeText(x.subject)+' · '+safeText(x.question)+' <small>('+new Date(x.time).toLocaleString()+')</small></p>').join(''):'<p>История ответов пока пуста.</p>';renderParentInsights();updateDailyTimeStatus();}
@@ -1342,6 +1379,15 @@ show = function(id){
  if(id==='quiz'){if(!studyTimer){const limit=Number(get('dailyStudyLimit',0))||0;if(limit&&studySecondsToday()>=limit*60){alert('Дневной лимит занятий на сегодня исчерпан.');id='home';originalShow(id);}else startStudyTimer();}}else stopStudyTimer();
  applyChildTiles();
 };
+document.addEventListener('visibilitychange',()=>{
+ if(document.hidden){stopStudyTimer();return;}
+ const quiz=$('quiz');
+ if(quiz&&quiz.classList.contains('active')&&!parentUnlocked){
+  const limit=Number(get('dailyStudyLimit',0))||0;
+  if(limit&&studySecondsToday()>=limit*60){originalShow('home');applyChildTiles();return;}
+  startStudyTimer();
+ }
+});
 
 function resetLearningProgress(){
  if(!confirm('Сбросить ответы, опыт, монеты, историю и список ошибок? Настройки и вопросы останутся.'))return;
@@ -1370,7 +1416,18 @@ function changeParentPin(){
  put('parentPin',next);alert('PIN-код обновлён на этом устройстве.');
 }
 let chatMessages=get('chatMessages',[]);
+if(!Array.isArray(chatMessages))chatMessages=[];
 let chatMediaStream=null,voiceRecorder=null,voiceChunks=[];
+function safeMediaDataUrl(value,kind){
+ const data=String(value||'');
+ if(data.length>700000)return '';
+ const patterns={
+  image:/^data:image\/(?:png|jpeg|gif|webp);base64,[a-z0-9+/=\r\n]+$/i,
+  audio:/^data:audio\/(?:mpeg|mp4|ogg|wav|webm|aac|x-wav);base64,[a-z0-9+/=\r\n]+$/i,
+  video:/^data:video\/(?:mp4|webm|ogg|quicktime);base64,[a-z0-9+/=\r\n]+$/i
+ };
+ return patterns[kind]&&patterns[kind].test(data)?data:'';
+}
 function safeText(value){return String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function saveChat(){try{if(JSON.stringify(chatMessages).length>2500000){alert('Хранилище чата заполнено. Удалите старые сообщения или большие вложения.');return false;}put('chatMessages',chatMessages);return true;}catch(e){alert('Не удалось сохранить чат: '+e.message);return false;}}
 function chatTime(ts){try{return new Date(ts).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});}catch(e){return '';}}
@@ -1382,24 +1439,38 @@ function renderChat(){
    let body='';
    if(m.kind==='text')body=safeText(m.text);
    else if(m.kind==='file'){
-     if(m.dataUrl&&m.type&&m.type.startsWith('image/'))body=`<img src="${m.dataUrl}" alt="${safeText(m.name)}" style="display:block;max-width:220px;max-height:220px;border-radius:10px">`;
-     else if(m.dataUrl&&m.type&&m.type.startsWith('video/'))body=`<video controls playsinline src="${m.dataUrl}" style="display:block;max-width:220px;margin-top:8px"></video>`;
-     else if(m.dataUrl&&m.type&&m.type.startsWith('audio/'))body=`<audio controls src="${m.dataUrl}" style="display:block;max-width:220px;margin-top:8px"></audio>`;
+     const imageUrl=safeMediaDataUrl(m.dataUrl,'image'),videoUrl=safeMediaDataUrl(m.dataUrl,'video'),audioUrl=safeMediaDataUrl(m.dataUrl,'audio');
+     if(imageUrl&&m.type&&/^image\/(png|jpeg|gif|webp)$/i.test(m.type))body=`<img src="${imageUrl}" alt="${safeText(m.name)}" style="display:block;max-width:220px;max-height:220px;border-radius:10px">`;
+     else if(videoUrl&&m.type&&m.type.startsWith('video/'))body=`<video controls playsinline src="${videoUrl}" style="display:block;max-width:220px;margin-top:8px"></video>`;
+     else if(audioUrl&&m.type&&m.type.startsWith('audio/'))body=`<audio controls src="${audioUrl}" style="display:block;max-width:220px;margin-top:8px"></audio>`;
      else body=`📎 ${safeText(m.name)} (${safeText(m.size||'файл')})`;
-   }else if(m.kind==='audio')body=`🎙️ Голосовое сообщение · ${safeText(m.name||'аудио')}<audio controls src="${m.dataUrl||m.url||''}" style="display:block;max-width:220px;margin-top:8px"></audio>`;
+   }else if(m.kind==='audio'){
+     const audioUrl=safeMediaDataUrl(m.dataUrl,'audio');
+     body=audioUrl?`🎙️ Голосовое сообщение · ${safeText(m.name||'аудио')}<audio controls src="${audioUrl}" style="display:block;max-width:220px;margin-top:8px"></audio>`:`🎙️ ${safeText(m.name||'Голосовое сообщение')} · файл недоступен после перезапуска или превышает лимит хранения.`;
+   }
    else body=safeText(m.text||'Сообщение');
    return `<div class="chat-bubble ${m.mine?'mine':''}">${body}<div class="bubble-meta"><span>${m.mine?'Я':'Семья'}</span><span>${chatTime(m.time)}</span><span>✓</span></div></div>`;
  }).join('');
  box.scrollTop=box.scrollHeight;
 }
+function appendChatMessage(message){
+ chatMessages.push(message);
+ if(!saveChat()){chatMessages.pop();return false;}
+ renderChat();return true;
+}
 function sendChatMessage(){
  const input=$('chatInput'),text=input.value.trim();if(!text)return;
- chatMessages.push({kind:'text',text,mine:true,time:Date.now()});saveChat();input.value='';renderChat();
+ if(appendChatMessage({kind:'text',text,mine:true,time:Date.now()}))input.value='';
 }
 function formatBytes(n){if(n<1024)return n+' Б';if(n<1048576)return (n/1024).toFixed(1)+' КБ';return (n/1048576).toFixed(1)+' МБ';}
 function attachChatFile(file){
  if(!file)return;
- const add=(dataUrl)=>{chatMessages.push({kind:'file',name:file.name,size:formatBytes(file.size),type:file.type||'',dataUrl,mine:true,time:Date.now()});saveChat();renderChat();const preview=$('mediaPreview');preview.hidden=false;preview.textContent=dataUrl?'Файл сохранён локально на этом устройстве: '+file.name:'Добавлена запись о файле '+file.name+'. Предпросмотр недоступен для этого типа или размера файла.';$('chatFile').value='';};
+ const add=(dataUrl)=>{
+  const saved=appendChatMessage({kind:'file',name:file.name,size:formatBytes(file.size),type:file.type||'',dataUrl,mine:true,time:Date.now()});
+  const preview=$('mediaPreview');preview.hidden=false;
+  preview.textContent=saved?(dataUrl?'Файл сохранён локально на этом устройстве: '+file.name:'Добавлена запись о файле '+file.name+'. Предпросмотр недоступен для этого типа или размера файла.'):'Не удалось сохранить файл: хранилище чата заполнено.';
+  $('chatFile').value='';
+ };
  if(file.size<=500000&&/^(image|audio|video)\//.test(file.type)){const reader=new FileReader();reader.onload=()=>add(String(reader.result||''));reader.onerror=()=>add('');reader.readAsDataURL(file);}else add('');
 }
 async function toggleVoiceRecord(){
@@ -1412,7 +1483,11 @@ async function toggleVoiceRecord(){
    voiceRecorder.ondataavailable=e=>{if(e.data&&e.data.size)voiceChunks.push(e.data);};
    voiceRecorder.onstop=()=>{
      const blob=new Blob(voiceChunks,{type:voiceRecorder.mimeType||'audio/webm'}),url=URL.createObjectURL(blob);
-     const saveAudio=dataUrl=>{chatMessages.push({kind:'audio',name:'Голосовое '+formatBytes(blob.size),url,dataUrl,mine:true,time:Date.now()});saveChat();renderChat();};
+     const saveAudio=dataUrl=>{
+       const saved=appendChatMessage({kind:'audio',name:'Голосовое '+formatBytes(blob.size),dataUrl,mine:true,time:Date.now()});
+       const preview=$('mediaPreview');preview.hidden=false;
+       preview.textContent=saved?(dataUrl?'Голосовое сообщение сохранено на этом устройстве.':'Запись слишком большая для постоянного хранения; она будет доступна только в текущем сеансе.'):'Не удалось сохранить запись: хранилище чата заполнено.';
+     };
      if(blob.size<=500000){const reader=new FileReader();reader.onload=()=>saveAudio(String(reader.result||''));reader.onerror=()=>saveAudio('');reader.readAsDataURL(blob);}else saveAudio('');
      stream.getTracks().forEach(t=>t.stop());
      const preview=$('mediaPreview');preview.hidden=false;preview.textContent=blob.size<=500000?'Голосовое сообщение сохранено на этом устройстве.':'Голосовое сообщение записано для текущего сеанса; файл слишком большой для локального сохранения.';
