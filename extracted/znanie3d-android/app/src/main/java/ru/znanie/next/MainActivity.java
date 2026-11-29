@@ -41,6 +41,8 @@ public class MainActivity extends Activity {
     private int points;
     private int completed;
     private String student = "Ученик";
+    private String role = "student";
+    private int taskCount;
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
@@ -48,6 +50,8 @@ public class MainActivity extends Activity {
         points = prefs.getInt("points", 0);
         completed = prefs.getInt("completed", 0);
         student = prefs.getString("student", "Ученик");
+        role = prefs.getString("role", "student");
+        taskCount = prefs.getInt("task_count", 0);
         Window w = getWindow();
         w.setStatusBarColor(Color.rgb(9, 15, 32));
         w.setNavigationBarColor(Color.rgb(9, 15, 32));
@@ -99,17 +103,21 @@ public class MainActivity extends Activity {
         scroll.addView(page);
         root.addView(scroll, new LinearLayout.LayoutParams(-1,0,1));
         root.addView(bottomBar());
-        if ("home".equals(screen)) home();
+        if ("home".equals(screen)) { if ("teacher".equals(role)) teacherHome(); else home(); }
         else if ("learn".equals(screen)) learn();
         else if ("tutor".equals(screen)) tutor();
         else if ("progress".equals(screen)) progress();
         else if ("profile".equals(screen)) profile();
         else if ("quiz".equals(screen)) quiz();
+        else if ("teacherTasks".equals(screen)) teacherTasks();
+        else if ("teacherClass".equals(screen)) teacherClass();
     }
     private View bottomBar() {
         LinearLayout nav = row(); nav.setGravity(Gravity.CENTER);
         nav.setBackground(shape(PANEL,22,Color.rgb(48,65,101))); nav.setPadding(dp(4),dp(8),dp(4),dp(8));
-        String[][] items = {{"⌂","Главная","home"},{"▦","Учёба","learn"},{"✧","ИИ","tutor"},{"◔","Прогресс","progress"},{"◉","Профиль","profile"}};
+        String[][] items = "teacher".equals(role)
+                ? new String[][]{{"⌂","Обзор","home"},{"✎","Задания","teacherTasks"},{"♙","Класс","teacherClass"},{"◉","Профиль","profile"}}
+                : new String[][]{{"⌂","Главная","home"},{"▦","Учёба","learn"},{"✧","ИИ","tutor"},{"◔","Прогресс","progress"},{"◉","Профиль","profile"}};
         for (String[] item : items) {
             final String target = item[2];
             LinearLayout cell = column(); cell.setGravity(Gravity.CENTER);
@@ -256,16 +264,98 @@ public class MainActivity extends Activity {
     }
     private void profile() {
         heading("Профиль","Настрой своё пространство для обучения.");
-        LinearLayout c=card(); c.addView(label("ИМЯ УЧЕНИКА",10,GOLD,true)); space(c,8);
+        LinearLayout roleCard=card();
+        roleCard.addView(label("ТИП ПРОФИЛЯ",10,GOLD,true)); space(roleCard,8);
+        roleCard.addView(label("Выбери рабочее пространство",13,MUTED,false)); space(roleCard,12);
+        LinearLayout roleRow=row();
+        Button studentMode=action("🎓  Ученик", "student".equals(role)?GOLD:PANEL2);
+        Button teacherMode=action("✎  Учитель", "teacher".equals(role)?GOLD:PANEL2);
+        if (!"student".equals(role)) studentMode.setTextColor(TEXT);
+        if (!"teacher".equals(role)) teacherMode.setTextColor(TEXT);
+        roleRow.addView(studentMode,new LinearLayout.LayoutParams(0,dp(48),1));
+        View roleGap=new View(this); roleRow.addView(roleGap,new LinearLayout.LayoutParams(dp(8),1));
+        roleRow.addView(teacherMode,new LinearLayout.LayoutParams(0,dp(48),1));
+        roleCard.addView(roleRow);
+        studentMode.setOnClickListener(v->{role="student";prefs.edit().putString("role",role).apply();render("home");});
+        teacherMode.setOnClickListener(v->{role="teacher";prefs.edit().putString("role",role).apply();render("home");});
+        LinearLayout c=card(); c.addView(label("ИМЯ",10,GOLD,true)); space(c,8);
         EditText name=new EditText(this); name.setSingleLine(true); name.setTextColor(TEXT); name.setHintTextColor(MUTED); name.setHint("Как тебя называть?");
         name.setText(student); name.setPadding(dp(13),dp(12),dp(13),dp(12)); name.setBackground(shape(BG,14,Color.rgb(67,88,133))); c.addView(name);
         space(c,10); Button save=action("Сохранить профиль",GOLD); c.addView(save);
         save.setOnClickListener(v->{String n=name.getText().toString().trim(); if(!n.isEmpty()){student=n;prefs.edit().putString("student",student).apply();Toast.makeText(this,"Профиль сохранён",Toast.LENGTH_SHORT).show();render("profile");}});
         LinearLayout about=card(); about.addView(label("ЗНАЙКА PREMIUM",17,TEXT,true)); space(about,6);
-        about.addView(label("Нативное Android-приложение • Учебные задания • Локальный прогресс • Интернет-поиск",12,MUTED,false));
+        about.addView(label("Нативное Android-приложение • Режим: "+("teacher".equals(role)?"Учитель":"Ученик")+" • Локальное сохранение • Интернет-поиск",12,MUTED,false));
         space(about,10); about.addView(label("Версия 2.0 • Предварительная сборка",11,CYAN,true));
     }
-    private boolean isOnline() {
+
+    private void teacherHome() {
+        heading("Кабинет учителя","Планируй занятия, выдавай задания и следи за результатами класса.");
+        LinearLayout hero=column(); hero.setPadding(dp(20),dp(22),dp(20),dp(20));
+        hero.setBackground(gradient(Color.rgb(33,91,120),Color.rgb(69,58,132),25));
+        page.addView(hero,new LinearLayout.LayoutParams(-1,-2));
+        hero.addView(label("ЗНАЙКА • TEACHER STUDIO",10,Color.rgb(207,245,255),true)); space(hero,10);
+        hero.addView(label("Добро пожаловать, "+student,23,Color.WHITE,true)); space(hero,6);
+        hero.addView(label("Ваш класс начинается с хорошего урока.",13,Color.rgb(225,237,255),false)); space(hero,16);
+        LinearLayout stats=row();
+        stats.addView(statBox(""+taskCount,"заданий"),new LinearLayout.LayoutParams(0,dp(70),1));
+        View gap=new View(this); stats.addView(gap,new LinearLayout.LayoutParams(dp(8),1));
+        stats.addView(statBox("—","учеников"),new LinearLayout.LayoutParams(0,dp(70),1));
+        hero.addView(stats);
+        space(page,18);
+        page.addView(label("ИНСТРУМЕНТЫ ПРЕПОДАВАТЕЛЯ",11,GOLD,true)); space(page,10);
+        feature("✎","Конструктор заданий","Создавайте задания и сохраняйте их на устройстве","teacherTasks");
+        feature("♙","Мой класс","Код приглашения и управление подключением учеников","teacherClass");
+        feature("▤","Материалы урока","Открывайте учебные материалы и поиск по темам","tutor");
+        LinearLayout note=card(); note.addView(label("ПРОСТРАНСТВО УЧИТЕЛЯ",15,TEXT,true)); space(note,6);
+        note.addView(label("Пока класс хранится локально. Для реального подключения учеников с разных устройств понадобится сервер и учётные записи.",12,MUTED,false));
+    }
+    private void teacherTasks() {
+        heading("Задания класса","Создайте задание и сохраните его в кабинете на этом устройстве.");
+        LinearLayout form=card();
+        form.addView(label("НОВОЕ ЗАДАНИЕ",10,GOLD,true)); space(form,10);
+        EditText title=new EditText(this); title.setSingleLine(true); title.setTextColor(TEXT); title.setHintTextColor(MUTED);
+        title.setHint("Название, например: Дроби и проценты"); title.setPadding(dp(13),dp(12),dp(13),dp(12));
+        title.setBackground(shape(BG,14,Color.rgb(67,88,133))); form.addView(title);
+        space(form,10);
+        EditText details=new EditText(this); details.setTextColor(TEXT); details.setHintTextColor(MUTED); details.setMinLines(3);
+        details.setGravity(Gravity.TOP); details.setHint("Инструкция для учеников или текст задания");
+        details.setPadding(dp(13),dp(12),dp(13),dp(12)); details.setBackground(shape(BG,14,Color.rgb(67,88,133))); form.addView(details);
+        space(form,12); Button save=action("Сохранить задание  ✓",GOLD); form.addView(save);
+        save.setOnClickListener(v->{
+            String t=title.getText().toString().trim(), d=details.getText().toString().trim();
+            if(t.isEmpty()){title.setError("Укажи название задания");return;}
+            taskCount++; prefs.edit().putInt("task_count",taskCount).putString("task_"+taskCount,t).putString("task_details_"+taskCount,d).apply();
+            Toast.makeText(this,"Задание сохранено в кабинете",Toast.LENGTH_SHORT).show(); render("teacherTasks");
+        });
+        LinearLayout list=card(); list.addView(label("СОХРАНЁННЫЕ ЗАДАНИЯ",15,TEXT,true)); space(list,8);
+        if(taskCount==0) list.addView(label("Пока нет заданий. Создайте первое выше.",12,MUTED,false));
+        for(int i=taskCount;i>=1;i--){
+            String t=prefs.getString("task_"+i,"Задание");
+            list.addView(label("•  "+t,14,TEXT,true)); space(list,8);
+        }
+    }
+    private void teacherClass() {
+        heading("Мой класс","Подготовьте приглашение для учеников.");
+        String code=prefs.getString("class_code","");
+        if(code.isEmpty()){
+            code="ZN"+(1000+(int)(System.currentTimeMillis()%9000));
+            prefs.edit().putString("class_code",code).apply();
+        }
+        LinearLayout invite=card(); invite.setBackground(gradient(Color.rgb(34,70,113),Color.rgb(48,54,103),22));
+        invite.addView(label("КОД ПРИГЛАШЕНИЯ",10,Color.rgb(210,235,255),true)); space(invite,10);
+        TextView codeView=label(code,34,Color.WHITE,true); codeView.setGravity(Gravity.CENTER); invite.addView(codeView);
+        space(invite,8); invite.addView(label("Поделитесь кодом с учениками. Подключение через разные устройства появится после настройки облачного сервера.",12,Color.rgb(222,231,255),false));
+        space(invite,12); Button share=action("Поделиться кодом",GOLD); invite.addView(share);
+        final String inviteCode=code;
+        share.setOnClickListener(v->{
+            Intent send=new Intent(Intent.ACTION_SEND); send.setType("text/plain");
+            send.putExtra(Intent.EXTRA_TEXT,"Присоединяйся к моему учебному классу в Знайке. Код класса: "+inviteCode);
+            startActivity(Intent.createChooser(send,"Пригласить учеников"));
+        });
+        LinearLayout roster=card(); roster.addView(label("УЧЕНИКИ",15,TEXT,true)); space(roster,8);
+        roster.addView(label("Список появится, когда ученики смогут присоединяться через общий сервер. Сейчас код можно отправлять, но он ещё не синхронизирует устройства.",12,MUTED,false));
+    }
+\n    private boolean isOnline() {
         try {
             ConnectivityManager cm=(ConnectivityManager)getSystemService(Context.CONNECTIVITY_SERVICE);
             if(cm==null)return false;
