@@ -717,6 +717,7 @@ public class MainActivity extends Activity {
         } catch(Exception e){return false;}
     }
     @Override public void onBackPressed() {
-        if(!"home".equals(current)) { render("home"); return; }\n        new AlertDialog.Builder(this)\n            .setTitle("Выйти из Знайки?")\n            .setMessage("Твои открытия и достижения будут ждать тебя. Точно хочешь закрыть приложение?")\n            .setNegativeButton("Остаться", (dialog, which) -> dialog.dismiss())\n            .setPositiveButton("Выйти", (dialog, which) -> finish())\n            .show();
+        if(!"home".equals(current)) { render("home"); return; }
+        new AlertDialog.Builder(this)\n            .setTitle("Выйти из Знайки?")\n            .setMessage("Твои открытия и достижения будут ждать тебя. Точно хочешь закрыть приложение?")\n            .setNegativeButton("Остаться", (dialog, which) -> dialog.dismiss())\n            .setPositiveButton("Выйти", (dialog, which) -> finish())\n            .show();
     }
 }
