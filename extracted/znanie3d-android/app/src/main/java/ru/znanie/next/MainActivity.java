@@ -274,7 +274,7 @@ public class MainActivity extends Activity {
             c.addView(art,new LinearLayout.LayoutParams(dp(58),dp(66)));
             LinearLayout info=column(); info.addView(label(item[2],15,TEXT,true)); space(info,4); info.addView(label(item[3],11,MUTED,false));
             c.addView(info,new LinearLayout.LayoutParams(0,-2,1));
-            Button go=action("Открыть",GOLD); c.addView(go);
+            Button go=action("Играть: "+item[2],GOLD); c.addView(go);
             go.setOnClickListener(v->openLearningGame(item[0]));
         }
         LinearLayout note=card(); note.addView(label("КАК РАБОТАЕТ 3D",14,TEXT,true)); space(note,6);
