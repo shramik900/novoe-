@@ -35,6 +35,11 @@
             android:label="Знайка — 3D-обучающие миры"
             android:screenOrientation="unspecified" />
         <activity
+            android:name=".AlgebraGraphActivity"
+            android:exported="false"
+            android:label="Знайка — графики функций"
+            android:screenOrientation="unspecified" />
+        <activity
             android:name=".AlgebraBalanceActivity"
             android:exported="false"
             android:label="Знайка — Алгебраические весы"
