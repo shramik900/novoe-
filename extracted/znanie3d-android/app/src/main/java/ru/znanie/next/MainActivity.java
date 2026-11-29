@@ -271,6 +271,11 @@ public class MainActivity extends Activity {
         NativeContent.Question q=deck.get(nativeCardIndex);
         heading("Билет "+(nativeCardIndex+1)+" из "+deck.size(),q.subject+" • "+points+" баллов");
         LinearLayout c=card(); animateTicket(c);
+        if ("Химия".equals(q.subject)) {
+            Button lab=action("⚗  Провести виртуальный эксперимент",Color.rgb(225,242,255));
+            lab.setTextColor(Color.rgb(42,112,166)); c.addView(lab);
+            lab.setOnClickListener(v->render("chemistryLab")); space(c,8);
+        }
         c.addView(label("ВОПРОС",10,GOLD,true)); space(c,10);
         c.addView(label(q.question,19,TEXT,true)); space(c,12);
         TextView hint=label("💡 Подсказка: "+q.hint,12,CYAN,false);
@@ -279,7 +284,7 @@ public class MainActivity extends Activity {
         showHint.setOnClickListener(v->hint.setVisibility(View.VISIBLE));
         space(c,10);
         for(String option:q.options) {
-            Button answer=action(option,PANEL2); answer.setTextColor(TEXT);
+            Button answer=action(option,PANEL2); answer.setTextColor(TEXT); animateTicket(answer);
             LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,dp(48)); p.bottomMargin=dp(7); c.addView(answer,p);
             answer.setOnClickListener(v->{
                 boolean ok=q.answer.equals(option);
@@ -542,6 +547,7 @@ public class MainActivity extends Activity {
         String[] options={"54","56","64","48"}; String correct="56";
         if("Русский язык".equals(quizSubject)){question="В каком слове на конце пишется мягкий знак?";options=new String[]{"стол","ночь","дом","сад"};correct="ночь";}
         else if("Информатика".equals(quizSubject)){question="Сколько бит содержит один байт?";options=new String[]{"4","8","16","32"};correct="8";}
+        else if("Химия".equals(quizSubject)){question="Какой газ выделяется при реакции пищевой соды с уксусной кислотой?";options=new String[]{"Кислород","Углекислый газ","Водород","Азот"};correct="Углекислый газ";}
         else if("Естествознание".equals(quizSubject)){question="При какой температуре вода замерзает при нормальном давлении?";options=new String[]{"0 °C","10 °C","50 °C","100 °C"};correct="0 °C";}
         else if("Логика и мышление".equals(quizSubject)){question="Продолжи последовательность: 2, 4, 8, 16, ...";options=new String[]{"18","24","32","64"};correct="32";}
         final String correctAnswer=correct;
@@ -553,10 +559,16 @@ public class MainActivity extends Activity {
         c.addView(motion);
         motion.animate().alpha(0.55f).setDuration(650).withEndAction(()->motion.animate().alpha(1f).setDuration(650).start()).start();
         space(c,12);
-        c.addView(label("ПОДГОТОВКА • "+quizSubject.toUpperCase(),10,GOLD,true)); space(c,12);
+        c.addView(label("ПОДГОТОВКА • "+quizSubject.toUpperCase(),10,GOLD,true));
+        if ("Химия".equals(quizSubject)) {
+            Button lab=action("⚗  Открыть виртуальный эксперимент",Color.rgb(225,242,255));
+            lab.setTextColor(Color.rgb(42,112,166)); c.addView(lab);
+            lab.setOnClickListener(v->render("chemistryLab"));
+        }
+        space(c,12);
         c.addView(label(question,20,TEXT,true)); space(c,14);
         for(String option:options) {
-            Button b=action(option,Color.rgb(41,58,96)); b.setTextColor(TEXT);
+            Button b=action(option,Color.rgb(41,58,96)); b.setTextColor(TEXT); animateTicket(b);
             LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,dp(48)); p.bottomMargin=dp(8); c.addView(b,p);
             b.setOnClickListener(v->{
                 if(correctAnswer.equals(option)) {points+=10;completed++;prefs.edit().putInt("points",points).putInt("completed",completed).apply();CloudSyncClient.sendProgress(this, student, points, completed);Toast.makeText(this,"Верно! +10 баллов",Toast.LENGTH_SHORT).show();}
