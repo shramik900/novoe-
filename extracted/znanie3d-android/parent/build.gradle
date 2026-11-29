@@ -1,0 +1,28 @@
+plugins { id 'com.android.application' }
+
+def gatewayUrl = project.findProperty('znaykaGatewayUrl') ?: ''
+
+android {
+    namespace 'ru.znanie.parent'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'ru.znanie.parent'
+        minSdk 23
+        targetSdk 35
+        versionCode 1
+        versionName '1.0.0'
+        buildConfigField 'String', 'CLOUD_GATEWAY_URL', '"' + gatewayUrl + '"'
+    }
+
+    buildFeatures { buildConfig true }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    implementation 'androidx.security:security-crypto:1.1.0-alpha06'
+}
