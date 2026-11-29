@@ -5,7 +5,7 @@ import { pathToFileURL } from 'node:url';
 
 const root = path.resolve(process.cwd(), 'extracted/znanie3d-android/app/src/main/assets');
 const html = path.join(root, 'index.html');
-const screens = ['home','school','classes','exams','games','errors','settings','character','curriculum','world','subjects','lessons','rewards','shop','quiz','olymp','glossary','notebook','chat','parent'];
+const screens = ['home','school','classes','exams','games','errors','settings','character','curriculum','world','subjects','lessons','rewards','shop','quiz','olymp','ticketCatalog','competitionSubjectPage','glossary','notebook','chat','parent'];
 const viewports = [
   {name:'small-android',width:320,height:640},
   {name:'android-compact',width:360,height:800},
@@ -119,6 +119,25 @@ try {
         if(document.querySelector('#syllabusGrade')?.value!=='11') out.screens.push('syllabus grade selector did not update to grade 11');
         window.changeGrade(previousGrade);
       } catch(e) { out.screens.push('syllabus interaction: '+e.message); }
+      // Exercise school and olympiad ticket catalog navigation and the 20-question lock.
+      try {
+        window.openTicketCatalog('math','school');
+        const tiles=document.querySelectorAll('#ticketGrid button');
+        if(tiles.length!==1000) out.screens.push('ticket catalog did not render 1000 ticket slots');
+        const mathCount=window.qsFor('math').length;
+        if(mathCount<20 && tiles[0] && !tiles[0].disabled) out.screens.push('incomplete school ticket was not locked');
+        if(mathCount<20) {
+          window.startTicket(0,'math');
+          if(document.querySelector('#ticketCatalog')?.classList.contains('active')===false) out.screens.push('incomplete ticket unexpectedly opened');
+        }
+        window.show('olymp');
+        window.renderOlympiadCatalog();
+        window.showCompetitionSubjects('zainsk-school');
+        if(!document.querySelector('#competitionSubjectList')?.textContent.includes('Математика')) out.screens.push('olympiad subject list did not render');
+        window.openTicketCatalog('math','olympiad','zainsk-school');
+        if(!document.querySelector('#ticketCatalogTitle')?.textContent.includes('Олимпиадные билеты')) out.screens.push('olympiad ticket catalog title is incorrect');
+        window.show('home');
+      } catch(e) { out.screens.push('ticket catalog interaction: '+e.message); }
       // Exercise the full-screen draft: question preview, text persistence, eraser mode and cleanup on ticket exit.
       try {
         window.startQuiz('math','UI audit draft');
