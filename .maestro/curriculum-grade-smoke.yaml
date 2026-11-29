@@ -18,7 +18,7 @@ appId: ru.znanie.next
 - assertVisible: "РАЗОБРАННЫЙ ПРИМЕР"
 - assertVisible: "ОТВЕТ И РАЗБОР"
 - assertVisible: "СТАТУС МАТЕРИАЛА"
-- assertVisible: "x=13"
+- assertVisible: "x=4"
 - assertVisible: "Открыть 3D-практику"
 - tapOn: "Открыть 3D-практику"
 - assertVisible: "Алгебраические весы"
