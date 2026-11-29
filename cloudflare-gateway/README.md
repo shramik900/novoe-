@@ -20,7 +20,7 @@
    `wrangler d1 create znayka-gateway`
 5. Скопируй выданный `database_id` в `cloudflare-gateway/wrangler.toml`, вместо `REPLACE_WITH_D1_DATABASE_ID`.
 6. Создай таблицы:
-   `wrangler d1 execute znayka-gateway --remote --file=cloudflare-gateway/schema.sql`
+   `wrangler --config cloudflare-gateway/wrangler.toml d1 execute znayka-gateway --remote --file=cloudflare-gateway/schema.sql`
 7. Опубликуй шлюз:
    `wrangler deploy --config cloudflare-gateway/wrangler.toml`
 8. Проверь адрес, который Wrangler покажет после публикации:
