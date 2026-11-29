@@ -29,6 +29,12 @@ try {
     await page.waitForTimeout(100);
     const results = await page.evaluate(async (screenIds) => {
       const out = {screens:[], overflows:[], badControls:[], missingHandlers:[]};
+      const bankAudit=typeof window.validateQuestionBanks==='function'?window.validateQuestionBanks():null;
+      if(!bankAudit) out.screens.push('question bank validator is not available');
+      else {
+        out.bankAudit={total:bankAudit.total,structuralErrors:bankAudit.issues.length,possibleExactDuplicates:bankAudit.duplicates.length};
+        if(bankAudit.issues.length) out.screens.push('question bank structural errors: '+bankAudit.issues.length);
+      }
       window.prompt=()=> '1234'; window.alert=()=>{}; window.confirm=()=>true;
       const viewportWidth=document.documentElement.clientWidth;
       const builtins=new Set(['if','for','while','switch','function','alert','confirm','prompt','setTimeout','setInterval','clearTimeout','clearInterval','parseInt','parseFloat','String','Number','Math','Date','JSON','Array','Object','Boolean','RegExp','encodeURIComponent','decodeURIComponent']);
@@ -159,6 +165,7 @@ try {
       }
       return out;
     }, screens);
+    if(viewport.name==='small-android' && results.bankAudit) console.log('Question bank audit: '+JSON.stringify(results.bankAudit));
     for(const key of ['screens','overflows','badControls','missingHandlers']) {
       if(results[key].length) failures.push({viewport:viewport.name,check:key,details:results[key]});
     }
