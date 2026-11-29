@@ -20,6 +20,43 @@
  };
  function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
  function progressCount(){return Math.max(0,Number(typeof done!=='undefined'?done:0)||0);}
+ function initWorld3DScene(stage){
+  if(!stage||stage.dataset.webglInit)return;
+  stage.dataset.webglInit='1';
+  const canvas=document.createElement('canvas');
+  canvas.className='world3d-canvas';
+  canvas.setAttribute('aria-label','Вращающаяся трёхмерная планета');
+  stage.prepend(canvas);
+  const gl=canvas.getContext('webgl',{alpha:true,antialias:true,powerPreference:'low-power'});
+  if(!gl){stage.dataset.webglFallback='1';return;}
+  const vertex='attribute vec3 aPosition; uniform float uAngle; uniform vec3 uOffset; uniform float uScale; varying vec3 vSurface; varying vec3 vNormal; void main(){float c=cos(uAngle),s=sin(uAngle);vec3 p=vec3(aPosition.x*c-aPosition.z*s,aPosition.y,aPosition.x*s+aPosition.z*c)*uScale;vSurface=p;vNormal=normalize(vec3(p.x*c+p.z*s,p.y,-p.x*s+p.z*c));p+=uOffset;gl_Position=vec4(p.x*1.55,p.y*1.55,p.z,3.15+p.z);}';
+  const fragment='precision mediump float; varying vec3 vSurface; varying vec3 vNormal; uniform float uMoon; void main(){vec3 n=normalize(vNormal);float light=max(dot(n,normalize(vec3(-0.45,0.65,0.9))),0.0);float a=sin(vSurface.x*13.0+sin(vSurface.y*8.0))*cos(vSurface.z*12.0+vSurface.x*4.0);float b=sin(vSurface.y*19.0+vSurface.z*9.0)*cos(vSurface.x*17.0);float land=step(0.23,a+0.38*b);vec3 ocean=mix(vec3(0.035,0.22,0.43),vec3(0.10,0.58,0.72),max(0.0,n.y*0.5+0.25));vec3 earth=mix(vec3(0.08,0.34,0.23),vec3(0.42,0.72,0.40),max(0.0,n.y*0.5+0.25));vec3 col=mix(ocean,earth,land);if(uMoon>0.5)col=vec3(0.65,0.66,0.82);float rim=pow(1.0-max(dot(n,vec3(0.0,0.0,1.0)),0.0),2.2);col+=vec3(0.13,0.35,0.62)*rim;col*=0.35+0.85*light;gl_FragColor=vec4(col,1.0);}';
+  function shader(type,source){const sh=gl.createShader(type);gl.shaderSource(sh,source);gl.compileShader(sh);if(!gl.getShaderParameter(sh,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(sh)||'shader compile failed');return sh;}
+  let program;
+  try{program=gl.createProgram();gl.attachShader(program,shader(gl.VERTEX_SHADER,vertex));gl.attachShader(program,shader(gl.FRAGMENT_SHADER,fragment));gl.linkProgram(program);if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw new Error('program link failed');}
+  catch(err){stage.dataset.webglFallback='1';return;}
+  const verts=[],indices=[],lat=28,lon=40;
+  for(let y=0;y<=lat;y++){const v=y/lat*Math.PI;for(let x=0;x<=lon;x++){const u=x/lon*Math.PI*2;verts.push(Math.sin(v)*Math.cos(u),Math.cos(v),Math.sin(v)*Math.sin(u));}}
+  for(let y=0;y<lat;y++)for(let x=0;x<lon;x++){const a=y*(lon+1)+x,b=a+lon+1;indices.push(a,b,a+1,b,b+1,a+1);}
+  const vb=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,vb);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(verts),gl.STATIC_DRAW);
+  const ib=gl.createBuffer();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ib);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(indices),gl.STATIC_DRAW);
+  const loc={pos:gl.getAttribLocation(program,'aPosition'),angle:gl.getUniformLocation(program,'uAngle'),offset:gl.getUniformLocation(program,'uOffset'),scale:gl.getUniformLocation(program,'uScale'),moon:gl.getUniformLocation(program,'uMoon')};
+  let spin=0,frame=0,paused=false;
+  const reduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function size(){const d=Math.min(window.devicePixelRatio||1,1.6),w=Math.max(1,Math.floor(stage.clientWidth*d)),h=Math.max(1,Math.floor(stage.clientHeight*d));if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;gl.viewport(0,0,w,h);}}
+  function draw(){
+   if(paused||!document.body.contains(canvas))return;
+   size();gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.enable(gl.DEPTH_TEST);gl.enable(gl.CULL_FACE);gl.useProgram(program);
+   gl.bindBuffer(gl.ARRAY_BUFFER,vb);gl.enableVertexAttribArray(loc.pos);gl.vertexAttribPointer(loc.pos,3,gl.FLOAT,false,0,0);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ib);
+   if(!reduced)spin+=0.003;
+   gl.uniform1f(loc.angle,spin);gl.uniform3f(loc.offset,-0.10,0.02,-0.12);gl.uniform1f(loc.scale,0.92);gl.uniform1f(loc.moon,0);gl.drawElements(gl.TRIANGLES,indices.length,gl.UNSIGNED_SHORT,0);
+   const a=spin*1.7+1.1;gl.uniform1f(loc.angle,-spin*1.2);gl.uniform3f(loc.offset,Math.cos(a)*1.48,Math.sin(a)*0.55,-0.5);gl.uniform1f(loc.scale,0.17);gl.uniform1f(loc.moon,1);gl.drawElements(gl.TRIANGLES,indices.length,gl.UNSIGNED_SHORT,0);
+   frame=requestAnimationFrame(draw);
+  }
+  function visibility(){paused=document.hidden;if(!paused){cancelAnimationFrame(frame);frame=requestAnimationFrame(draw);}else cancelAnimationFrame(frame);}
+  document.addEventListener('visibilitychange',visibility);
+  stage.classList.add('has-webgl');frame=requestAnimationFrame(draw);
+ }
  function render(){
   const root=document.getElementById('worldLocations');if(!root)return;
   const allowed=(typeof gradeSubjects!=='undefined'&&gradeSubjects[grade])||(typeof gradeSubjects!=='undefined'&&gradeSubjects[5])||[];
@@ -53,6 +90,7 @@
   const daily=document.getElementById('world3dDaily');
   if(daily)daily.addEventListener('click',()=>{if(typeof startDaily==='function')startDaily();});
   const stage=shell.querySelector('.world3d-stage');
+  initWorld3DScene(stage);
   if(stage&&!stage.dataset.tiltBound){
    stage.dataset.tiltBound='1';
    const tilt=e=>{
