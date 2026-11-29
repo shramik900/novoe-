@@ -41,3 +41,9 @@
 /* Replace the previous static placeholder map with the live world map. */
 #world #worldLocations{display:none}
 #world .map3d,#world .map3d~.section-title,#world .map3d~.level-row{display:none!important}
+
+.world3d-canvas{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+.world3d-stage.has-webgl .world3d-planet,.world3d-stage.has-webgl .world3d-moon,.world3d-stage.has-webgl .world3d-orbit{display:none}
+.world3d-stage.has-webgl .world3d-island{z-index:1}
+.world3d-stage.has-webgl .world3d-ship{z-index:2}
+.world3d-stage.has-webgl .world3d-hud{z-index:3}
