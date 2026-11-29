@@ -1617,12 +1617,22 @@ function equipShopItem(id){const item=SHOP_ITEMS.find(x=>x.id===id);if(!item||!s
 
 function renderBadges(){const defs=[['🌱','Первый шаг','Дай первый правильный ответ',done>=1],['⭐','Десятка','Ответь на 10 вопросов',done>=10],['🏅','Знаток','Ответь на 25 вопросов',done>=25],['🏆','Мастер знаний','Ответь на 50 вопросов',done>=50],['💎','Коллекционер','Накопи 200 монет',coins>=200]];$('badges').innerHTML=defs.map(x=>`<div class="achievement ${x[3]?'':'locked'}"><div class="medal">${x[0]}</div><div><b>${x[1]} ${x[3]?'✓':'🔒'}</b><small>${x[2]}</small></div></div>`).join('');}
 function validateQuestionBanks(){
- const banks=[['ступенчатый банк',QB],['банк по классам',GRADE_BANK],['татарский банк',TATAR_BANK]];let total=0,issues=[],seen=new Map(),duplicates=[];
- banks.forEach(([name,bank])=>Object.entries(bank).forEach(([gradeKey,subjects])=>Object.entries(subjects).forEach(([subject,questions])=>questions.forEach((q,index)=>{
-   total++;if(!Array.isArray(q)||q.length<4||q.length>5||!Array.isArray(q[1])||q[1].length!==4||new Set(q[1].map(x=>String(x).trim().toLowerCase())).size!==4||!q[1].some(x=>String(x).trim()===String(q[2]).trim())||!String(q[3]||'').trim()||(q.length===5&&!String(q[4]||'').trim()))issues.push(`${name}: ${gradeKey}/${subject}, вопрос ${index+1}`);
-   const normalized=String(q&&q[0]||'').toLowerCase().replace(/ё/g,'е').replace(/[^a-zа-я0-9]+/g,' ').trim();if(normalized){if(seen.has(normalized))duplicates.push(`${name}: ${gradeKey}/${subject}, повтор формулировки с ${seen.get(normalized)}`);else seen.set(normalized,`${name} ${gradeKey}/${subject} №${index+1}`);}
- }))));
- if(issues.length)console.warn('Ошибки структуры банка:',issues);if(duplicates.length)console.warn('Возможные повторы формулировок (нужна ручная проверка):',duplicates);console.info(`Аудит банков: ${total} вопросов; структурных ошибок ${issues.length}; возможных повторов ${duplicates.length}. Проверка смысла и фактической правильности требует редакторской вычитки.`);
+ const banks=[['ступенчатый банк',QB],['банк по классам',GRADE_BANK],['татарский банк',TATAR_BANK]];
+ let total=0,issues=[],seen=new Map(),duplicates=[];
+ banks.forEach(([name,bank])=>Object.entries(bank).forEach(([gradeKey,subjects])=>Object.entries(subjects).forEach(([subject,questions])=>{
+   const scope=name+'/'+gradeKey+'/'+subject;
+   if(!Array.isArray(questions)){issues.push(scope+': набор вопросов не является массивом');return;}
+   questions.forEach((q,index)=>{
+     total++;
+     const optionKey=x=>String(x).normalize('NFC').trim().replace(/\\s+/g,' ');
+     if(!Array.isArray(q)||q.length<4||q.length>5||!Array.isArray(q[1])||q[1].length!==4||new Set(q[1].map(optionKey)).size!==4||!q[1].some(x=>String(x).trim()===String(q[2]).trim())||!String(q[3]||'').trim()||(q.length===5&&!String(q[4]||'').trim()))issues.push(scope+', вопрос '+(index+1));
+     const normalized=String(q&&q[0]||'').toLowerCase().replace(/ё/g,'е').replace(/[^a-zа-я0-9]+/g,' ').trim();
+     if(normalized){const scoped=scope+'|'+normalized;if(seen.has(scoped))duplicates.push(scope+', повтор формулировки в вопросе '+(index+1)+' (первый: '+seen.get(scoped)+')');else seen.set(scoped,'вопрос '+(index+1));}
+   });
+ })));
+ if(issues.length)console.warn('Ошибки структуры банка:',issues);
+ if(duplicates.length)console.warn('Возможные повторы формулировок внутри одного банка:',duplicates);
+ console.info('Аудит банков: '+total+' вопросов; структурных ошибок '+issues.length+'; возможных повторов внутри банков '+duplicates.length+'. Проверка смысла и фактической правильности требует редакторской вычитки.');
  return {total,issues,duplicates};
 }
 (function init(){validateQuestionBanks();sessionLimit=get('sessionLimit',20);coins=get('coins',100);done=get('done',0);notes=get('notes',[]);grade=get('grade',1);hero=get('hero','🧑‍🚀');dailyCount=get('dailyCount',0);dailyClaimed=get('dailyClaimed',false);dailyDate=get('dailyDate','');$('gradeSelect').value=String(grade);$('avatarBig').textContent=hero;refresh();renderSubjects();renderHomeSubjects();let g=get('goal','');if(g)$('goal').value=g;['voiceEnabled','voiceLang','voiceChoice','voiceRate'].forEach(id=>$(id)?.addEventListener('change',saveVoiceSettings));})();
