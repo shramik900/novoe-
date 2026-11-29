@@ -6,7 +6,7 @@
         android:allowBackup="true"
         android:usesCleartextTraffic="false"
         android:theme="@android:style/Theme.Material.NoActionBar"
-        android:label="Знайка Premium"
+        android:label="Знайка"
         android:icon="@drawable/ic_launcher"
         android:supportsRtl="true">
         <activity
