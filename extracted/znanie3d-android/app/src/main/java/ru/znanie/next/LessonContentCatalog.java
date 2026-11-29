@@ -31,6 +31,8 @@ public final class LessonContentCatalog {
     public static Lesson get(int grade,String subject,String topic){
         Lesson primary = PrimaryLessonPack.get(grade,subject,topic);
         if(primary != null) return primary;
+        Lesson senior = SeniorLessonPack.get(grade,subject,topic);
+        if(senior != null) return senior;
         String s=subject.toLowerCase(java.util.Locale.ROOT);
         String t=topic.toLowerCase(java.util.Locale.ROOT);
         if(s.contains("математ")||s.contains("алгебр")||s.contains("геометр")){
