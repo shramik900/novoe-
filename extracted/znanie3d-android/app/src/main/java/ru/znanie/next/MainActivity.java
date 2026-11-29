@@ -355,7 +355,8 @@ public class MainActivity extends Activity {
         LinearLayout roster=card(); roster.addView(label("УЧЕНИКИ",15,TEXT,true)); space(roster,8);
         roster.addView(label("Список появится, когда ученики смогут присоединяться через общий сервер. Сейчас код можно отправлять, но он ещё не синхронизирует устройства.",12,MUTED,false));
     }
-\n    private boolean isOnline() {
+
+    private boolean isOnline() {
         try {
             ConnectivityManager cm=(ConnectivityManager)getSystemService(Context.CONNECTIVITY_SERVICE);
             if(cm==null)return false;
