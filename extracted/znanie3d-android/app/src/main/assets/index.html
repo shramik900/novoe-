@@ -371,6 +371,61 @@ header{padding-left:clamp(16px,3vw,34px);padding-right:clamp(16px,3vw,34px)}
   #subjects .card.subject>div:nth-child(2){min-width:0;overflow-wrap:anywhere}
   #subjects .card.subject button{margin-left:0;min-width:0;max-width:100%;white-space:normal;padding:10px 12px}
 }
+
+/* ZNAYKA PREMIUM VISUAL SYSTEM */
+:root{--bg:#070b18;--panel:#111a30;--panel2:#172541;--gold:#ffd978;--cyan:#73e8f4;--pink:#ff8dc5;--text:#f7f8ff;--muted:#a9b8d5;--line:#ffffff18;--glass:rgba(18,29,53,.78)}
+html{scroll-behavior:smooth}
+body{background:radial-gradient(ellipse at 12% -8%,#263d78 0,transparent 34%),radial-gradient(ellipse at 92% 18%,#40265f 0,transparent 30%),linear-gradient(145deg,#070b18 0%,#0b1327 55%,#090d1c 100%);background-attachment:fixed;letter-spacing:.01em}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;opacity:.22;background-image:radial-gradient(#9ec5ff 1px,transparent 1px);background-size:34px 34px;mask-image:linear-gradient(to bottom,#000,transparent 80%)}
+header{max-width:1180px;margin:auto;padding:22px 24px 16px}
+.brand{font-size:23px;letter-spacing:-.7px;text-shadow:0 0 24px #73e8f455}
+.brand span{color:#ffe18a}
+.wallet{background:linear-gradient(135deg,#293b63,#182641);border:1px solid #ffe18a55;box-shadow:0 8px 26px #0005,inset 0 1px #ffffff18;border-radius:999px;padding:10px 16px}
+main{max-width:1180px;padding:12px 24px 120px}
+.hero{background:linear-gradient(115deg,rgba(49,83,159,.94),rgba(92,59,145,.9) 58%,rgba(146,62,126,.86));border:1px solid #a9c5ff66;border-radius:30px;padding:clamp(22px,4vw,36px);box-shadow:0 22px 60px #0006,inset 0 1px #ffffff35;isolation:isolate}
+.hero:before{content:"";position:absolute;inset:auto -12% -90% 30%;height:220px;border-radius:50%;background:#79e6ff35;filter:blur(55px);z-index:-1}
+.hero:after{font-size:clamp(65px,9vw,100px);right:clamp(18px,4vw,42px);top:50%;transform:translateY(-50%);filter:drop-shadow(0 15px 20px #0007)}
+.hero h1{font-size:clamp(27px,4vw,42px);letter-spacing:-1.3px;max-width:690px}
+.hero p{font-size:14px;line-height:1.6;max-width:72%}
+.progress{height:11px;background:#ffffff25;box-shadow:inset 0 2px 4px #0003}
+.progress i{background:linear-gradient(90deg,#ffe28c,#ffb85b);box-shadow:0 0 18px #ffda7c99}
+.section-title{font-size:clamp(19px,2.4vw,23px);letter-spacing:-.45px;margin:28px 2px 14px}
+.grid{gap:14px}
+.tile,.card,.world-card,.map3d,.level-row,.achievement{border-color:var(--line);box-shadow:0 12px 30px #0003,inset 0 1px #ffffff0c;backdrop-filter:blur(12px)}
+.tile{background:linear-gradient(145deg,rgba(32,50,86,.95),rgba(15,26,48,.96));border-radius:23px;padding:18px;min-height:140px;transition:transform .22s ease,border-color .22s ease,box-shadow .22s ease}
+.tile:hover{transform:translateY(-4px);border-color:#8cecff88;box-shadow:0 18px 34px #0005,0 0 25px #65dff31c}
+.tile .emoji{font-size:36px;filter:drop-shadow(0 6px 9px #0005)}
+.tile b{font-size:15px;letter-spacing:-.2px}
+.tile small{font-size:12px;line-height:1.5}
+.tile.wide{min-height:108px}
+.tag{background:#ffffff16;border:1px solid #ffffff18;padding:6px 10px}
+.card{background:linear-gradient(145deg,rgba(25,40,69,.96),rgba(14,24,44,.96));border-radius:22px;padding:19px}
+.primary,.secondary,.back,.choice,.olymp-card{transition:transform .18s ease,filter .18s ease,box-shadow .18s ease}
+.primary{background:linear-gradient(115deg,#ffe28e,#ffb65c);box-shadow:0 8px 22px #ffbd5b30;color:#241b35}
+.primary:hover,.secondary:hover,.back:hover{filter:brightness(1.08);transform:translateY(-2px)}
+.secondary,.back{background:linear-gradient(135deg,#2c426e,#1b2c4c);border:1px solid #ffffff20}
+.choice{background:linear-gradient(120deg,#1d3156,#172641);border-color:#ffffff20;border-radius:16px}
+.choice:hover{border-color:#73e8f4aa}
+.stat{background:linear-gradient(145deg,#263d68,#172844);border:1px solid #ffffff12;border-radius:18px}
+.stat b{color:#ffe08b}
+input,textarea,select{background:#0b1428;border-color:#ffffff24;border-radius:14px}
+nav{background:rgba(8,14,28,.84);backdrop-filter:blur(22px);border-top:1px solid #ffffff18;box-shadow:0 -12px 36px #0004}
+nav button{color:#9eafd0}
+nav button.active{color:#ffe08b;text-shadow:0 0 16px #ffe08b55}
+.world-card{background:linear-gradient(120deg,#1c3565,#332b68 65%,#54376f);border-radius:26px;transition:transform .2s,border-color .2s}
+.world-card:hover{transform:translateY(-3px);border-color:#8beaff99}
+.world-scene{filter:saturate(1.15)}
+.map3d{border-radius:25px}
+.profile-strip{background:linear-gradient(110deg,#1d3158,#202c52 65%,#342a5b);border:1px solid #ffffff20;border-radius:22px;box-shadow:0 12px 30px #0003}
+.achievement{background:linear-gradient(120deg,#192b4b,#121f37);border-radius:18px}
+.level-row{background:linear-gradient(120deg,#1b2f53,#15243f);border-radius:18px}
+@keyframes premiumFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+.hero:after{animation:premiumFloat 5s ease-in-out infinite}
+@media(min-width:760px){.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.tile.wide{grid-column:span 2}nav{left:18px;right:auto;top:50%;bottom:auto;transform:translateY(-50%);width:76px;display:flex;flex-direction:column;gap:8px;padding:12px 8px;border:1px solid #ffffff20;border-radius:24px;box-shadow:0 15px 45px #0006}nav button{flex:none;min-height:62px;border-radius:15px;font-size:9px}nav button.active{background:#ffe08b12}main{padding-left:34px;padding-right:34px}.hero{min-height:230px;display:flex;flex-direction:column;justify-content:center}.world-card{max-width:none}.world-scene{height:175px}.olymp-catalog{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(min-width:1200px){main{padding-left:55px;padding-right:55px}.grid{grid-template-columns:repeat(4,minmax(0,1fr))}.tile.wide{grid-column:span 2}}
+@media(max-width:420px){header{padding:15px 15px 10px}.brand{font-size:19px}main{padding-left:13px;padding-right:13px}.hero{border-radius:23px;padding:19px}.hero h1{font-size:24px;margin-right:68px}.hero p{font-size:12px;max-width:78%}.hero:after{font-size:58px;right:10px}.grid{gap:9px}.tile{padding:13px;min-height:126px;border-radius:18px}.tile .emoji{font-size:30px}.tile b{font-size:13px}.tile small{font-size:10px}.section-title{font-size:17px;margin-top:22px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+
 </style></head><body>
 <header><div class="header-left"><button class="menu-open" onclick="toggleDrawer(true)">☰</button><div class="brand">🌟 ЗНАЙКА</div></div><div class="wallet">🪙 <b id="coins">100</b></div></header><div class="drawer-shade" onclick="toggleDrawer(false)"></div><aside class="side-drawer"><div class="drawer-brand">🌟 ЗНАНИЕ <span>3D</span></div><button class="drawer-link" onclick="drawerGo('home')"><i>🏠</i>Главная</button><button class="drawer-link" onclick="drawerGo('school')"><i>🏫</i>Школа</button><button class="drawer-link" onclick="drawerGo('classes')"><i>🎓</i>Классы</button><button class="drawer-link" onclick="drawerGo('olymp')"><i>🏆</i>Олимпиады</button><button class="drawer-link" onclick="drawerGo('exams')"><i>📝</i>Экзамены</button><button class="drawer-link" onclick="drawerGo('games')"><i>🎮</i>Игры</button><button class="drawer-link" onclick="drawerGo('errors')"><i>🧠</i>Работа над ошибками</button><button class="drawer-link" onclick="drawerGo('notebook')"><i>📒</i>Блокнот</button><button class="drawer-link" onclick="drawerGo('settings')"><i>⚙️</i>Настройки</button><button class="drawer-link" onclick="drawerGo('parent')"><i>👨‍👩‍👧</i>Родительский кабинет</button></aside>
 <main>
