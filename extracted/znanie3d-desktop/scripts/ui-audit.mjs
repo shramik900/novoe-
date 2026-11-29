@@ -61,7 +61,7 @@ try {
         for(const el of document.querySelectorAll('#'+CSS.escape(id)+' [onclick]')) {
           const code=el.getAttribute('onclick')||'';
           try { new Function(code); } catch(e) { out.missingHandlers.push(id+': invalid onclick: '+code.slice(0,100)); }
-          for(const m of code.matchAll(/(?<![.\\w$])([A-Za-z_$][\\w$]*)\\s*\\(/g)) names.add(m[1]);
+          for(const m of code.matchAll(/(?<![.\w$])([A-Za-z_$][\w$]*)\s*\\(/g)) names.add(m[1]);
         }
         for(const name of names) if(!builtins.has(name) && typeof window[name]!=='function')
           out.missingHandlers.push(id+': missing function '+name);
