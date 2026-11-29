@@ -19,6 +19,7 @@ import android.webkit.WebChromeClient;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.webkit.WebResourceRequest;
 import android.widget.Toast;
 
 public class MainActivity extends Activity {
@@ -40,12 +41,30 @@ public class MainActivity extends Activity {
         settings.setMediaPlaybackRequiresUserGesture(true);
         settings.setAllowFileAccess(true);
         settings.setAllowContentAccess(true);
+        // Keep local app assets readable, but prevent file-origin pages from
+        // reaching arbitrary local files or cross-origin network resources.
+        settings.setAllowFileAccessFromFileURLs(false);
+        settings.setAllowUniversalAccessFromFileURLs(false);
+        settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
+        settings.setJavaScriptCanOpenWindowsAutomatically(false);
+        settings.setSupportMultipleWindows(false);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            settings.setSafeBrowsingEnabled(true);
+        }
         textToSpeech = new TextToSpeech(this, status -> {
             ttsReady = status == TextToSpeech.SUCCESS;
             if (ttsReady) textToSpeech.setLanguage(new Locale("ru", "RU"));
         });
         web.addJavascriptInterface(new TtsBridge(), "AndroidTTS");
-        web.setWebViewClient(new WebViewClient());
+        web.setWebViewClient(new WebViewClient() {
+            @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
+                return handleNavigation(request.getUrl().toString());
+            }
+
+            @Override public boolean shouldOverrideUrlLoading(WebView view, String url) {
+                return handleNavigation(url);
+            }
+        });
         web.setWebChromeClient(new WebChromeClient() {
             @Override public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> callback,
                     FileChooserParams params) {
@@ -53,19 +72,35 @@ public class MainActivity extends Activity {
                 fileCallback = callback;
                 try { startActivityForResult(params.createIntent(), FILE_CHOOSER); }
                 catch (Exception e) {
+                    callback.onReceiveValue(null);
                     fileCallback = null;
                     Toast.makeText(MainActivity.this, "Не удалось открыть выбор файла", Toast.LENGTH_SHORT).show();
-                    return false;
+                    return true;
                 }
                 return true;
             }
 
             @Override public void onPermissionRequest(PermissionRequest request) {
                 runOnUiThread(() -> {
+                    // Only the bundled app may request media permissions, and only
+                    // camera/microphone capabilities used by its local preview.
+                    Uri origin = request.getOrigin();
+                    if (origin == null || !"file".equalsIgnoreCase(origin.getScheme())) {
+                        request.deny();
+                        return;
+                    }
                     boolean needsCamera = false, needsMic = false;
                     for (String resource : request.getResources()) {
                         if (PermissionRequest.RESOURCE_VIDEO_CAPTURE.equals(resource)) needsCamera = true;
-                        if (PermissionRequest.RESOURCE_AUDIO_CAPTURE.equals(resource)) needsMic = true;
+                        else if (PermissionRequest.RESOURCE_AUDIO_CAPTURE.equals(resource)) needsMic = true;
+                        else {
+                            request.deny();
+                            return;
+                        }
+                    }
+                    if (!needsCamera && !needsMic) {
+                        request.deny();
+                        return;
                     }
                     boolean cameraGranted = !needsCamera || Build.VERSION.SDK_INT < 23 ||
                             checkSelfPermission(Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED;
@@ -91,6 +126,27 @@ public class MainActivity extends Activity {
         web.loadUrl("file:///android_asset/index.html");
     }
 
+
+    private boolean handleNavigation(String url) {
+        if (url == null) return true;
+        // Keep navigation inside the packaged application. External web links
+        // are opened by the system browser, never inside the WebView that owns
+        // the JavaScript bridge.
+        if (url.startsWith("file:///android_asset/") || "about:blank".equals(url) || url.startsWith("blob:")) {
+            return false;
+        }
+        Uri uri = Uri.parse(url);
+        String scheme = uri.getScheme();
+        if ("https".equalsIgnoreCase(scheme) || "http".equalsIgnoreCase(scheme)) {
+            try {
+                startActivity(new Intent(Intent.ACTION_VIEW, uri));
+            } catch (Exception e) {
+                Toast.makeText(this, "Не удалось открыть ссылку", Toast.LENGTH_SHORT).show();
+            }
+        }
+        return true;
+    }
+
     @Override public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] results) {
         super.onRequestPermissionsResult(requestCode, permissions, results);
         if (requestCode == MEDIA_PERMISSION && pendingWebPermission != null) {
@@ -106,7 +162,15 @@ public class MainActivity extends Activity {
         super.onActivityResult(requestCode, resultCode, data);
         if (requestCode == FILE_CHOOSER && fileCallback != null) {
             Uri[] result = null;
-            if (resultCode == RESULT_OK && data != null && data.getData() != null) result = new Uri[]{data.getData()};
+            if (resultCode == RESULT_OK && data != null) {
+                if (data.getClipData() != null) {
+                    android.content.ClipData clip = data.getClipData();
+                    result = new Uri[clip.getItemCount()];
+                    for (int i = 0; i < clip.getItemCount(); i++) result[i] = clip.getItemAt(i).getUri();
+                } else if (data.getData() != null) {
+                    result = new Uri[]{data.getData()};
+                }
+            }
             fileCallback.onReceiveValue(result);
             fileCallback = null;
         }
@@ -155,9 +219,37 @@ public class MainActivity extends Activity {
         }
     }
 
+    @Override protected void onPause() {
+        if (web != null) {
+            web.evaluateJavascript("if(typeof stopVideoPreview==='function')stopVideoPreview();if(typeof stopStudyTimer==='function')stopStudyTimer();", null);
+            web.onPause();
+        }
+        super.onPause();
+    }
+
+    @Override protected void onResume() {
+        super.onResume();
+        if (web != null) {
+            web.onResume();
+            web.evaluateJavascript("if(typeof resumeStudyTimer==='function')resumeStudyTimer();", null);
+        }
+    }
+
     @Override protected void onDestroy() {
+        if (fileCallback != null) {
+            fileCallback.onReceiveValue(null);
+            fileCallback = null;
+        }
+        if (pendingWebPermission != null) {
+            pendingWebPermission.deny();
+            pendingWebPermission = null;
+        }
         if (textToSpeech != null) { textToSpeech.stop(); textToSpeech.shutdown(); }
-        if (web != null) web.destroy();
+        if (web != null) {
+            web.stopLoading();
+            web.removeJavascriptInterface("AndroidTTS");
+            web.destroy();
+        }
         super.onDestroy();
     }
 

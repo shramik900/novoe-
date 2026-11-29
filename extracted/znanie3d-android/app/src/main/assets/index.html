@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#10172f"><title>Знайка</title>
 <style>
 :root{--bg:#10172f;--panel:#1b2850;--panel2:#243563;--gold:#ffd166;--cyan:#5eead4;--pink:#ff7eb6;--text:#f7f8ff;--muted:#b8c5e8}
@@ -304,6 +304,20 @@ nav.main-nav button.active{color:#fff;background:linear-gradient(180deg,#304bba,
 .screen.active{animation:znAppear .22s ease-out}@keyframes znAppear{from{opacity:.55;transform:translateY(6px)}to{opacity:1;transform:none}}@keyframes znFloat{0%,100%{transform:translateY(0) rotate(-5deg)}50%{transform:translateY(-8px) rotate(3deg)}}
 @media(min-width:650px){.zn-home-hero{min-height:350px;padding:27px}.zn-space-art{width:55%}.zn-earth{font-size:185px}.zn-hero-person{font-size:104px;top:78px}.zn-robot{font-size:58px}.zn-feature{min-height:125px}}
 
+
+/* Accessibility, touch ergonomics and small-screen stability */
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{padding-bottom:env(safe-area-inset-bottom);-webkit-tap-highlight-color:transparent}
+button,[role="button"],input,select,textarea{font:inherit}
+button{touch-action:manipulation}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--cyan);outline-offset:3px}
+input,textarea,select{font-size:16px;max-width:100%}
+img,video,canvas,svg{max-width:100%}
+.screen{scroll-margin-top:12px}
+@media(hover:hover){button:not(:disabled){transition:filter .15s ease,transform .15s ease}button:not(:disabled):hover{filter:brightness(1.08)}}
+button:disabled{cursor:not-allowed;opacity:.6}
+@media(max-width:380px){header{padding-left:12px;padding-right:12px}main{padding-left:12px;padding-right:12px}.grid{gap:8px}.tile{padding:12px;min-height:108px}nav button{font-size:9px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 </style></head><body>
 <header><div class="header-left"><button class="menu-open" onclick="toggleDrawer(true)">☰</button><div class="brand">🌟 ЗНАЙКА</div></div><div class="wallet">🪙 <b id="coins">100</b></div></header><div class="drawer-shade" onclick="toggleDrawer(false)"></div><aside class="side-drawer"><div class="drawer-brand">🌟 ЗНАНИЕ <span>3D</span></div><button class="drawer-link" onclick="drawerGo('home')"><i>🏠</i>Главная</button><button class="drawer-link" onclick="drawerGo('school')"><i>🏫</i>Школа</button><button class="drawer-link" onclick="drawerGo('classes')"><i>🎓</i>Классы</button><button class="drawer-link" onclick="drawerGo('olymp')"><i>🏆</i>Олимпиады</button><button class="drawer-link" onclick="drawerGo('exams')"><i>📝</i>Экзамены</button><button class="drawer-link" onclick="drawerGo('games')"><i>🎮</i>Игры</button><button class="drawer-link" onclick="drawerGo('errors')"><i>🧠</i>Работа над ошибками</button><button class="drawer-link" onclick="drawerGo('notebook')"><i>📒</i>Блокнот</button><button class="drawer-link" onclick="drawerGo('settings')"><i>⚙️</i>Настройки</button><button class="drawer-link" onclick="drawerGo('parent')"><i>👨‍👩‍👧</i>Родительский кабинет</button></aside>
 <main>
@@ -403,7 +417,7 @@ nav.main-nav button.active{color:#fff;background:linear-gradient(180deg,#304bba,
  </div>
 </section>
 
-<section id="parent" class="screen parent-dashboard"><div class="parent-mode-bar"><span>🔒 Родительский режим активен</span><button class="secondary" onclick="exitParentMode()">Выйти из родительского режима</button></div><div class="section-title">👨‍👩‍👧 Родительский кабинет</div><div class="muted">Доступ защищён локальным PIN-кодом.</div><div class="statrow"><div class="stat"><b id="pdone">0</b><small>ответов ребёнка</small></div><div class="stat"><b id="pcoins">100</b><small>монет</small></div></div>
+<section id="parent" class="screen parent-dashboard"><div class="parent-mode-bar"><span>🔒 Родительский режим активен</span><button class="secondary" onclick="exitParentMode()">Выйти из родительского режима</button></div><div class="section-title">👨‍👩‍👧 Родительский кабинет</div><div class="muted">Вход ограничен PIN-кодом на этом устройстве (это не защита от технического обхода).</div><div class="statrow"><div class="stat"><b id="pdone">0</b><small>ответов ребёнка</small></div><div class="stat"><b id="pcoins">100</b><small>монет</small></div></div>
 <div class="card parent-insights"><h3>📈 Обзор обучения</h3><div class="parent-kpi-grid"><div class="parent-kpi"><b id="parentAccuracy">—</b><small>правильных ответов</small></div><div class="parent-kpi"><b id="parentTodayAnswers">0</b><small>ответов сегодня</small></div><div class="parent-kpi"><b id="parentTodayTime">0 мин</b><small>занятия сегодня</small></div></div><h4>Результаты по предметам</h4><div id="parentSubjectStats" class="parent-subject-stats">Пока недостаточно данных.</div><h4>Активность за 7 дней</h4><div id="parentWeekStats" class="parent-week-stats"></div></div><div class="card parent-goals"><h3>🎯 Учебная цель</h3><p class="muted">Задайте желаемое ежедневное время занятий.</p><select id="goal"><option>10 минут в день</option><option>20 минут в день</option><option>30 минут в день</option><option>45 минут в день</option></select><button class="secondary" onclick="saveGoal()">Сохранить цель</button><p class="muted" id="goalstatus"></p><label for="dailyStudyLimit">Ограничение времени занятий в день</label><select id="dailyStudyLimit"><option value="0">Без ограничения</option><option value="10">10 минут</option><option value="20">20 минут</option><option value="30">30 минут</option><option value="45">45 минут</option><option value="60">60 минут</option></select><button class="secondary" onclick="saveDailyStudyLimit()">Сохранить ограничение</button><p class="muted" id="dailyTimeStatus"></p></div>
 <div class="card"><h3>🎧 Голосовой учитель</h3><p class="muted">Включите чтение вопросов, вариантов и добрых объяснений. Доступные голоса зависят от речевых движков телефона.</p><label><input id="voiceEnabled" type="checkbox" checked> Читать вопросы и обратную связь вслух</label><p><label for="voiceLang">Язык голоса</label><select id="voiceLang"><option value="ru-RU">Русский</option><option value="tt-RU">Татарский (если поддерживается)</option><option value="en-US">Английский</option></select></p><p><label for="voiceChoice">Голос устройства</label><select id="voiceChoice"><option value="">Голос по умолчанию</option></select></p><p><label for="voiceRate">Скорость речи</label><select id="voiceRate"><option value="0.8">Медленно</option><option value="0.95" selected>Обычно</option><option value="1.1">Бодро</option></select></p><button class="secondary" onclick="loadDeviceVoices()">Обновить список голосов</button> <button class="secondary" onclick="saveVoiceSettings()">Сохранить голос</button> <button class="secondary" onclick="testTeacherVoice()">🔊 Проверить голос</button><p id="voiceStatus" class="muted"></p></div>
 <div class="card"><h3>🧩 Как ребёнок занимается</h3><p class="muted">Выберите продолжительность одной тренировки. Если в предмете пока мало вопросов, они будут повторяться в перемешанном порядке — приложение не будет придумывать несуществующие факты.</p><label for="sessionLength">Вопросов за занятие</label><select id="sessionLength"><option value="5">5 — короткая тренировка</option><option value="10">10 вопросов</option><option value="20" selected>20 вопросов</option><option value="50">50 вопросов</option><option value="100">100 вопросов</option></select><button class="secondary" onclick="saveLearningSettings()">Сохранить настройки занятий</button><p id="learningStatus" class="muted"></p></div><div class="card parent-activity"><h3>📊 Активность и отчёт</h3><div id="activity" class="muted">Пока нет учебной активности.</div><div id="parentActivityHistory" class="muted"></div><button class="secondary" onclick="renderParentActivity()">Обновить историю</button> <button class="secondary" onclick="exportParentReport()">Экспорт отчёта JSON</button> <button class="secondary" onclick="exportParentCsv()">Скачать таблицу CSV</button> <button class="secondary" onclick="clearStudyHistory()">Очистить историю</button></div>
@@ -515,7 +529,10 @@ info:[
 ['Как называется повторение команд в алгоритме?',['Цикл','Ветвление','Переменная','Архив'],'Цикл','Цикл повторяет блок команд заданное число раз или пока выполняется условие.'],
 ['Сколько бит содержит один байт?',['4','8','16','32'],'8','Один байт состоит из восьми бит.']],
 soc:[
-['Как называется основной закон государства?',['Конституция','Расписание','Устав класса','Договор аренды'],'Конституция','Конституция обладает высшей юридической силой.']]
+['Как называется основной закон государства?',['Конституция','Расписание','Устав класса','Договор аренды'],'Конституция','Конституция обладает высшей юридической силой.']],
+obzr:[
+['Что безопаснее всего сделать при обнаружении дыма в помещении?',['Сообщить взрослому, выйти по безопасному пути и вызвать помощь','Спрятаться в шкафу','Пользоваться лифтом','Вернуться за вещами'],'Сообщить взрослому, выйти по безопасному пути и вызвать помощь','При пожаре важно предупредить людей, покинуть опасную зону по безопасному пути и вызвать экстренные службы из безопасного места.'],
+['Как следует поступить, если незнакомец в интернете просит адрес или код из SMS?',['Не сообщать данные и рассказать доверенному взрослому','Отправить код для проверки','Назвать адрес, если собеседник вежливый','Перейти по любой присланной ссылке'],'Не сообщать данные и рассказать доверенному взрослому','Адреса, пароли и одноразовые коды нельзя передавать незнакомцам; подозрительное общение нужно прекратить и обсудить со взрослым.']]
 },
 mid78:{
 math:[
@@ -552,7 +569,10 @@ info:[
 ['Какой тип данных обычно используют для хранения целых чисел в Python?',['int','str','bool','list'],'int','Тип int предназначен для целых чисел.'],
 ['Как называется конструкция выбора действий в зависимости от условия?',['Ветвление','Цикл','Массив','Функция вывода'],'Ветвление','Ветвление реализуется условной конструкцией if/else.']],
 soc:[
-['Что относится к признакам государства?',['Территория и публичная власть','Только общий язык','Только общая религия','Спортивная команда'],'Территория и публичная власть','К признакам государства относят территорию, суверенитет, публичную власть и право.']]
+['Что относится к признакам государства?',['Территория и публичная власть','Только общий язык','Только общая религия','Спортивная команда'],'Территория и публичная власть','К признакам государства относят территорию, суверенитет, публичную власть и право.']],
+obzr:[
+['Что нужно сделать, если найден подозрительный бесхозный предмет?',['Не трогать, отойти на безопасное расстояние и сообщить взрослым или экстренным службам','Открыть предмет и проверить содержимое','Перенести его в людное место','Снять предмет крупным планом рядом с ним'],'Не трогать, отойти на безопасное расстояние и сообщить взрослым или экстренным службам','Не прикасайся к подозрительным предметам и не используй рядом с ними телефон; отойди и сообщи специалистам.'],
+['Как действовать при подозрении на отравление угарным газом?',['Выйти на свежий воздух и вызвать помощь из безопасного места','Остаться в помещении и открыть только одну форточку','Включить электроприборы','Вернуться внутрь за вещами'],'Выйти на свежий воздух и вызвать помощь из безопасного места','Угарный газ не имеет цвета и запаха. Нужно немедленно покинуть помещение и вызвать экстренную помощь, не возвращаясь внутрь.']]
 },
 senior:{
 math:[
@@ -589,7 +609,10 @@ info:[
 ['Какова сложность бинарного поиска в отсортированном массиве?',['O(log n)','O(n²)','O(n)','O(1) всегда'],'O(log n)','На каждом шаге область поиска уменьшается примерно вдвое.'],
 ['Как называется структура данных «ключ — значение» в Python?',['Словарь','Кортеж','Строка','Множество'],'Словарь','Словарь dict хранит пары ключ — значение.']],
 soc:[
-['Какой принцип означает верховенство Конституции и закона в государстве?',['Законность','Монархия','Сословность','Цензура'],'Законность','Принцип законности требует соблюдения правовых норм всеми субъектами.']]
+['Какой принцип означает верховенство Конституции и закона в государстве?',['Законность','Монархия','Сословность','Цензура'],'Законность','Принцип законности требует соблюдения правовых норм всеми субъектами.']],
+obzr:[
+['Как распознать вероятную фишинговую страницу?',['Проверить адрес сайта и не вводить пароль или код по подозрительной ссылке','Доверять странице только из-за логотипа','Сообщить пароль службе поддержки в чате','Отключить защиту браузера'],'Проверить адрес сайта и не вводить пароль или код по подозрительной ссылке','Фишинговые страницы маскируются под известные сервисы. Проверяй домен и открывай сервис через официальное приложение или сохранённый адрес.'],
+['Что делать при утечке пароля от важного аккаунта?',['Сменить пароль через официальный сайт, завершить чужие сеансы и включить двухфакторную защиту','Оставить пароль без изменений','Отправить новый пароль друзьям','Повторно использовать этот пароль везде'],'Сменить пароль через официальный сайт, завершить чужие сеансы и включить двухфакторную защиту','При подозрении на компрометацию меняй пароль только через официальный канал, заверши неизвестные сеансы и включи дополнительную защиту.']]
 }
 };
 
@@ -868,9 +891,11 @@ function recordLearningDay(){
 
 function renderAvatar(){
  const eq=shopEquipped(),pet=SHOP_ITEMS.find(x=>x.id===eq.pet),outfit=SHOP_ITEMS.find(x=>x.id===eq.outfit);
- const markup='<span class="avatar-body">'+hero+'</span>'+(outfit?'<span class="avatar-outfit">'+outfit.icon+'</span>':'')+(pet?'<span class="avatar-pet">'+pet.icon+'</span>':'');
+ // The selected avatar is read from local storage; escape it before inserting into markup.
+ const avatar=safeText(String(hero||'🧑‍🚀').slice(0,16));
+ const markup='<span class="avatar-body">'+avatar+'</span>'+(outfit?'<span class="avatar-outfit">'+safeText(outfit.icon)+'</span>':'')+(pet?'<span class="avatar-pet">'+safeText(pet.icon)+'</span>':'');
  const a=$("avatarBig"),c=$("characterPreview"),m=document.querySelector(".map-hero");
- if(a){a.innerHTML=markup;a.setAttribute("aria-label","Герой "+hero+(pet?", питомец "+pet.name:"")+(outfit?", экипировка "+outfit.name:""));}
+ if(a){a.innerHTML=markup;a.setAttribute("aria-label","Герой "+String(hero||'🧑‍🚀').slice(0,16)+(pet?", питомец "+pet.name:"")+(outfit?", экипировка "+outfit.name:""));}
  if(c)c.innerHTML=markup;
  if(m)m.innerHTML=markup;
 }
@@ -1159,15 +1184,36 @@ function checkLessonPractice(){
 }
 function finishLesson(){
  const k=activeLessonCourse,index=activeLessonIndex,l=COURSE_DATA[k][grade-1][index],reflection=($('lessonReflection').value||'').trim();
- if(reflection.length<8){$('lessonFeedback').textContent='Добавь собственный пример или объяснение (не менее нескольких слов), затем отметь урок.';return;}
- put(lessonDoneKey(k,index),true);
- recordStudyAnswer({subject:COURSE_META[k].title,question:l[0]+' · самостоятельная работа',answer:reflection},true);
- renderLessonCatalog();
- const fb=$('lessonFeedback');if(fb)fb.textContent='Урок отмечен как пройденный. Отлично! Переходи к следующей теме.';
+ const key=lessonDoneKey(k,index),fb=$('lessonFeedback');
+ if(reflection.length<8){if(fb)fb.textContent='Добавь собственный пример или объяснение (не менее нескольких слов), затем отметь урок.';return;}
+ if(get(key,false)){if(fb)fb.textContent='Этот урок уже отмечен как пройденный. Выбери следующую тему.';return;}
+ put(key,true);
+ recordStudyAnswer({subject:COURSE_META[k].title,question:l[0]+' · самостоятельная работа'},true);
+ recordLearningDay();
+ coins+=5;xp+=15;dailyCount=Math.min(5,dailyCount+1);
+ put('coins',coins);put('xp',xp);put('dailyCount',dailyCount);
+ put('dailyXp',(Number(get('dailyXp',0))||0)+15);
+ refresh();renderLessonCatalog();
+ if(fb)fb.textContent='Урок отмечен как пройденный. Получено 5 монет и 15 XP. Отлично!';
 }
 
-function startQuiz(key,title){currentSubject=key;lastSubject=title;const bank=qsFor(key);if(!bank||!bank.length){alert('Для этого предмета пока нет заданий в банке выбранного класса.');return;}current=bank.slice();qi=0;sessionLimit=(key==='daily'?5:Number(get('sessionLimit',20))||20);show('quiz');renderQ();}
-function startDaily(){const daily=['math','rus','lit','eng','sci'];const key=daily[(grade+done)%daily.length];currentSubject=key;lastSubject='Урок дня · '+subjectMeta[key][0];const bank=qsFor(key);if(!bank.length){alert('Для урока дня пока нет заданий.');return;}current=bank.slice();qi=0;sessionLimit=5;show('quiz');renderQ();}
+function startQuiz(key,title){
+ currentSubject=key;lastSubject=title;
+ const bank=qsFor(key);
+ if(!bank||!bank.length){alert('Для этого предмета пока нет заданий в банке выбранного класса.');return;}
+ current=bank.slice();qi=0;
+ const requested=Math.max(1,Number(get('sessionLimit',20))||20);
+ sessionLimit=Math.min(requested,current.length);
+ show('quiz');renderQ();
+}
+function startDaily(){
+ const daily=['math','rus','lit','eng','sci'],key=daily[(grade+done)%daily.length];
+ currentSubject=key;lastSubject='Урок дня · '+subjectMeta[key][0];
+ const bank=qsFor(key);
+ if(!bank.length){alert('Для урока дня пока нет заданий.');return;}
+ current=bank.slice();qi=0;sessionLimit=Math.min(5,current.length);
+ show('quiz');renderQ();
+}
 // Интерактивные мини-испытания по шести предметам. Это отдельные учебные примеры,
 // они не подменяют основной банк вопросов и не выдаются за официальные олимпиадные задания.
 const LAB_TASKS={
@@ -1213,7 +1259,15 @@ function checkInteractiveLab(){
  else if(t.kind==='match'){ok=t.pairs.every(([a,b],i)=>$('labMatch'+i)?.value===b);detail=ok?'Все пары соединены правильно. ':'Есть несовпадения — проверь единицы измерения. ';}
  else if(t.kind==='order'){ok=labOrder.every((x,i)=>x===t.answer[i]);detail=ok?'Порядок правильный. ':'Попробуй изменить порядок стрелками. ';}
  const status=$('labStatus');if(status)status.textContent=(ok?'🌟 Отлично! ':'💡 '+detail)+(ok?t.explain:'Попробуй ещё раз — подсказка: '+t.explain);
- if(ok&&!labTaskDone){labTaskDone=true;coins+=10;xp+=15;done++;put('coins',coins);put('xp',xp);put('done',done);refresh();}
+ if(ok&&!labTaskDone){
+  labTaskDone=true;coins+=10;xp+=15;done++;
+  recordStudyAnswer({subject:'Интерактивная лаборатория · '+labSubject,question:t.prompt||t.title},true);
+  recordLearningDay();
+  dailyCount=Math.min(5,dailyCount+1);
+  put('dailyCount',dailyCount);put('dailyCorrect',(Number(get('dailyCorrect',0))||0)+1);
+  put('dailyXp',(Number(get('dailyXp',0))||0)+15);
+  put('coins',coins);put('xp',xp);put('done',done);refresh();
+ }
 }
 
 function renderQ(){let q=current[qi%current.length];$('quizmeta').textContent=lastSubject+' · Вопрос '+(qi+1)+' из '+sessionLimit;$('question').textContent=q[0];$('feedback').textContent='';$('next').style.display='none';$('next').textContent='Дальше →';$('next').onclick=nextQuestion;$('questionDraft').value=get(questionDraftKey(),'');$('draftStatus').textContent='Сохраняется автоматически';$('answers').innerHTML=q[1].map(a=>`<button class="choice" onclick="answer(this,${JSON.stringify(a).replace(/"/g,'&quot;')})">${a}</button>`).join('');speakText(q[0]);}
@@ -1224,13 +1278,27 @@ function renderNotes(){$('notes').innerHTML=notes.length?notes.map((n,i)=>`<div 
 function escapeHtml(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function saveGoal(){put('goal',$('goal').value);$('goalstatus').textContent='Цель сохранена на этом устройстве: '+$('goal').value;}
 function saveDailyStudyLimit(){const n=Math.max(0,Number($('dailyStudyLimit').value)||0);put('dailyStudyLimit',n);updateDailyTimeStatus();alert(n?'Дневной лимит установлен: '+n+' минут.':'Дневной лимит отключён.');}
-function studyDateKey(){return new Date().toISOString().slice(0,10);}
+function studyDateKey(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
 function studySecondsKey(){return 'studySeconds_'+studyDateKey();}
 function studySecondsToday(){return Math.max(0,Number(get(studySecondsKey(),0))||0);}
 function updateDailyTimeStatus(){const el=$('dailyTimeStatus');if(!el)return;const limit=Number(get('dailyStudyLimit',0))||0,used=studySecondsToday();el.textContent='Сегодня использовано '+Math.floor(used/60)+' мин '+(used%60)+' сек'+(limit?' из '+limit+' мин.':' · без ограничения.');}
-function startStudyTimer(){if(studyTimer)return;studyTimer=setInterval(()=>{const key=studySecondsKey(),used=studySecondsToday()+1;put(key,used);if(used%5===0)updateDailyTimeStatus();const limit=Number(get('dailyStudyLimit',0))||0;if(limit&&used>=limit*60){clearInterval(studyTimer);studyTimer=null;originalShow('home');applyChildTiles();alert('Дневной лимит занятий исчерпан. Можно продолжить завтра.');}},1000);}
+function startStudyTimer(){if(studyTimer)return;studyTimer=setInterval(()=>{if(document.hidden){stopStudyTimer();return;}const key=studySecondsKey(),used=studySecondsToday()+1;put(key,used);if(used%5===0)updateDailyTimeStatus();const limit=Number(get('dailyStudyLimit',0))||0;if(limit&&used>=limit*60){clearInterval(studyTimer);studyTimer=null;originalShow('home');applyChildTiles();alert('Дневной лимит занятий исчерпан. Можно продолжить завтра.');}},1000);}
 function stopStudyTimer(){if(studyTimer){clearInterval(studyTimer);studyTimer=null;}updateDailyTimeStatus();}
-function recordStudyAnswer(q,correct){const history=get('studyHistory',[]);history.unshift({subject:lastSubject,grade,question:q[0],correct:!!correct,time:Date.now()});put('studyHistory',history.slice(0,200));}
+function resumeStudyTimer(){
+ const quiz=$('quiz');
+ if(!document.hidden&&quiz&&quiz.classList.contains('active')){
+  const limit=Number(get('dailyStudyLimit',0))||0;
+  if(limit&&studySecondsToday()>=limit*60){originalShow('home');applyChildTiles();return;}
+  startStudyTimer();
+ }
+}
+function recordStudyAnswer(q,correct){
+ const history=get('studyHistory',[]);
+ const subject=q&&!Array.isArray(q)&&q.subject?q.subject:lastSubject;
+ const question=Array.isArray(q)?q[0]:(q&&q.question)||'';
+ history.unshift({subject,grade,question:String(question),correct:!!correct,time:Date.now()});
+ put('studyHistory',history.slice(0,200));
+}
 function parentDayKey(value){const d=new Date(value);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
 function renderParentInsights(){const h=get('studyHistory',[]),today=parentDayKey(Date.now()),todayItems=h.filter(x=>parentDayKey(x.time||Date.now())===today),correct=h.filter(x=>x.correct).length;const acc=$('parentAccuracy'),ta=$('parentTodayAnswers'),tt=$('parentTodayTime');if(acc)acc.textContent=h.length?Math.round(correct/h.length*100)+'%':'—';if(ta)ta.textContent=String(todayItems.length);if(tt)tt.textContent=Math.floor(studySecondsToday()/60)+' мин';const groups={};h.forEach(x=>{const key=String(x.subject||'Другие');if(!groups[key])groups[key]={all:0,ok:0};groups[key].all++;if(x.correct)groups[key].ok++;});const subjects=$('parentSubjectStats');if(subjects){const rows=Object.entries(groups).sort((a,b)=>b[1].all-a[1].all);subjects.innerHTML=rows.length?rows.map(([name,v])=>{const pct=Math.round(v.ok/v.all*100);return '<div class="parent-subject-row"><span>'+safeText(name)+'</span><div class="parent-progress"><i style="width:'+pct+'%"></i></div><b>'+pct+'% · '+v.all+'</b></div>';}).join(''):'Пока нет ответов для статистики по предметам.';}const week=$('parentWeekStats');if(week){const days=[];for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);const key=parentDayKey(d);days.push({key,label:d.toLocaleDateString('ru-RU',{weekday:'short'}),count:h.filter(x=>parentDayKey(x.time||Date.now())===key).length});}const max=Math.max(1,...days.map(x=>x.count));week.innerHTML=days.map(x=>'<div class="parent-day" title="'+x.count+' ответов"><b>'+x.count+'</b><i style="height:'+Math.max(4,Math.round(x.count/max*58))+'px"></i><span>'+x.label+'</span></div>').join('');}}
 function renderParentActivity(){const box=$('parentActivityHistory');if(!box)return;const h=get('studyHistory',[]);box.innerHTML=h.length?'<h4>Последние ответы</h4>'+h.slice(0,20).map(x=>'<p> '+(x.correct?'✅':'❌')+' '+safeText(x.subject)+' · '+safeText(x.question)+' <small>('+new Date(x.time).toLocaleString()+')</small></p>').join(''):'<p>История ответов пока пуста.</p>';renderParentInsights();updateDailyTimeStatus();}
@@ -1328,6 +1396,15 @@ show = function(id){
  if(id==='quiz'){if(!studyTimer){const limit=Number(get('dailyStudyLimit',0))||0;if(limit&&studySecondsToday()>=limit*60){alert('Дневной лимит занятий на сегодня исчерпан.');id='home';originalShow(id);}else startStudyTimer();}}else stopStudyTimer();
  applyChildTiles();
 };
+document.addEventListener('visibilitychange',()=>{
+ if(document.hidden){stopStudyTimer();return;}
+ const quiz=$('quiz');
+ if(quiz&&quiz.classList.contains('active')&&!parentUnlocked){
+  const limit=Number(get('dailyStudyLimit',0))||0;
+  if(limit&&studySecondsToday()>=limit*60){originalShow('home');applyChildTiles();return;}
+  startStudyTimer();
+ }
+});
 
 function resetLearningProgress(){
  if(!confirm('Сбросить ответы, опыт, монеты, историю и список ошибок? Настройки и вопросы останутся.'))return;
@@ -1356,7 +1433,18 @@ function changeParentPin(){
  put('parentPin',next);alert('PIN-код обновлён на этом устройстве.');
 }
 let chatMessages=get('chatMessages',[]);
+if(!Array.isArray(chatMessages))chatMessages=[];
 let chatMediaStream=null,voiceRecorder=null,voiceChunks=[];
+function safeMediaDataUrl(value,kind){
+ const data=String(value||'');
+ if(data.length>700000)return '';
+ const patterns={
+  image:/^data:image\/(?:png|jpeg|gif|webp);base64,[a-z0-9+/=\r\n]+$/i,
+  audio:/^data:audio\/(?:mpeg|mp4|ogg|wav|webm|aac|x-wav)(?:;[a-z0-9=.+-]+)*;base64,[a-z0-9+/=\r\n]+$/i,
+  video:/^data:video\/(?:mp4|webm|ogg|quicktime);base64,[a-z0-9+/=\r\n]+$/i
+ };
+ return patterns[kind]&&patterns[kind].test(data)?data:'';
+}
 function safeText(value){return String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function saveChat(){try{if(JSON.stringify(chatMessages).length>2500000){alert('Хранилище чата заполнено. Удалите старые сообщения или большие вложения.');return false;}put('chatMessages',chatMessages);return true;}catch(e){alert('Не удалось сохранить чат: '+e.message);return false;}}
 function chatTime(ts){try{return new Date(ts).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});}catch(e){return '';}}
@@ -1368,24 +1456,38 @@ function renderChat(){
    let body='';
    if(m.kind==='text')body=safeText(m.text);
    else if(m.kind==='file'){
-     if(m.dataUrl&&m.type&&m.type.startsWith('image/'))body=`<img src="${m.dataUrl}" alt="${safeText(m.name)}" style="display:block;max-width:220px;max-height:220px;border-radius:10px">`;
-     else if(m.dataUrl&&m.type&&m.type.startsWith('video/'))body=`<video controls playsinline src="${m.dataUrl}" style="display:block;max-width:220px;margin-top:8px"></video>`;
-     else if(m.dataUrl&&m.type&&m.type.startsWith('audio/'))body=`<audio controls src="${m.dataUrl}" style="display:block;max-width:220px;margin-top:8px"></audio>`;
+     const imageUrl=safeMediaDataUrl(m.dataUrl,'image'),videoUrl=safeMediaDataUrl(m.dataUrl,'video'),audioUrl=safeMediaDataUrl(m.dataUrl,'audio');
+     if(imageUrl&&m.type&&/^image\/(png|jpeg|gif|webp)$/i.test(m.type))body=`<img src="${imageUrl}" alt="${safeText(m.name)}" style="display:block;max-width:220px;max-height:220px;border-radius:10px">`;
+     else if(videoUrl&&m.type&&m.type.startsWith('video/'))body=`<video controls playsinline src="${videoUrl}" style="display:block;max-width:220px;margin-top:8px"></video>`;
+     else if(audioUrl&&m.type&&m.type.startsWith('audio/'))body=`<audio controls src="${audioUrl}" style="display:block;max-width:220px;margin-top:8px"></audio>`;
      else body=`📎 ${safeText(m.name)} (${safeText(m.size||'файл')})`;
-   }else if(m.kind==='audio')body=`🎙️ Голосовое сообщение · ${safeText(m.name||'аудио')}<audio controls src="${m.dataUrl||m.url||''}" style="display:block;max-width:220px;margin-top:8px"></audio>`;
+   }else if(m.kind==='audio'){
+     const audioUrl=safeMediaDataUrl(m.dataUrl,'audio');
+     body=audioUrl?`🎙️ Голосовое сообщение · ${safeText(m.name||'аудио')}<audio controls src="${audioUrl}" style="display:block;max-width:220px;margin-top:8px"></audio>`:`🎙️ ${safeText(m.name||'Голосовое сообщение')} · файл недоступен после перезапуска или превышает лимит хранения.`;
+   }
    else body=safeText(m.text||'Сообщение');
    return `<div class="chat-bubble ${m.mine?'mine':''}">${body}<div class="bubble-meta"><span>${m.mine?'Я':'Семья'}</span><span>${chatTime(m.time)}</span><span>✓</span></div></div>`;
  }).join('');
  box.scrollTop=box.scrollHeight;
 }
+function appendChatMessage(message){
+ chatMessages.push(message);
+ if(!saveChat()){chatMessages.pop();return false;}
+ renderChat();return true;
+}
 function sendChatMessage(){
  const input=$('chatInput'),text=input.value.trim();if(!text)return;
- chatMessages.push({kind:'text',text,mine:true,time:Date.now()});saveChat();input.value='';renderChat();
+ if(appendChatMessage({kind:'text',text,mine:true,time:Date.now()}))input.value='';
 }
 function formatBytes(n){if(n<1024)return n+' Б';if(n<1048576)return (n/1024).toFixed(1)+' КБ';return (n/1048576).toFixed(1)+' МБ';}
 function attachChatFile(file){
  if(!file)return;
- const add=(dataUrl)=>{chatMessages.push({kind:'file',name:file.name,size:formatBytes(file.size),type:file.type||'',dataUrl,mine:true,time:Date.now()});saveChat();renderChat();const preview=$('mediaPreview');preview.hidden=false;preview.textContent=dataUrl?'Файл сохранён локально на этом устройстве: '+file.name:'Добавлена запись о файле '+file.name+'. Предпросмотр недоступен для этого типа или размера файла.';$('chatFile').value='';};
+ const add=(dataUrl)=>{
+  const saved=appendChatMessage({kind:'file',name:file.name,size:formatBytes(file.size),type:file.type||'',dataUrl,mine:true,time:Date.now()});
+  const preview=$('mediaPreview');preview.hidden=false;
+  preview.textContent=saved?(dataUrl?'Файл сохранён локально на этом устройстве: '+file.name:'Добавлена запись о файле '+file.name+'. Предпросмотр недоступен для этого типа или размера файла.'):'Не удалось сохранить файл: хранилище чата заполнено.';
+  $('chatFile').value='';
+ };
  if(file.size<=500000&&/^(image|audio|video)\//.test(file.type)){const reader=new FileReader();reader.onload=()=>add(String(reader.result||''));reader.onerror=()=>add('');reader.readAsDataURL(file);}else add('');
 }
 async function toggleVoiceRecord(){
@@ -1398,7 +1500,11 @@ async function toggleVoiceRecord(){
    voiceRecorder.ondataavailable=e=>{if(e.data&&e.data.size)voiceChunks.push(e.data);};
    voiceRecorder.onstop=()=>{
      const blob=new Blob(voiceChunks,{type:voiceRecorder.mimeType||'audio/webm'}),url=URL.createObjectURL(blob);
-     const saveAudio=dataUrl=>{chatMessages.push({kind:'audio',name:'Голосовое '+formatBytes(blob.size),url,dataUrl,mine:true,time:Date.now()});saveChat();renderChat();};
+     const saveAudio=dataUrl=>{
+       const saved=appendChatMessage({kind:'audio',name:'Голосовое '+formatBytes(blob.size),dataUrl,mine:true,time:Date.now()});
+       const preview=$('mediaPreview');preview.hidden=false;
+       preview.textContent=saved?(dataUrl?'Голосовое сообщение сохранено на этом устройстве.':'Запись слишком большая для постоянного хранения; она будет доступна только в текущем сеансе.'):'Не удалось сохранить запись: хранилище чата заполнено.';
+     };
      if(blob.size<=500000){const reader=new FileReader();reader.onload=()=>saveAudio(String(reader.result||''));reader.onerror=()=>saveAudio('');reader.readAsDataURL(blob);}else saveAudio('');
      stream.getTracks().forEach(t=>t.stop());
      const preview=$('mediaPreview');preview.hidden=false;preview.textContent=blob.size<=500000?'Голосовое сообщение сохранено на этом устройстве.':'Голосовое сообщение записано для текущего сеанса; файл слишком большой для локального сохранения.';
