@@ -32,7 +32,7 @@ try {
       const bankAudit=typeof window.validateQuestionBanks==='function'?window.validateQuestionBanks():null;
       if(!bankAudit) out.screens.push('question bank validator is not available');
       else {
-        out.bankAudit={total:bankAudit.total,structuralErrors:bankAudit.issues.length,possibleExactDuplicates:bankAudit.duplicates.length};
+        out.bankAudit={total:bankAudit.total,structuralErrors:bankAudit.issues.length,possibleExactDuplicates:bankAudit.duplicates.length,issueDetails:bankAudit.issues,duplicateDetails:bankAudit.duplicates};
         if(bankAudit.issues.length) out.screens.push('question bank structural errors: '+bankAudit.issues.length);
       }
       window.prompt=()=> '1234'; window.alert=()=>{}; window.confirm=()=>true;
