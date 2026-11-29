@@ -17,102 +17,217 @@ import android.widget.Toast;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
+/** Standalone five-tab parent companion app. Existing pairing and event sync stay intact. */
 public class ParentActivity extends Activity {
     private static final int BG = Color.rgb(246, 248, 252);
     private static final int TEXT = Color.rgb(35, 49, 72);
     private static final int MUTED = Color.rgb(111, 126, 149);
-    private static final int ACCENT = Color.rgb(91, 116, 225);
+    private static final int ACCENT = Color.rgb(79, 105, 220);
+    private static final int ACCENT_SOFT = Color.rgb(235, 239, 255);
+    private static final String STATE_TAB = "parent_selected_tab";
+
     private LinearLayout root;
-    private LinearLayout report;
-    private EditText code;
+    private LinearLayout content;
+    private LinearLayout navigation;
+    private int selectedTab = ParentTabState.HOME;
+    private String latestSummary = "Подключите детское приложение, чтобы увидеть учебные события.";
 
     private int dp(float value) {
-        return (int)(value * getResources().getDisplayMetrics().density + 0.5f);
+        return (int) (value * getResources().getDisplayMetrics().density + 0.5f);
     }
 
     private GradientDrawable shape(int color, int radius) {
-        GradientDrawable d = new GradientDrawable();
-        d.setColor(color);
-        d.setCornerRadius(dp(radius));
-        return d;
+        GradientDrawable drawable = new GradientDrawable();
+        drawable.setColor(color);
+        drawable.setCornerRadius(dp(radius));
+        return drawable;
     }
 
     private TextView text(String value, int size, int color, boolean bold) {
-        TextView v = new TextView(this);
-        v.setText(value);
-        v.setTextSize(size);
-        v.setTextColor(color);
-        v.setGravity(Gravity.CENTER_VERTICAL);
-        v.setIncludeFontPadding(false);
-        if (bold) v.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
-        return v;
+        TextView view = new TextView(this);
+        view.setText(value);
+        view.setTextSize(size);
+        view.setTextColor(color);
+        view.setGravity(Gravity.CENTER_VERTICAL);
+        view.setIncludeFontPadding(false);
+        if (bold) view.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
+        return view;
     }
 
     private LinearLayout column() {
-        LinearLayout l = new LinearLayout(this);
-        l.setOrientation(LinearLayout.VERTICAL);
-        return l;
+        LinearLayout layout = new LinearLayout(this);
+        layout.setOrientation(LinearLayout.VERTICAL);
+        return layout;
     }
 
     private void gap(LinearLayout parent, int height) {
-        View v = new View(this);
-        parent.addView(v, new LinearLayout.LayoutParams(1, dp(height)));
+        View spacer = new View(this);
+        parent.addView(spacer, new LinearLayout.LayoutParams(1, dp(height)));
     }
 
-    private LinearLayout card() {
-        LinearLayout c = column();
-        c.setPadding(dp(18), dp(16), dp(18), dp(16));
-        c.setBackground(shape(Color.WHITE, 20));
-        c.setElevation(dp(2));
-        LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(-1, -2);
-        p.bottomMargin = dp(12);
-        root.addView(c, p);
-        return c;
+    private LinearLayout card(LinearLayout parent) {
+        LinearLayout card = column();
+        card.setPadding(dp(18), dp(16), dp(18), dp(16));
+        card.setBackground(shape(Color.WHITE, 20));
+        card.setElevation(dp(2));
+        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(-1, -2);
+        params.bottomMargin = dp(12);
+        parent.addView(card, params);
+        return card;
     }
 
     private Button button(String title) {
-        Button b = new Button(this);
-        b.setText(title);
-        b.setTextSize(14);
-        b.setAllCaps(false);
-        b.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
-        b.setTextColor(Color.WHITE);
-        b.setBackground(shape(ACCENT, 14));
-        return b;
+        Button button = new Button(this);
+        button.setText(title);
+        button.setTextSize(14);
+        button.setAllCaps(false);
+        button.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
+        button.setTextColor(Color.WHITE);
+        button.setBackground(shape(ACCENT, 14));
+        return button;
     }
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
+        if (state != null) {
+            selectedTab = ParentTabState.normalize(state.getInt(STATE_TAB, ParentTabState.HOME));
+        }
         getWindow().setStatusBarColor(BG);
         getWindow().setNavigationBarColor(Color.WHITE);
         getWindow().getDecorView().setSystemUiVisibility(
             View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
         );
-        CloudSyncClient.setRealtimeListener(this::loadReport);
+        CloudSyncClient.setRealtimeListener(this::refreshVisibleData);
         CloudSyncClient.ensureRegistered(this, "parent");
-        render();
+        renderShell();
     }
 
-    private void render() {
+    @Override protected void onSaveInstanceState(Bundle outState) {
+        outState.putInt(STATE_TAB, selectedTab);
+        super.onSaveInstanceState(outState);
+    }
+
+    private void renderShell() {
         root = column();
         root.setBackgroundColor(BG);
-        root.setPadding(dp(18), dp(18), dp(18), dp(12));
         setContentView(root);
 
-        TextView brand = text("✦  ЗНАЙКА • РОДИТЕЛЯМ", 13, ACCENT, true);
-        root.addView(brand);
-        gap(root, 12);
-        root.addView(text("Спокойствие за учёбу ребёнка", 25, TEXT, true));
-        gap(root, 6);
-        root.addView(text("Подключите детское приложение и смотрите учебные результаты в одном месте.", 13, MUTED, false));
-        gap(root, 18);
+        LinearLayout header = column();
+        header.setPadding(dp(20), dp(14), dp(20), dp(12));
+        root.addView(header, new LinearLayout.LayoutParams(-1, -2));
+        header.addView(text("✦  ЗНАЙКА • РОДИТЕЛЯМ", 12, ACCENT, true));
+        gap(header, 5);
+        header.addView(text(tabTitle(selectedTab), 25, TEXT, true));
+        gap(header, 3);
+        header.addView(text("Помогаем ребёнку учиться уверенно", 12, MUTED, false));
 
-        LinearLayout link = card();
-        link.addView(text("ПОДКЛЮЧЕНИЕ РЕБЁНКА", 11, ACCENT, true));
-        gap(link, 8);
-        link.addView(text("На телефоне ребёнка откройте «Знайка» → Профиль → «Создать код привязки».", 13, MUTED, false));
-        gap(link, 12);
-        code = new EditText(this);
+        ScrollView scroll = new ScrollView(this);
+        scroll.setFillViewport(true);
+        scroll.setClipToPadding(false);
+        content = column();
+        content.setPadding(dp(18), dp(4), dp(18), dp(18));
+        scroll.addView(content);
+        root.addView(scroll, new LinearLayout.LayoutParams(-1, 0, 1));
+
+        navigation = new LinearLayout(this);
+        navigation.setOrientation(LinearLayout.HORIZONTAL);
+        navigation.setGravity(Gravity.CENTER);
+        navigation.setPadding(dp(5), dp(8), dp(5), dp(8));
+        navigation.setBackgroundColor(Color.WHITE);
+        navigation.setElevation(dp(10));
+        root.addView(navigation, new LinearLayout.LayoutParams(-1, -2));
+        renderNavigation();
+        renderTab();
+    }
+
+    private String tabTitle(int tab) {
+        switch (ParentTabState.normalize(tab)) {
+            case ParentTabState.CHILD: return "Ребёнок";
+            case ParentTabState.CHAT: return "Чат";
+            case ParentTabState.REPORTS: return "Отчёты";
+            case ParentTabState.SETTINGS: return "Настройки";
+            default: return "Главная";
+        }
+    }
+
+    private void renderNavigation() {
+        navigation.removeAllViews();
+        String[] icons = {"⌂", "♙", "✉", "▥", "⚙"};
+        String[] labels = {"Главная", "Ребёнок", "Чат", "Отчёты", "Настройки"};
+        for (int i = 0; i < ParentTabState.TAB_COUNT; i++) {
+            final int tab = i;
+            LinearLayout item = column();
+            item.setGravity(Gravity.CENTER);
+            item.setPadding(dp(2), dp(5), dp(2), dp(5));
+            item.setBackground(selectedTab == i ? shape(ACCENT_SOFT, 13) : shape(Color.TRANSPARENT, 13));
+            TextView icon = text(icons[i], 19, selectedTab == i ? ACCENT : MUTED, true);
+            icon.setGravity(Gravity.CENTER);
+            TextView label = text(labels[i], 9, selectedTab == i ? ACCENT : MUTED, selectedTab == i);
+            label.setGravity(Gravity.CENTER);
+            item.addView(icon);
+            gap(item, 3);
+            item.addView(label);
+            item.setContentDescription(labels[i]);
+            item.setOnClickListener(v -> selectTab(tab));
+            navigation.addView(item, new LinearLayout.LayoutParams(0, -2, 1));
+        }
+    }
+
+    private void selectTab(int tab) {
+        selectedTab = ParentTabState.normalize(tab);
+        renderShell();
+        refreshVisibleData();
+    }
+
+    private void renderTab() {
+        switch (selectedTab) {
+            case ParentTabState.CHILD: renderChild(); break;
+            case ParentTabState.CHAT: renderUnavailable("Чат", "Переписка появится после подключения защищённого API сообщений к Cloudflare."); break;
+            case ParentTabState.REPORTS: renderReports(); break;
+            case ParentTabState.SETTINGS: renderSettings(); break;
+            default: renderHome();
+        }
+    }
+
+    private void renderHome() {
+        LinearLayout hero = card(content);
+        hero.setBackground(shape(Color.WHITE, 22));
+        hero.addView(text("Ваш семейный учебный центр", 18, TEXT, true));
+        gap(hero, 7);
+        hero.addView(text("Следите за занятиями, результатами и темами, которые стоит повторить.", 13, MUTED, false));
+        gap(hero, 14);
+        TextView summary = text(latestSummary, 13, ACCENT, true);
+        hero.addView(summary);
+        gap(content, 2);
+
+        LinearLayout actions = card(content);
+        actions.addView(text("БЫСТРЫЕ ДЕЙСТВИЯ", 11, ACCENT, true));
+        gap(actions, 10);
+        Button child = button("Подключить или открыть профиль ребёнка");
+        actions.addView(child);
+        child.setOnClickListener(v -> selectTab(ParentTabState.CHILD));
+        gap(actions, 8);
+        Button reports = button("Посмотреть учебные отчёты");
+        actions.addView(reports);
+        reports.setOnClickListener(v -> selectTab(ParentTabState.REPORTS));
+
+        LinearLayout latest = card(content);
+        latest.addView(text("ПОСЛЕДНИЕ УЧЕБНЫЕ СОБЫТИЯ", 11, ACCENT, true));
+        gap(latest, 8);
+        latest.addView(text("Загружаем данные из подключённой синхронизации…", 12, MUTED, false));
+        addRefreshButton(content);
+        loadEvents(false);
+    }
+
+    private void renderChild() {
+        LinearLayout profile = card(content);
+        profile.addView(text("ПРОФИЛЬ РЕБЁНКА", 11, ACCENT, true));
+        gap(profile, 8);
+        profile.addView(text("Подключение к детскому приложению «Знайка»", 17, TEXT, true));
+        gap(profile, 6);
+        profile.addView(text("На телефоне ребёнка откройте «Знайка» → Профиль → «Создать код привязки». Код одноразовый — не передавайте его посторонним.", 13, MUTED, false));
+        gap(profile, 12);
+        EditText code = new EditText(this);
         code.setSingleLine(true);
         code.setTextColor(TEXT);
         code.setHintTextColor(MUTED);
@@ -120,81 +235,173 @@ public class ParentActivity extends Activity {
         code.setInputType(2 | 4096);
         code.setPadding(dp(12), dp(10), dp(12), dp(10));
         code.setBackground(shape(BG, 12));
-        link.addView(code);
-        gap(link, 10);
+        profile.addView(code);
+        gap(profile, 10);
         Button join = button("Подключить ребёнка");
-        link.addView(join);
+        profile.addView(join);
         join.setOnClickListener(v -> {
             String value = code.getText().toString().trim();
-            if (value.isEmpty()) { code.setError("Введите код с детского телефона"); return; }
+            if (value.isEmpty()) {
+                code.setError("Введите код с детского телефона");
+                return;
+            }
+            join.setEnabled(false);
             CloudSyncClient.joinPair(this, value, (data, error) -> {
+                join.setEnabled(true);
                 if (error != null) {
                     Toast.makeText(this, "Не удалось подключить: " + error, Toast.LENGTH_LONG).show();
                     return;
                 }
                 code.setText("");
                 Toast.makeText(this, "Ребёнок подключён", Toast.LENGTH_LONG).show();
-                loadReport();
+                selectTab(ParentTabState.HOME);
             });
         });
 
-        LinearLayout reportCard = card();
-        reportCard.addView(text("УЧЕБНЫЕ РЕЗУЛЬТАТЫ", 15, TEXT, true));
-        gap(reportCard, 8);
-        report = reportCard;
-        Button refresh = button("Обновить результаты");
-        root.addView(refresh);
-        refresh.setOnClickListener(v -> loadReport());
-        gap(root, 8);
-        root.addView(text("Данные доступны после одноразовой привязки. Не передавайте код подключения посторонним.", 11, MUTED, false));
-        loadReport();
+        LinearLayout note = card(content);
+        note.addView(text("УПРАВЛЕНИЕ ДОСТУПОМ", 11, ACCENT, true));
+        gap(note, 7);
+        note.addView(text("Настройки доступных предметов, игр и олимпиад появятся после добавления соответствующих защищённых методов на сервере. Сейчас приложение не показывает фиктивные переключатели.", 13, MUTED, false));
     }
 
-    private void loadReport() {
-        if (report == null) return;
-        runOnUiThread(() -> {
-            report.removeViews(1, Math.max(0, report.getChildCount() - 1));
-            report.addView(text("Загружаем данные…", 12, MUTED, false));
-        });
+    private void renderReports() {
+        LinearLayout report = card(content);
+        report.addView(text("УЧЕБНАЯ АКТИВНОСТЬ", 11, ACCENT, true));
+        gap(report, 8);
+        report.addView(text("История занятий и учебных событий, полученных от детского приложения.", 13, MUTED, false));
+        gap(report, 12);
+        report.addView(text("Загружаем отчёт…", 12, MUTED, false));
+        addRefreshButton(content);
+        loadEvents(true);
+    }
+
+    private void renderSettings() {
+        LinearLayout settings = card(content);
+        settings.addView(text("НАСТРОЙКИ СЕМЬИ", 11, ACCENT, true));
+        gap(settings, 9);
+        settings.addView(text("Безопасность", 16, TEXT, true));
+        gap(settings, 5);
+        settings.addView(text("Текущая версия сохраняет токены синхронизации в зашифрованном хранилище Android.", 13, MUTED, false));
+        gap(settings, 14);
+        settings.addView(text("Синхронизация", 16, TEXT, true));
+        gap(settings, 5);
+        settings.addView(text(CloudSyncClient.configured()
+            ? "Адрес Cloudflare Gateway задан. Состояние подключения проверяется при запросе данных."
+            : "Cloudflare Gateway ещё не настроен в сборке. Подключение будет доступно после задания адреса сервера.",
+            13, MUTED, false));
+        gap(settings, 14);
+        settings.addView(text("Дополнительные настройки расписания, лимитов занятий и уведомлений будут подключены после готовности серверного API.", 13, MUTED, false));
+    }
+
+    private void renderUnavailable(String name, String description) {
+        LinearLayout placeholder = card(content);
+        placeholder.setBackground(shape(Color.WHITE, 22));
+        placeholder.addView(text("✦  " + name, 18, TEXT, true));
+        gap(placeholder, 8);
+        placeholder.addView(text(description, 13, MUTED, false));
+        gap(placeholder, 12);
+        placeholder.addView(text("Раздел появится здесь после реализации и проверки серверной части. Никакие тестовые сообщения не выдаются за настоящие.", 12, ACCENT, false));
+    }
+
+    private void addRefreshButton(LinearLayout parent) {
+        Button refresh = button("Обновить данные");
+        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(-1, -2);
+        params.bottomMargin = dp(12);
+        parent.addView(refresh, params);
+        refresh.setOnClickListener(v -> loadEvents(selectedTab == ParentTabState.REPORTS));
+    }
+
+    private void refreshVisibleData() {
+        if (isFinishing() || content == null) return;
+        if (selectedTab == ParentTabState.HOME || selectedTab == ParentTabState.REPORTS) {
+            loadEvents(selectedTab == ParentTabState.REPORTS);
+        }
+    }
+
+    private void loadEvents(boolean fullReport) {
+        if (!CloudSyncClient.configured()) {
+            latestSummary = "Сервер синхронизации ещё не настроен.";
+            renderEventData(fullReport, null, "Сервер ещё не настроен");
+            return;
+        }
         CloudSyncClient.loadEvents(this, (data, error) -> {
-            if (report == null) return;
-            report.removeViews(1, Math.max(0, report.getChildCount() - 1));
+            if (isFinishing()) return;
             if (error != null) {
-                report.addView(text("Пока нет данных или подключения: " + error, 12, MUTED, false));
+                renderEventData(fullReport, null, error);
                 return;
             }
-            JSONArray events = data.optJSONArray("events");
-            if (events == null || events.length() == 0) {
-                report.addView(text("Пока нет результатов. Они появятся после занятий ребёнка.", 12, MUTED, false));
-                return;
-            }
-            for (int i = events.length() - 1; i >= 0; i--) {
-                JSONObject event = events.optJSONObject(i);
-                if (event == null) continue;
-                JSONObject payload = event.optJSONObject("payload");
-                if (payload == null) continue;
-                String type = event.optString("event_type", event.optString("type", "progress.snapshot"));
-                if ("progress.snapshot".equals(type)) {
-                    report.addView(text(payload.optString("student", "Ученик") + " • " +
-                        payload.optInt("points", 0) + " баллов • " +
-                        payload.optInt("lessons", 0) + " уроков", 14, TEXT, true));
-                } else if ("learning.mistake".equals(type)) {
-                    report.addView(text("Ошибка • " + payload.optString("subject", "Предмет"), 13, ACCENT, true));
-                    report.addView(text(payload.optString("question", "Вопрос"), 12, TEXT, false));
-                    report.addView(text("Правильный ответ: " + payload.optString("correctAnswer", "—"), 12, MUTED, false));
-                } else {
-                    report.addView(text("Учебное событие: " + type, 12, MUTED, false));
-                }
-                gap(report, 8);
-            }
+            JSONArray events = data == null ? null : data.optJSONArray("events");
+            int count = events == null ? 0 : events.length();
+            latestSummary = count == 0
+                ? "Пока нет учебных событий. Они появятся после занятий ребёнка."
+                : "Получено учебных событий: " + count;
+            renderEventData(fullReport, events, null);
         });
+    }
+
+    private void renderEventData(boolean fullReport, JSONArray events, String error) {
+        if (content == null || selectedTab != (fullReport ? ParentTabState.REPORTS : ParentTabState.HOME)) return;
+        if (fullReport) {
+            if (content.getChildCount() == 0) return;
+            LinearLayout card = (LinearLayout) content.getChildAt(0);
+            card.removeViews(3, Math.max(0, card.getChildCount() - 3));
+            appendEvents(card, events, error, true);
+        } else {
+            if (content.getChildCount() < 3) return;
+            LinearLayout hero = (LinearLayout) content.getChildAt(0);
+            if (hero.getChildCount() > 3) {
+                hero.removeViewAt(3);
+            }
+            hero.addView(text(latestSummary, 13, ACCENT, true));
+            LinearLayout latest = (LinearLayout) content.getChildAt(2);
+            latest.removeViews(2, Math.max(0, latest.getChildCount() - 2));
+            appendEvents(latest, events, error, false);
+        }
+    }
+
+    private void appendEvents(LinearLayout target, JSONArray events, String error, boolean fullReport) {
+        if (error != null) {
+            target.addView(text("Не удалось получить данные: " + error, 12, MUTED, false));
+            return;
+        }
+        if (events == null || events.length() == 0) {
+            target.addView(text("Пока нет результатов. Они появятся после занятий ребёнка.", 12, MUTED, false));
+            return;
+        }
+        int shown = 0;
+        for (int i = events.length() - 1; i >= 0; i--) {
+            JSONObject event = events.optJSONObject(i);
+            if (event == null) continue;
+            JSONObject payload = event.optJSONObject("payload");
+            if (payload == null) continue;
+            String type = event.optString("event_type", event.optString("type", "learning.event"));
+            if ("progress.snapshot".equals(type)) {
+                target.addView(text(payload.optString("student", "Ученик") + " • " +
+                    payload.optInt("points", 0) + " баллов • " +
+                    payload.optInt("lessons", 0) + " уроков", 14, TEXT, true));
+            } else if ("learning.mistake".equals(type)) {
+                target.addView(text("Ошибка • " + payload.optString("subject", "Предмет"), 13, ACCENT, true));
+                target.addView(text(payload.optString("question", "Вопрос"), 12, TEXT, false));
+                target.addView(text("Правильный ответ: " + payload.optString("correctAnswer", "—"), 12, MUTED, false));
+            } else {
+                target.addView(text("Учебное событие: " + type, 12, MUTED, false));
+            }
+            gap(target, 8);
+            shown++;
+            if (!fullReport && shown >= 3) break;
+        }
     }
 
     @Override public void onBackPressed() {
+        int next = ParentTabState.nextBackTab(selectedTab);
+        if (next >= 0) {
+            selectTab(next);
+            return;
+        }
         new AlertDialog.Builder(this)
             .setTitle("Закрыть родительское приложение?")
-            .setNegativeButton("Остаться", (d, w) -> d.dismiss())
-            .setPositiveButton("Выйти", (d, w) -> finish())
+            .setNegativeButton("Остаться", (dialog, which) -> dialog.dismiss())
+            .setPositiveButton("Выйти", (dialog, which) -> finish())
             .show();
     }
 }
