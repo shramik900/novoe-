@@ -2,7 +2,7 @@ name: Android build and APK
 
 on:
   push:
-    branches: [main]
+    branches: [main, feature/znayka-premium-redesign, feature/znayka-native-premium]
   pull_request:
     branches: [main]
   workflow_dispatch:

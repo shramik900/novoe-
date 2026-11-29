@@ -1,6 +1,6 @@
 <!doctype html>
-<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<meta name="theme-color" content="#10172f"><title>Знайка</title>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#10172f"><meta name="description" content="Знание 3D — интерактивная образовательная вселенная: уроки, игры, олимпиады и достижения."><meta name="application-name" content="Знание 3D"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./app-icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="./app-icon.svg"><title>Знание 3D — вселенная знаний</title>
 <style>
 :root{--bg:#10172f;--panel:#1b2850;--panel2:#243563;--gold:#ffd166;--cyan:#5eead4;--pink:#ff7eb6;--text:#f7f8ff;--muted:#b8c5e8}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 20% 0%,#263d78 0,#10172f 45%,#0b1023 100%);color:var(--text);font-family:system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
@@ -304,6 +304,258 @@ nav.main-nav button.active{color:#fff;background:linear-gradient(180deg,#304bba,
 .screen.active{animation:znAppear .22s ease-out}@keyframes znAppear{from{opacity:.55;transform:translateY(6px)}to{opacity:1;transform:none}}@keyframes znFloat{0%,100%{transform:translateY(0) rotate(-5deg)}50%{transform:translateY(-8px) rotate(3deg)}}
 @media(min-width:650px){.zn-home-hero{min-height:350px;padding:27px}.zn-space-art{width:55%}.zn-earth{font-size:185px}.zn-hero-person{font-size:104px;top:78px}.zn-robot{font-size:58px}.zn-feature{min-height:125px}}
 
+
+/* ===== Cross-platform responsive shell ===== */
+:root{color-scheme:dark;--safe-bottom:env(safe-area-inset-bottom,0px)}
+html{min-height:100%;scroll-behavior:smooth;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{min-height:100dvh;overflow-x:hidden;padding-bottom:var(--safe-bottom)}
+button,input,textarea,select{font:inherit}
+button,a,select{-webkit-tap-highlight-color:transparent}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--cyan);outline-offset:3px}
+img,svg,video{max-width:100%;height:auto}
+main{width:100%;max-width:1180px;padding-left:clamp(16px,3vw,34px);padding-right:clamp(16px,3vw,34px)}
+header{padding-left:clamp(16px,3vw,34px);padding-right:clamp(16px,3vw,34px)}
+.screen{min-width:0}
+.card,.tile,.world-card,.achievement,.level-row{min-width:0}
+@media(min-width:760px){
+  main{padding-top:18px;padding-bottom:42px}
+  .grid,.home-subject-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+  .tile.wide{grid-column:span 2}
+  .olymp-catalog{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+  .world-card{max-width:none;min-height:180px}
+  .world-scene{height:180px}
+  .map-sky{height:340px}
+  .card{padding:22px}
+  .section-title,.home-title{font-size:21px}
+}
+@media(min-width:1040px){
+  body{padding-left:284px}
+  header{margin-left:0;padding:16px 34px}
+  .menu-open{display:none}
+  .drawer-shade{display:none!important}
+  .side-drawer{transform:none;position:fixed;left:0;top:0;bottom:0;width:284px;max-width:284px;padding:24px 18px;box-shadow:8px 0 34px #0003;z-index:30}
+  main{max-width:1440px;margin:0 auto;padding:24px clamp(28px,3vw,54px) 52px}
+  .main-nav{display:none}
+  .zn-home-hero{min-height:390px}
+  .zn-feature{min-height:145px}
+  .world-card{min-height:200px}
+  .world-scene{height:200px}
+}
+@media(min-width:1440px){
+  body{padding-left:300px}
+  .side-drawer{width:300px;max-width:300px}
+  main{padding-left:58px;padding-right:58px}
+  .grid,.home-subject-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+@media(max-width:420px){
+  header{padding-top:calc(10px + env(safe-area-inset-top,0px))}
+  main{padding-left:12px;padding-right:12px}
+  .hero{padding:16px}
+  .statrow{flex-wrap:wrap}
+  .stat{min-width:calc(50% - 6px)}
+  .profile-strip{gap:9px}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
+
+
+/* Small-screen overflow fixes for long action labels and quiz controls. */
+@media(max-width:420px){
+  #subjects>.primary,#subjects>.secondary{display:block;width:100%;max-width:100%;min-width:0;white-space:normal;overflow-wrap:anywhere;margin:8px 0}
+  #quiz .card>button{display:block;width:100%;max-width:100%;min-width:0;white-space:normal;overflow-wrap:anywhere;margin:8px 0}
+}
+
+@media(max-width:420px){
+  #subjects .card.subject{display:grid;grid-template-columns:32px minmax(0,1fr) auto;align-items:center;gap:8px}
+  #subjects .card.subject>div:nth-child(2){min-width:0;overflow-wrap:anywhere}
+  #subjects .card.subject button{margin-left:0;min-width:0;max-width:100%;white-space:normal;padding:10px 12px}
+}
+
+/* ZNAYKA PREMIUM VISUAL SYSTEM */
+:root{--bg:#070b18;--panel:#111a30;--panel2:#172541;--gold:#ffd978;--cyan:#73e8f4;--pink:#ff8dc5;--text:#f7f8ff;--muted:#a9b8d5;--line:#ffffff18;--glass:rgba(18,29,53,.78)}
+html{scroll-behavior:smooth}
+body{background:radial-gradient(ellipse at 12% -8%,#263d78 0,transparent 34%),radial-gradient(ellipse at 92% 18%,#40265f 0,transparent 30%),linear-gradient(145deg,#070b18 0%,#0b1327 55%,#090d1c 100%);background-attachment:fixed;letter-spacing:.01em}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;opacity:.22;background-image:radial-gradient(#9ec5ff 1px,transparent 1px);background-size:34px 34px;mask-image:linear-gradient(to bottom,#000,transparent 80%)}
+header{max-width:1180px;margin:auto;padding:22px 24px 16px}
+.brand{font-size:23px;letter-spacing:-.7px;text-shadow:0 0 24px #73e8f455}
+.brand span{color:#ffe18a}
+.wallet{background:linear-gradient(135deg,#293b63,#182641);border:1px solid #ffe18a55;box-shadow:0 8px 26px #0005,inset 0 1px #ffffff18;border-radius:999px;padding:10px 16px}
+main{max-width:1180px;padding:12px 24px 120px}
+.hero{background:linear-gradient(115deg,rgba(49,83,159,.94),rgba(92,59,145,.9) 58%,rgba(146,62,126,.86));border:1px solid #a9c5ff66;border-radius:30px;padding:clamp(22px,4vw,36px);box-shadow:0 22px 60px #0006,inset 0 1px #ffffff35;isolation:isolate}
+.hero:before{content:"";position:absolute;inset:auto -12% -90% 30%;height:220px;border-radius:50%;background:#79e6ff35;filter:blur(55px);z-index:-1}
+.hero:after{font-size:clamp(65px,9vw,100px);right:clamp(18px,4vw,42px);top:50%;transform:translateY(-50%);filter:drop-shadow(0 15px 20px #0007)}
+.hero h1{font-size:clamp(27px,4vw,42px);letter-spacing:-1.3px;max-width:690px}
+.hero p{font-size:14px;line-height:1.6;max-width:72%}
+.progress{height:11px;background:#ffffff25;box-shadow:inset 0 2px 4px #0003}
+.progress i{background:linear-gradient(90deg,#ffe28c,#ffb85b);box-shadow:0 0 18px #ffda7c99}
+.section-title{font-size:clamp(19px,2.4vw,23px);letter-spacing:-.45px;margin:28px 2px 14px}
+.grid{gap:14px}
+.tile,.card,.world-card,.map3d,.level-row,.achievement{border-color:var(--line);box-shadow:0 12px 30px #0003,inset 0 1px #ffffff0c;backdrop-filter:blur(12px)}
+.tile{background:linear-gradient(145deg,rgba(32,50,86,.95),rgba(15,26,48,.96));border-radius:23px;padding:18px;min-height:140px;transition:transform .22s ease,border-color .22s ease,box-shadow .22s ease}
+.tile:hover{transform:translateY(-4px);border-color:#8cecff88;box-shadow:0 18px 34px #0005,0 0 25px #65dff31c}
+.tile .emoji{font-size:36px;filter:drop-shadow(0 6px 9px #0005)}
+.tile b{font-size:15px;letter-spacing:-.2px}
+.tile small{font-size:12px;line-height:1.5}
+.tile.wide{min-height:108px}
+.tag{background:#ffffff16;border:1px solid #ffffff18;padding:6px 10px}
+.card{background:linear-gradient(145deg,rgba(25,40,69,.96),rgba(14,24,44,.96));border-radius:22px;padding:19px}
+.primary,.secondary,.back,.choice,.olymp-card{transition:transform .18s ease,filter .18s ease,box-shadow .18s ease}
+.primary{background:linear-gradient(115deg,#ffe28e,#ffb65c);box-shadow:0 8px 22px #ffbd5b30;color:#241b35}
+.primary:hover,.secondary:hover,.back:hover{filter:brightness(1.08);transform:translateY(-2px)}
+.secondary,.back{background:linear-gradient(135deg,#2c426e,#1b2c4c);border:1px solid #ffffff20}
+.choice{background:linear-gradient(120deg,#1d3156,#172641);border-color:#ffffff20;border-radius:16px}
+.choice:hover{border-color:#73e8f4aa}
+.stat{background:linear-gradient(145deg,#263d68,#172844);border:1px solid #ffffff12;border-radius:18px}
+.stat b{color:#ffe08b}
+input,textarea,select{background:#0b1428;border-color:#ffffff24;border-radius:14px}
+nav{background:rgba(8,14,28,.84);backdrop-filter:blur(22px);border-top:1px solid #ffffff18;box-shadow:0 -12px 36px #0004}
+nav button{color:#9eafd0}
+nav button.active{color:#ffe08b;text-shadow:0 0 16px #ffe08b55}
+.world-card{background:linear-gradient(120deg,#1c3565,#332b68 65%,#54376f);border-radius:26px;transition:transform .2s,border-color .2s}
+.world-card:hover{transform:translateY(-3px);border-color:#8beaff99}
+.world-scene{filter:saturate(1.15)}
+.map3d{border-radius:25px}
+.profile-strip{background:linear-gradient(110deg,#1d3158,#202c52 65%,#342a5b);border:1px solid #ffffff20;border-radius:22px;box-shadow:0 12px 30px #0003}
+.achievement{background:linear-gradient(120deg,#192b4b,#121f37);border-radius:18px}
+.level-row{background:linear-gradient(120deg,#1b2f53,#15243f);border-radius:18px}
+@keyframes premiumFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+.hero:after{animation:premiumFloat 5s ease-in-out infinite}
+@media(min-width:760px){.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.tile.wide{grid-column:span 2}nav{left:18px;right:auto;top:50%;bottom:auto;transform:translateY(-50%);width:76px;display:flex;flex-direction:column;gap:8px;padding:12px 8px;border:1px solid #ffffff20;border-radius:24px;box-shadow:0 15px 45px #0006}nav button{flex:none;min-height:62px;border-radius:15px;font-size:9px}nav button.active{background:#ffe08b12}main{padding-left:34px;padding-right:34px}.hero{min-height:230px;display:flex;flex-direction:column;justify-content:center}.world-card{max-width:none}.world-scene{height:175px}.olymp-catalog{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(min-width:1200px){main{padding-left:55px;padding-right:55px}.grid{grid-template-columns:repeat(4,minmax(0,1fr))}.tile.wide{grid-column:span 2}}
+@media(max-width:420px){header{padding:15px 15px 10px}.brand{font-size:19px}main{padding-left:13px;padding-right:13px}.hero{border-radius:23px;padding:19px}.hero h1{font-size:24px;margin-right:68px}.hero p{font-size:12px;max-width:78%}.hero:after{font-size:58px;right:10px}.grid{gap:9px}.tile{padding:13px;min-height:126px;border-radius:18px}.tile .emoji{font-size:30px}.tile b{font-size:13px}.tile small{font-size:10px}.section-title{font-size:17px;margin-top:22px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+
+
+@media(min-width:760px){main{width:calc(100% - 100px);max-width:1180px;margin-left:100px;margin-right:0}}
+@media(min-width:1400px){main{margin-left:auto;margin-right:auto;transform:translateX(42px)}}
+
+/* Academic hub: district olympiad, class picker and grade-aligned curriculum */
+.zn-academic-hub{margin-top:24px}
+.zn-olymp-feature{width:100%;display:flex;align-items:center;gap:15px;text-align:left;color:#fff;padding:18px;border:1px solid #f5d28a55;border-radius:24px;background:radial-gradient(circle at 8% 15%,#f6c66b55,transparent 35%),linear-gradient(120deg,#43336e,#1b3156 60%,#173b52);box-shadow:0 16px 38px #0005,inset 0 1px #ffffff28;cursor:pointer;transition:transform .2s,border-color .2s}
+.zn-olymp-feature:hover{transform:translateY(-3px);border-color:#ffe39a}
+.zn-olymp-orb{width:66px;height:66px;display:grid;place-items:center;flex-shrink:0;border-radius:21px;font-size:36px;background:linear-gradient(145deg,#ffe39a,#c77b38);box-shadow:inset -7px -7px 12px #78432855,0 8px 18px #0005}
+.zn-olymp-copy{display:flex;flex-direction:column;gap:5px;flex:1;min-width:0}
+.zn-olymp-copy small,.zn-program-top small{font-size:10px;font-weight:900;letter-spacing:1px;color:#ffdf9a}
+.zn-olymp-copy b{font-size:16px;line-height:1.25}
+.zn-olymp-copy em{font-size:12px;line-height:1.4;color:#d9e5ff;font-style:normal}
+.zn-olymp-feature>strong{font-size:22px;color:#ffe39a}
+.zn-academic-note{font-size:10px;line-height:1.5;color:#aab9d6;margin:8px 4px 18px}
+.zn-grade-current{border:1px solid #ffe08b55;background:#ffe08b13;color:#ffe08b;border-radius:999px;padding:8px 12px;font-size:12px;font-weight:900}
+.zn-grade-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin:12px 0 22px}
+.zn-grade-chip{border:1px solid #ffffff20;background:linear-gradient(145deg,#20375d,#121f39);color:#eaf1ff;border-radius:17px;padding:13px 5px;min-height:66px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:pointer;box-shadow:0 7px 18px #0003;transition:transform .18s,border-color .18s}
+.zn-grade-chip b{font-size:17px}.zn-grade-chip small{font-size:9px;color:#a9b9d8}
+.zn-grade-chip.active{background:linear-gradient(145deg,#5b4b8e,#254b78);border-color:#ffe08b;box-shadow:0 0 0 2px #ffe08b20,0 10px 24px #0004}
+.zn-grade-chip:hover{transform:translateY(-2px);border-color:#8cecff}
+.zn-grade-grid-page{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:18px 0}
+.zn-program-card{border:1px solid #8cc9ff30;border-radius:23px;padding:18px;background:linear-gradient(130deg,#1d355b,#172844 68%,#24294e);box-shadow:0 14px 32px #0004,inset 0 1px #ffffff12}
+.zn-program-top{display:flex;align-items:center;gap:12px}
+.zn-program-icon{width:48px;height:48px;border-radius:16px;display:grid;place-items:center;font-size:26px;background:linear-gradient(145deg,#5ed7dc,#5267b8);box-shadow:0 7px 16px #0004}
+.zn-program-top>div{display:flex;flex-direction:column;gap:4px}
+.zn-program-top small{color:#8fe7ef}
+.zn-program-top b{font-size:16px}
+.zn-program-card>p{font-size:12px;line-height:1.65;color:#c5d3ec;margin:14px 0}
+.zn-program-actions{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.zn-program-btn{border:0;border-radius:13px;padding:11px 15px;background:linear-gradient(110deg,#ffe18b,#ffb85d);color:#2c2340;font-size:12px;font-weight:900;cursor:pointer}
+.zn-program-link{border:0;background:transparent;color:#a9eaff;font-size:12px;font-weight:800;cursor:pointer}
+.zn-school-hero{padding:24px;border:1px solid #8ebcff44;border-radius:26px;background:radial-gradient(circle at 85% 20%,#80dfff33,transparent 30%),linear-gradient(120deg,#344e8a,#3a316d 65%,#26395d);box-shadow:0 16px 38px #0005}
+.zn-school-hero>span{font-size:42px;display:block;margin-bottom:8px}
+.zn-school-hero small{font-size:10px;letter-spacing:1.2px;font-weight:900;color:#c8f6ff}
+.zn-school-hero h1{font-size:28px;margin:7px 0}
+.zn-school-hero p{font-size:13px;color:#e0e9ff;margin:0}
+.zn-school-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;margin:16px 0}
+.zn-school-card{border:1px solid #ffffff1c;border-radius:19px;background:linear-gradient(145deg,#20365a,#14223d);color:#fff;text-align:left;padding:15px;display:flex;flex-direction:column;gap:7px;cursor:pointer;min-height:130px}
+.zn-school-card>span{font-size:28px}.zn-school-card b{font-size:14px}.zn-school-card small{font-size:11px;color:#afc0dd;line-height:1.4}
+@media(min-width:650px){.zn-grade-grid{grid-template-columns:repeat(6,minmax(0,1fr))}.zn-grade-grid-page{grid-template-columns:repeat(6,minmax(0,1fr))}.zn-school-cards{grid-template-columns:repeat(4,minmax(0,1fr))}.zn-olymp-feature{padding:22px}.zn-olymp-copy b{font-size:19px}}
+@media(max-width:370px){.zn-grade-grid{gap:6px}.zn-grade-chip{min-height:60px;border-radius:13px}.zn-grade-chip b{font-size:15px}.zn-olymp-feature{gap:10px;padding:13px}.zn-olymp-orb{width:52px;height:52px;font-size:29px;border-radius:16px}.zn-olymp-copy b{font-size:13px}.zn-school-cards{gap:8px}.zn-school-card{padding:12px;min-height:120px}}
+.zn-official-olymp{border:1px solid #ffe08b44;border-radius:20px;padding:15px 17px;margin:12px 0 16px;background:linear-gradient(120deg,#302b52,#182c49)}.zn-official-olymp b{font-size:13px;color:#ffe08b}.zn-official-olymp p{font-size:11px;line-height:1.55;color:#c5d3ec;margin:7px 0}.zn-official-olymp a{font-size:12px;font-weight:800;color:#8ee9f2;text-decoration:none}.zn-official-olymp a:hover{text-decoration:underline}
+/* ZNAYKA PREMIUM FINISH — responsive polish, accessibility and touch ergonomics */
+:root{color-scheme:dark;--zn-glass:rgba(22,35,72,.78);--zn-stroke:rgba(164,190,255,.22);--zn-glow:0 16px 42px rgba(2,8,30,.42)}
+html{min-height:100%;-webkit-text-size-adjust:100%;scroll-padding-top:82px}
+body{min-height:100svh;overscroll-behavior-y:contain}
+header{width:100%;max-width:860px;padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
+main{width:100%;max-width:860px;margin-inline:auto;padding-left:clamp(13px,3vw,24px);padding-right:clamp(13px,3vw,24px);padding-bottom:calc(118px + env(safe-area-inset-bottom))}
+.zn-home-hero{min-height:clamp(300px,62vw,370px);display:flex;flex-direction:column;justify-content:space-between;isolation:isolate}
+.zn-home-hero:after{content:"";position:absolute;inset:auto -12% -42% 28%;height:68%;z-index:-1;border-radius:50%;background:radial-gradient(ellipse,rgba(74,217,255,.2),transparent 68%);pointer-events:none}
+.zn-hero-copy{max-width:min(66%,440px)}
+.zn-space-art{pointer-events:none}
+.zn-earth{filter:drop-shadow(0 0 24px rgba(46,156,255,.38))}
+.zn-level-pill{width:min(100%,440px);backdrop-filter:blur(14px)}
+.zn-context{min-width:0}
+.zn-feature,.zn-stat,.zn-grade-chip,.zn-school-card,.zn-program-card,.zn-olymp-feature{transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease}
+.zn-feature:hover,.zn-school-card:hover,.zn-program-card:hover,.zn-grade-chip:hover{transform:translateY(-2px);box-shadow:0 14px 28px rgba(0,0,0,.28)}
+.zn-stat{border-color:rgba(145,177,255,.28);background:linear-gradient(145deg,rgba(35,59,112,.96),rgba(15,27,59,.98))}
+.zn-mission{backdrop-filter:blur(12px)}
+.zn-feature{min-height:clamp(112px,28vw,142px);padding:clamp(13px,3vw,18px)}
+.zn-feature>span{font-size:clamp(27px,7vw,36px)}
+.zn-feature b{font-size:clamp(13px,3.6vw,16px)}
+.zn-grade-chip{min-height:72px}
+.zn-school-card{min-height:138px}
+.zn-program-card{box-shadow:var(--zn-glow),inset 0 1px rgba(255,255,255,.08)}
+.zn-olymp-feature{box-shadow:var(--zn-glow),inset 0 1px rgba(255,255,255,.12)}
+button,a,select,input,textarea{touch-action:manipulation}
+button{min-height:42px}
+button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #78edff;outline-offset:3px}
+button:disabled{cursor:not-allowed;filter:saturate(.55);opacity:.58}
+.main-nav{padding-bottom:calc(8px + env(safe-area-inset-bottom))}
+.main-nav button{min-height:54px}
+.screen{min-width:0}
+.screen img,.screen video{max-width:100%;height:auto}
+.card,.tile,.world-card,.map3d,.olymp-card,.zn-mission,.zn-profile-link{box-shadow:var(--zn-glow)}
+@media(max-width:430px){
+ header{padding-top:max(12px,env(safe-area-inset-top));padding-bottom:12px}
+ .zn-home-hero{min-height:306px;padding:19px 15px 13px;border-radius:24px}
+ .zn-hero-copy{max-width:76%}
+ .zn-hero-copy h1{font-size:clamp(26px,8vw,33px)}
+ .zn-hero-copy p{max-width:210px;font-size:11px}
+ .zn-space-art{width:62%;height:72%;opacity:.9}
+ .zn-earth{font-size:clamp(100px,36vw,142px);right:-37px;top:76px}
+ .zn-hero-person{font-size:clamp(60px,20vw,80px);right:24%;top:87px}
+ .zn-robot{font-size:38px;top:174px}
+ .zn-level-pill{margin-top:18px;padding:9px 10px}
+ .zn-context-row{gap:7px}
+ .zn-context{padding:9px}
+ .zn-context small{font-size:8px;letter-spacing:.5px}
+ .zn-context select{font-size:12px}
+ .zn-section-head h2{font-size:17px}
+ .zn-feature-grid{gap:8px}
+ .zn-feature{min-height:108px;padding:11px;border-radius:17px}
+ .zn-stat-grid{gap:7px}
+ .zn-stat{padding:10px 8px}
+ .zn-stat b{font-size:20px}
+ .zn-grade-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .zn-grade-grid-page{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .main-nav{left:7px;right:7px;bottom:calc(6px + env(safe-area-inset-bottom));border-radius:19px}
+ .main-nav button{font-size:9px;padding-inline:0}
+}
+@media(max-width:350px){
+ .zn-hero-copy{max-width:82%}
+ .zn-space-art{opacity:.68}
+ .zn-home-hero{min-height:294px}
+ .zn-feature small{font-size:9px}
+ .zn-feature b{font-size:12px}
+ .zn-stat small{font-size:9px}
+ .main-nav button strong{font-size:19px}
+}
+@media(min-width:700px){
+ .zn-home-hero{min-height:350px;padding:28px}
+ .zn-hero-copy{max-width:55%}
+ .zn-earth{font-size:190px}
+ .zn-hero-person{font-size:108px}
+ .zn-feature-grid{gap:14px}
+ .zn-feature{min-height:142px;padding:20px}
+ .zn-grade-grid{grid-template-columns:repeat(6,minmax(0,1fr))}
+}
+@media(orientation:landscape) and (max-height:520px){
+ main{padding-top:10px;padding-bottom:calc(90px + env(safe-area-inset-bottom))}
+ .zn-home-hero{min-height:260px}
+ .zn-space-art{height:86%}
+ .main-nav{bottom:calc(4px + env(safe-area-inset-bottom))}
+}
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
+
 </style></head><body>
 <header><div class="header-left"><button class="menu-open" onclick="toggleDrawer(true)">☰</button><div class="brand">🌟 ЗНАЙКА</div></div><div class="wallet">🪙 <b id="coins">100</b></div></header><div class="drawer-shade" onclick="toggleDrawer(false)"></div><aside class="side-drawer"><div class="drawer-brand">🌟 ЗНАНИЕ <span>3D</span></div><button class="drawer-link" onclick="drawerGo('home')"><i>🏠</i>Главная</button><button class="drawer-link" onclick="drawerGo('school')"><i>🏫</i>Школа</button><button class="drawer-link" onclick="drawerGo('classes')"><i>🎓</i>Классы</button><button class="drawer-link" onclick="drawerGo('olymp')"><i>🏆</i>Олимпиады</button><button class="drawer-link" onclick="drawerGo('exams')"><i>📝</i>Экзамены</button><button class="drawer-link" onclick="drawerGo('games')"><i>🎮</i>Игры</button><button class="drawer-link" onclick="drawerGo('errors')"><i>🧠</i>Работа над ошибками</button><button class="drawer-link" onclick="drawerGo('notebook')"><i>📒</i>Блокнот</button><button class="drawer-link" onclick="drawerGo('settings')"><i>⚙️</i>Настройки</button><button class="drawer-link" onclick="drawerGo('parent')"><i>👨‍👩‍👧</i>Родительский кабинет</button></aside>
 <main>
@@ -332,11 +584,20 @@ nav.main-nav button.active{color:#fff;background:linear-gradient(180deg,#304bba,
 <div class="zn-mission-line"><div><span>🎯 Дать 3 правильных ответа</span><b id="missionCorrect">0/3</b></div></div>
 <div class="zn-mission-line"><div><span>⚡ Получить 60 опыта</span><b id="missionXp">0/60 XP</b></div></div>
 <button id="missionClaim" class="zn-claim" onclick="claimDailyReward()" disabled>Выполни миссии</button></div>
-<div class="zn-section-head"><div><span>ТВОЯ ПРОГРАММА</span><h2>Выбери предмет</h2></div></div>
+<section class="zn-academic-hub" aria-label="Учебная программа">
+ <div class="zn-section-head"><div><span>СОРЕВНУЙСЯ И ПОБЕЖДАЙ</span><h2>Олимпиады Заинского района 🏆</h2></div><button onclick="show('olymp')">Все олимпиады ›</button></div>
+ <button class="zn-olymp-feature" onclick="show('olymp')"><span class="zn-olymp-orb">🏅</span><span class="zn-olymp-copy"><small>МУНИЦИПАЛЬНЫЙ ЭТАП · ТАТАРСТАН</small><b>ВСОШ и республиканские олимпиады</b><em>Подготовка по предметам для выбранного класса · Заинский район</em></span><strong>➜</strong></button>
+ <p class="zn-academic-note">Тренировочные задания для подготовки. Это не регистрация и не официальный тур олимпиады.</p>
+ <div class="zn-section-head"><div><span>ТВОЙ УРОВЕНЬ</span><h2>Выбери свой класс</h2></div><span class="zn-grade-current" id="znCurrentGrade">5 класс</span></div>
+ <div class="zn-grade-grid" id="znGradeGrid"></div>
+ <div class="zn-section-head"><div><span>ПО ШКОЛЬНОЙ ПРОГРАММЕ</span><h2>Программа выбранного класса</h2></div><button onclick="show('curriculum')">Вся программа ›</button></div>
+ <div class="zn-program-card"><div class="zn-program-top"><span class="zn-program-icon">🎓</span><div><small id="znSchoolStage">ШКОЛЬНАЯ ПРОГРАММА</small><b id="znProgramTitle">5 класс · основные темы</b></div></div><p id="znProgramText"></p><div class="zn-program-actions"><button class="zn-program-btn" onclick="show('curriculum')">Открыть программу</button><button class="zn-program-link" onclick="show('school')">Моя школа ›</button></div></div>
+ <div class="zn-section-head"><div><span>УЧИСЬ ПО СВОЕМУ КЛАССУ</span><h2>Предметы</h2></div><button onclick="show('subjects')">Все предметы ›</button></div>
+</section>
 <div id="homeSubjectGrid" class="home-subject-grid"></div>
 <div class="zn-profile-link" onclick="show('character')"><span id="avatarBig">🧑‍🚀</span><div><b>Твой герой</b><small>Настрой персонажа и выбери питомца</small></div><strong>›</strong></div>
 </section>
-<section id="school" class="screen"><button class="back" onclick="show(parentUnlocked?'parent':'home')">← Назад</button><div class="section-title">🏫 Моя школа</div><div class="card"><b>Учебное пространство</b><p class="muted">Выбирай класс и предмет. Материалы и задания подстраиваются под школьную программу.</p><button class="primary" onclick="show('classes')">Выбрать класс</button></div><button class="secondary" onclick="show('subjects')">Все предметы</button></section><section id="classes" class="screen"><button class="back" onclick="show('home')">← На главную</button><div class="section-title">🎓 Выбор класса</div><div class="card"><label>Твой класс</label><select id="classPageSelect" onchange="changeGrade(this.value)"><option value="1">1 класс</option><option value="2">2 класс</option><option value="3">3 класс</option><option value="4">4 класс</option><option value="5">5 класс</option><option value="6">6 класс</option><option value="7">7 класс</option><option value="8">8 класс</option><option value="9">9 класс</option><option value="10">10 класс</option><option value="11">11 класс</option></select></div></section><section id="exams" class="screen"><button class="back" onclick="show('home')">← На главную</button><div class="section-title">📝 Экзамены</div><div class="card"><b>Подготовка к проверочным и экзаменам</b><p class="muted">Учебные тренировочные подборки. Это не официальный экзаменационный сервис.</p><button class="primary" onclick="show('subjects')">Выбрать предмет</button></div></section><section id="games" class="screen"><button class="back" onclick="show('home')">← На главную</button><div class="section-title">🎮 Игровая зона</div><div class="grid"><div class="tile" onclick="startInteractiveLabFromMenu()"><div class="emoji">🧩</div><b>Интерактивная лаборатория</b><small>Собирай и сравнивай</small></div><div class="tile" onclick="show('world')"><div class="emoji">🪐</div><b>Мир знаний</b><small>Исследуй локации</small></div></div><div class="section-title">🎟️ Учебные билеты по предметам</div><p class="muted">Выбери предмет, чтобы открыть его вопросы для текущего класса.</p><div id="gameTickets" class="olymp-catalog"></div></section><section id="errors" class="screen"><button class="back" onclick="show('home')">← На главную</button><div class="section-title">🧠 Работа над ошибками</div><div id="errorList"></div><button class="secondary" onclick="show('notebook')">Открыть блокнот</button></section><section id="settings" class="screen"><button class="back" onclick="show('home')">← На главную</button><div class="section-title">⚙️ Настройки приложения</div><div class="card"><p class="muted">Голос, уведомления и семейные параметры — в родительском кабинете. Разрешения Android включаются в системных настройках приложения.</p><button class="primary" onclick="show('parent')">Настройки родителя</button></div></section><section id="character" class="screen">
+<section id="school" class="screen"><button class="back" onclick="show(parentUnlocked?'parent':'home')">← Назад</button><div class="zn-school-hero"><span>🏫</span><small>МОЁ УЧЕБНОЕ ПРОСТРАНСТВО</small><h1>Моя школа</h1><p>Класс, учебная программа и предметы собраны в одном месте.</p></div><div class="zn-school-cards"><button class="zn-school-card" onclick="show('classes')"><span>🎓</span><b>Мой класс</b><small>Выбрать класс и уровень</small></button><button class="zn-school-card" onclick="show('curriculum')"><span>📘</span><b>Учебная программа</b><small>Темы и направления по классу</small></button><button class="zn-school-card" onclick="show('subjects')"><span>📚</span><b>Все предметы</b><small>Только предметы моего уровня</small></button><button class="zn-school-card" onclick="show('olymp')"><span>🏆</span><b>Олимпиадная подготовка</b><small>Заинский район и Татарстан</small></button></div><div class="zn-program-card"><div class="zn-program-top"><span class="zn-program-icon">🧭</span><div><small>ТВОЙ МАРШРУТ</small><b>Программа выбранного класса</b></div></div><p id="znSchoolProgramText"></p><button class="zn-program-btn" onclick="show('curriculum')">Посмотреть темы и программу</button></div></section><section id="classes" class="screen"><button class="back" onclick="show('home')">← На главную</button><div class="section-title">🎓 Выбери свой класс</div><p class="muted">После выбора Знайка обновит список предметов, школьные темы и олимпиады под твой уровень.</p><div class="zn-grade-grid zn-grade-grid-page" id="znGradeGridPage"></div><div class="zn-program-card"><div class="zn-program-top"><span class="zn-program-icon">📖</span><div><small>ТЕКУЩАЯ ПРОГРАММА</small><b id="znClassProgramTitle">5 класс</b></div></div><p id="znClassProgramText"></p><button class="zn-program-btn" onclick="show('curriculum')">Открыть программу</button></div></section><section id="exams" class="screen"><button class="back" onclick="show('home')">← На главную</button><div class="section-title">📝 Экзамены</div><div class="card"><b>Подготовка к проверочным и экзаменам</b><p class="muted">Учебные тренировочные подборки. Это не официальный экзаменационный сервис.</p><button class="primary" onclick="show('subjects')">Выбрать предмет</button></div></section><section id="games" class="screen"><button class="back" onclick="show('home')">← На главную</button><div class="section-title">🎮 Игровая зона</div><div class="grid"><div class="tile" onclick="startInteractiveLabFromMenu()"><div class="emoji">🧩</div><b>Интерактивная лаборатория</b><small>Собирай и сравнивай</small></div><div class="tile" onclick="show('world')"><div class="emoji">🪐</div><b>Мир знаний</b><small>Исследуй локации</small></div></div><div class="section-title">🎟️ Учебные билеты по предметам</div><p class="muted">Выбери предмет, чтобы открыть его вопросы для текущего класса.</p><div id="gameTickets" class="olymp-catalog"></div></section><section id="errors" class="screen"><button class="back" onclick="show('home')">← На главную</button><div class="section-title">🧠 Работа над ошибками</div><div id="errorList"></div><button class="secondary" onclick="show('notebook')">Открыть блокнот</button></section><section id="settings" class="screen"><button class="back" onclick="show('home')">← На главную</button><div class="section-title">⚙️ Настройки приложения</div><div class="card"><p class="muted">Голос, уведомления и семейные параметры — в родительском кабинете. Разрешения Android включаются в системных настройках приложения.</p><button class="primary" onclick="show('parent')">Настройки родителя</button></div></section><section id="character" class="screen">
  <button class="back" onclick="show('home')">← На главную</button>
  <div class="section-title">🧑‍🚀 Мой герой</div>
  <div class="character-stage"><div class="character-glow"></div><div id="characterPreview">🧑‍🚀</div><h2>Выбери своего исследователя</h2><p class="muted">Персонаж будет сопровождать тебя в путешествии по учебным мирам.</p></div>
@@ -375,7 +636,7 @@ nav.main-nav button.active{color:#fff;background:linear-gradient(180deg,#304bba,
 <section id="lessons" class="screen"><button class="back" onclick="show('subjects')">← К предметам</button><div class="section-title">📖 Академия языков и литературы</div><p class="muted">Изучи объяснение, правило и примеры, затем выполни практику и проверку знаний для своего класса.</p><div id="lessonCatalog"></div><div id="lessonView"></div></section>
 <section id="rewards" class="screen"><button class="back" onclick="show('home')">← Назад</button><div class="section-title">🎁 Сундук исследователя</div><div class="card reward-chest"><div class="chest-emoji">🧰</div><h2>Твои достижения</h2><p class="muted">Монеты начисляются за правильные ответы. Продолжай учиться, чтобы открыть новые награды.</p><div class="statrow"><div class="stat"><b id="rewardCoins">100</b><small>монет</small></div><div class="stat"><b id="rewardAnswers">0</b><small>ответов</small></div><div class="stat"><b id="rewardLevel">1</b><small>уровень</small></div></div></div><div id="badges"></div><button class="primary shop-entry" onclick="show('shop')">🛍️ Открыть игровую лавку</button></section>
 <section id="shop" class="screen"><button class="back" onclick="show('rewards')">← К наградам</button><div class="section-title">🛍️ Лавка исследователя</div><div class="card shop-wallet"><h2>🪙 <span id="shopCoins">100</span> монет</h2><p class="muted">Покупай питомцев, костюмы и героев за игровые монеты. Реальных платежей нет.</p></div><div class="section-title">Коллекция предметов</div><div id="shopCatalog" class="shop-grid"></div><div class="card"><b>🎒 Моя коллекция</b><div id="shopInventory" class="shop-inventory"></div></div></section><section id="quiz" class="screen"><button class="back" onclick="show('subjects')">← Предметы</button><div class="card"><div class="muted" id="quizmeta">Тренировка</div><h2 id="question">Вопрос</h2><button class="secondary" type="button" onclick="speakCurrentQuestion()">🔊 Прочитать вопрос</button><button class="primary" type="button" onclick="startInteractiveLab()">🎮 Интерактивная лаборатория</button><div id="interactiveLab" style="display:none"></div><details class="scratchpad"><summary>✏️ Маленький черновик</summary><textarea id="questionDraft" rows="3" placeholder="Черновые вычисления, формулы или мысли…" oninput="saveQuestionDraft()"></textarea><div class="draft-actions"><small id="draftStatus" class="muted">Сохраняется автоматически</small><button class="secondary" type="button" onclick="clearQuestionDraft()">Очистить</button><button class="secondary" type="button" onclick="copyDraftToNotebook()">В тетрадь</button></div></details><div id="answers"></div><p id="feedback" class="muted"></p><button id="next" class="primary" style="display:none" onclick="nextQuestion()">Дальше →</button></div></section>
-<section id="olymp" class="screen"><button class="back" onclick="show('home')">← Назад</button><div class="section-title">🏆 Олимпиады · <span id="olympGrade">5</span> класс</div><p class="muted">Выбери олимпиаду. Внутри откроются только те предметы, которые проводятся в ней и доступны для выбранного класса.</p><div id="olympCatalog" class="olymp-catalog"></div><div id="olympSubjects"></div><div class="card"><h3>⚡ Блиц-турнир</h3><p class="muted">Пять быстрых вопросов на скорость и точность.</p><button class="secondary" onclick="startDaily()">Начать блиц</button></div><div class="card"><h3 id="examTitle">📝 Подготовка к экзаменам</h3><p id="examDescription" class="muted">Подбор тренировочного режима по классу.</p><button class="primary" onclick="startExam()">Начать подготовку</button></div></section>
+<section id="olymp" class="screen"><button class="back" onclick="show('home')">← Назад</button><div class="section-title">🏆 Олимпиады · <span id="olympGrade">5</span> класс</div><p class="muted">Выбери олимпиаду. Предметные тренировки и темы подбираются с учётом выбранного класса.</p><div class="zn-official-olymp"><div><b>📍 Официальная информация · Заинский район</b><p>Графики, приказы, предметы и результаты муниципального этапа публикует Управление образования Заинского района. Сверяй сроки и условия участия с официальными документами.</p><a href="https://www.tol.edu.tatar.ru/zainsk/roo/page859522.htm" target="_blank" rel="noopener">Открыть официальный раздел «Олимпиады» ↗</a></div></div><div id="olympCatalog" class="olymp-catalog"></div><div id="olympSubjects"></div><div class="card"><h3>⚡ Блиц-турнир</h3><p class="muted">Пять быстрых вопросов на скорость и точность.</p><button class="secondary" onclick="startDaily()">Начать блиц</button></div><div class="card"><h3 id="examTitle">📝 Подготовка к экзаменам</h3><p id="examDescription" class="muted">Подбор тренировочного режима по классу.</p><button class="primary" onclick="startExam()">Начать подготовку</button></div></section>
 <section id="glossary" class="screen"><button class="back" onclick="show('subjects')">← К предметам</button><div class="section-title">📚 Словарь терминов</div><p class="muted">Краткие определения для повторения. Термины соответствуют учебным темам тренажёра.</p><input id="glossarySearch" placeholder="Найти термин…" oninput="renderGlossary(this.value)"><div id="glossaryList"></div></section>
 <section id="notebook" class="screen"><button class="back" onclick="show('home')">← Назад</button><div class="section-title">📒 Моя тетрадь</div><div class="card"><p class="muted">Запиши важную мысль, формулу или ошибку, к которой хочешь вернуться.</p><textarea id="note" placeholder="Моя заметка..."></textarea><button class="primary" onclick="saveNote()">Сохранить заметку</button></div><div id="notes"></div></section>
 
@@ -789,7 +1050,7 @@ const olympiadCompetitions=[
  {id:'knrtu-khti',icon:'🧪',name:'Олимпиада КНИТУ-КХТИ «Будущее химии»',grades:[8,11],entries:[['chem','Химия'],['bio','Экология и биология'],['info','Технология и информатика']],desc:'Тренировка по химии, биологии и технологическим направлениям',color:'linear-gradient(120deg,#079b89,#11665e)'},
  {id:'euler',icon:'📐',name:'Олимпиада им. Эйлера и Максвелла (РОЦ РТ)',grades:[7,8],entries:[['math','Олимпиадная математика'],['phys','Физика']],desc:'Олимпиадная математика и физика для 7–8 классов',color:'linear-gradient(120deg,#5145df,#373080)'},
  {id:'tatar',icon:'🕌',name:'Международная олимпиада по татарскому языку',grades:[8,11],entries:[['tat','Татарский язык'],['tatlit','Татарская литература'],['hist','История Татарстана']],desc:'Язык, литература и история Татарстана',color:'linear-gradient(120deg,#079b72,#075c49)'},
- {id:'zainsk',icon:'🌟',name:'Олимпиада «Юные знатоки Заинска» (ЗМР)',grades:[1,8],entries:[['math','Математика'],['rus','Русский язык'],['sci','Окружающий мир'],['hist','История и краеведение РТ'],['geo','География родного края']],desc:'Школьная тренировка по предметам и краеведению',color:'linear-gradient(120deg,#e83d91,#b81062)'}
+ {id:'zainsk',icon:'🏅',name:'Муниципальный этап ВСОШ и республиканской олимпиады · Заинский район',grades:[4,11],entries:[['math','Математика'],['rus','Русский язык'],['lit','Литература'],['eng','Английский язык'],['tat','Татарский язык'],['tatlit','Родная (татарская) литература'],['hist','История'],['geo','География'],['bio','Биология'],['phys','Физика'],['chem','Химия'],['info','Информатика'],['soc','Обществознание'],['obzr','ОБЗР'],['sci','Экология и естествознание']],desc:'Тренировочная подготовка по школьному и муниципальному этапам Заинского района. Сверяй возрастные категории и даты с официальным графиком.',color:'linear-gradient(120deg,#b87925,#7a3d8d)'}
 ];
 let selectedOlympiadId=null;
 function renderOlympiadCatalog(){
@@ -888,7 +1149,21 @@ function refresh(){
  $('activity').textContent=done?`Выполнено ответов: ${done}. Последний предмет: ${lastSubject}.`:'Пока нет учебной активности.';
  renderBadges();renderWorld();
 }
-function toggleDrawer(open){document.body.classList.toggle('drawer-open',!!open);}function drawerGo(id){toggleDrawer(false);show(id);}function openHomeSubject(key){if(key&&subjectMeta[key])startQuiz(key,subjectMeta[key][0]);}function renderHomeSubjects(){const allowed=gradeSubjects[grade]||gradeSubjects[5],box=$('homeSubjectGrid');if(!box)return;box.innerHTML=allowed.map(k=>{const m=subjectMeta[k];return '<button class="home-subject" onclick="startQuiz(\''+k+'\',\''+m[0].replace(/'/g,'')+'\')"><span class="subject-emoji">'+m[1]+'</span><b>'+m[0]+'</b><small>'+m[2]+'</small></button>';}).join('');const sel=$('homeSubjectSelect');if(sel){const keep=sel.value;sel.innerHTML='<option value="">Выбери предмет</option>'+allowed.map(k=>'<option value="'+k+'">'+subjectMeta[k][1]+' '+subjectMeta[k][0]+'</option>').join('');sel.value=allowed.includes(keep)?keep:'';}}function startInteractiveLabFromMenu(){startQuiz('math','Математика');setTimeout(()=>startInteractiveLab(),80);}function renderErrorList(){const box=$('errorList');if(!box)return;const errors=get('mistakes',[]);box.innerHTML=errors.length?errors.map(e=>'<div class="card"><b>'+escapeHtml(e.subject||'Задание')+'</b><p>'+escapeHtml(e.question||'')+'</p></div>').join(''):'<div class="empty">Пока нет сохранённых ошибок. Добавляй разборы в блокнот.</div>';}function show(id){
+function toggleDrawer(open){document.body.classList.toggle('drawer-open',!!open);}function drawerGo(id){toggleDrawer(false);show(id);}function openHomeSubject(key){if(key&&subjectMeta[key])startQuiz(key,subjectMeta[key][0]);}function renderGradeCards(targetId){
+ const box=$(targetId);if(!box)return;
+ box.innerHTML=Array.from({length:11},(_,i)=>i+1).map(n=>'<button class="zn-grade-chip '+(n===grade?'active':'')+'" onclick="changeGrade('+n+')"><b>'+n+' класс</b><small>'+(n<=4?'Начальная':n<=9?'Основная':'Старшая')+'</small></button>').join('');
+}
+function renderAcademicHub(){
+ const stage=grade<=4?'НАЧАЛЬНАЯ ШКОЛА · 1–4 КЛАССЫ':grade<=9?'ОСНОВНАЯ ШКОЛА · 5–9 КЛАССЫ':'СРЕДНЯЯ ШКОЛА · 10–11 КЛАССЫ';
+ const text=gradeTopics[grade]||gradeTopics[5];
+ ['znProgramText','znSchoolProgramText','znClassProgramText'].forEach(id=>{const el=$(id);if(el)el.textContent=text;});
+ const title=$('znProgramTitle');if(title)title.textContent=grade+' класс · основные темы';
+ const classTitle=$('znClassProgramTitle');if(classTitle)classTitle.textContent=grade+' класс · '+(grade<=4?'начальное общее образование':grade<=9?'основное общее образование':'среднее общее образование');
+ const schoolStage=$('znSchoolStage');if(schoolStage)schoolStage.textContent=stage;
+ const current=$('znCurrentGrade');if(current)current.textContent=grade+' класс';
+ renderGradeCards('znGradeGrid');renderGradeCards('znGradeGridPage');
+}
+function renderHomeSubjects(){renderAcademicHub();const allowed=gradeSubjects[grade]||gradeSubjects[5],box=$('homeSubjectGrid');if(!box)return;box.innerHTML=allowed.map(k=>{const m=subjectMeta[k];return '<button class="home-subject" onclick="startQuiz(\''+k+'\',\''+m[0].replace(/'/g,'')+'\')"><span class="subject-emoji">'+m[1]+'</span><b>'+m[0]+'</b><small>'+m[2]+'</small></button>';}).join('');const sel=$('homeSubjectSelect');if(sel){const keep=sel.value;sel.innerHTML='<option value="">Выбери предмет</option>'+allowed.map(k=>'<option value="'+k+'">'+subjectMeta[k][1]+' '+subjectMeta[k][0]+'</option>').join('');sel.value=allowed.includes(keep)?keep:'';}}function startInteractiveLabFromMenu(){startQuiz('math','Математика');setTimeout(()=>startInteractiveLab(),80);}function renderErrorList(){const box=$('errorList');if(!box)return;const errors=get('mistakes',[]);box.innerHTML=errors.length?errors.map(e=>'<div class="card"><b>'+escapeHtml(e.subject||'Задание')+'</b><p>'+escapeHtml(e.question||'')+'</p></div>').join(''):'<div class="empty">Пока нет сохранённых ошибок. Добавляй разборы в блокнот.</div>';}function show(id){
  document.querySelectorAll('.screen').forEach(x=>x.classList.remove('active'));
  $(id).classList.add('active');
  document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x.dataset.page===id));
@@ -897,7 +1172,7 @@ function toggleDrawer(open){document.body.classList.toggle('drawer-open',!!open)
 }
 function changeGrade(v){
  grade=Math.max(1,Math.min(11,parseInt(v,10)||5));put('grade',grade);
- $('gradeSelect').value=String(grade);if($('classPageSelect'))$('classPageSelect').value=String(grade);$('worldGrade').textContent=grade;renderHomeSubjects();renderSubjects();renderWorld();if($('olymp').classList.contains('active'))renderOlympiadCatalog();$('examDescription').textContent='Задания подобраны для '+grade+' класса.';
+ $('gradeSelect').value=String(grade);if($('classPageSelect'))$('classPageSelect').value=String(grade);$('worldGrade').textContent=grade;renderHomeSubjects();renderSubjects();renderWorld();if($('olymp').classList.contains('active'))renderOlympiadCatalog();$('examDescription').textContent='Задания подобраны для '+grade+' класса.';renderAcademicHub();
 }
 function setHero(v){const locked=SHOP_ITEMS.find(x=>x.type==="hero"&&x.icon===v);if(locked&&!shopOwned().includes(locked.id)){alert("Этот герой пока закрыт. Открой его в лавке!");return;}hero=v;put("hero",hero);renderAvatar();if($("shopCatalog"))renderShop();}
 
@@ -1191,9 +1466,9 @@ function renderInteractiveLab(){
  const t=LAB_TASKS[labSubject],root=$('interactiveLab');if(!t||!root)return;
  let body='';
  if(t.kind==='drag'||t.kind==='pick'){
-  body=`<p><b>${t.prompt}</b></p><div class="lab-drop" id="labDrop" ondragover="event.preventDefault()" ondrop="labDropAnswer(event)">⬇️ ${t.kind==='drag'?'Перетащи ответ сюда':'Выбери правильную карточку'}</div><div class="lab-options">${t.options.map((x,i)=>`<button class="lab-chip" draggable="true" ondragstart="event.dataTransfer.setData('text/plain',${JSON.stringify(x)})" onclick="labChoose(${JSON.stringify(x)})">${x}</button>`).join('')}</div>`;
+  body=`<p><b>${t.prompt}</b></p><div class="lab-drop" id="labDrop" ondragover="event.preventDefault()" ondrop="labDropAnswer(event)">⬇️ ${t.kind==='drag'?'Перетащи ответ сюда':'Выбери правильную карточку'}</div><div class="lab-options">${t.options.map((x,i)=>`<button class="lab-chip" draggable="true" ondragstart="event.dataTransfer.setData('text/plain',${JSON.stringify(x).replace(/"/g,'&quot;')})" onclick="labChoose(${JSON.stringify(x).replace(/"/g,'&quot;')})">${x}</button>`).join('')}</div>`;
  } else if(t.kind==='sort'){
-  body=`<p><b>${t.prompt}</b></p><div class="lab-options">${t.items.map(([w])=>`<button class="lab-chip" onclick="labSelectWord(${JSON.stringify(w)})">${w}</button>`).join('')}</div><p class="lab-hint" id="labSelectedWord">Сначала выбери слово.</p><div class="lab-grid">${t.bins.map(([label,key])=>`<button class="lab-bin" onclick="labPutWord('${key}')"><b>${label}</b><span>${Object.entries(labAssignments).filter(([w,k])=>k===key).map(([w])=>`<span class="lab-token">${w}</span>`).join('')}</span></button>`).join('')}</div>`;
+  body=`<p><b>${t.prompt}</b></p><div class="lab-options">${t.items.map(([w])=>`<button class="lab-chip" onclick="labSelectWord(${JSON.stringify(w).replace(/"/g,'&quot;')})">${w}</button>`).join('')}</div><p class="lab-hint" id="labSelectedWord">Сначала выбери слово.</p><div class="lab-grid">${t.bins.map(([label,key])=>`<button class="lab-bin" onclick="labPutWord('${key}')"><b>${label}</b><span>${Object.entries(labAssignments).filter(([w,k])=>k===key).map(([w])=>`<span class="lab-token">${w}</span>`).join('')}</span></button>`).join('')}</div>`;
  } else if(t.kind==='match'){
   body=`<p><b>Сопоставь каждую величину с единицей измерения.</b></p>${t.pairs.map(([a,b],i)=>`<div class="lab-row"><b>${a}</b><select aria-label="Единица для ${a}" id="labMatch${i}"><option value="">Выбери единицу</option>${t.pairs.map(x=>`<option value="${x[1]}">${x[1]}</option>`).join('')}</select></div>`).join('')}`;
  } else if(t.kind==='order'){
@@ -1254,7 +1529,7 @@ function shopEquipped(){const value=get("shopEquipped",{pet:null,outfit:null});i
 function renderShop(){
  const catalog=$("shopCatalog");if(!catalog)return;$("shopCoins").textContent=coins;
  const owned=shopOwned(),eq=shopEquipped();
- catalog.innerHTML=SHOP_ITEMS.map(x=>{const has=owned.includes(x.id),active=x.type==="hero"?hero===x.icon:eq[x.type]===x.id;const action=has?(x.type==="hero"?"setHero("+JSON.stringify(x.icon)+")":"equipShopItem("+JSON.stringify(x.id)+")"):"buyShopItem("+JSON.stringify(x.id)+")";const label=has?(active?"✓ Используется":"Надеть"):"🪙 "+x.price+" · Купить";return '<article class="shop-item"><div class="shop-icon">'+x.icon+'</div><h3>'+x.name+'</h3><p>'+x.desc+'</p><button class="'+(has?"secondary":"primary")+'" onclick="'+action+'" '+(active?"disabled":"")+'>'+(active?"✓ Надето":label)+'</button></article>';}).join("");
+ catalog.innerHTML=SHOP_ITEMS.map(x=>{const has=owned.includes(x.id),active=x.type==="hero"?hero===x.icon:eq[x.type]===x.id;const action=has?(x.type==="hero"?"setHero("+JSON.stringify(x.icon)+")":"equipShopItem("+JSON.stringify(x.id)+")"):"buyShopItem("+JSON.stringify(x.id)+")";const label=has?(active?"✓ Используется":"Надеть"):"🪙 "+x.price+" · Купить";return '<article class="shop-item"><div class="shop-icon">'+x.icon+'</div><h3>'+x.name+'</h3><p>'+x.desc+'</p><button class="'+(has?"secondary":"primary")+'" onclick="'+action.replace(/"/g,'&quot;')+'" '+(active?"disabled":"")+'>'+(active?"✓ Надето":label)+'</button></article>';}).join("");
  $("shopInventory").innerHTML=owned.length?owned.map(id=>{const x=SHOP_ITEMS.find(z=>z.id===id);return x?'<span class="shop-chip">'+x.icon+" "+x.name+'</span>':""}).join(""):'<span class="muted">Пока пусто. Купи первый предмет!</span>';
 }
 function buyShopItem(id){
@@ -1421,4 +1696,5 @@ function stopVideoPreview(){
 window.addEventListener('beforeunload',stopVideoPreview);
 applyChildTiles();
 
-</script></body></html>
+</script><script>if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));}</script>
+</body></html>

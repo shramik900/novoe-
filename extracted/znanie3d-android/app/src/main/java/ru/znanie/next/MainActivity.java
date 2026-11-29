@@ -1,168 +1,445 @@
 package ru.znanie.next;
 
-import android.Manifest;
 import android.app.Activity;
+import android.content.Context;
 import android.content.Intent;
-import android.content.pm.PackageManager;
+import android.graphics.Color;
+import android.graphics.Typeface;
+import android.graphics.drawable.GradientDrawable;
+import android.net.ConnectivityManager;
+import android.net.Network;
+import android.net.NetworkCapabilities;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
-import android.speech.tts.TextToSpeech;
-import android.speech.tts.Voice;
-import android.webkit.JavascriptInterface;
-import org.json.JSONArray;
-import org.json.JSONObject;
-import java.util.Locale;
-import android.webkit.PermissionRequest;
-import android.webkit.ValueCallback;
-import android.webkit.WebChromeClient;
-import android.webkit.WebSettings;
-import android.webkit.WebView;
-import android.webkit.WebViewClient;
+import android.view.Gravity;
+import android.view.View;
+import android.view.ViewGroup;
+import android.view.Window;
+import android.view.WindowManager;
+import android.widget.Button;
+import android.widget.EditText;
+import android.widget.FrameLayout;
+import android.widget.LinearLayout;
+import android.widget.ScrollView;
+import android.widget.TextView;
 import android.widget.Toast;
+import android.content.SharedPreferences;
 
 public class MainActivity extends Activity {
-    private WebView web;
-    private TextToSpeech textToSpeech;
-    private boolean ttsReady = false;
-    private ValueCallback<Uri[]> fileCallback;
-    private PermissionRequest pendingWebPermission;
-    private static final int FILE_CHOOSER = 41;
-    private static final int MEDIA_PERMISSION = 42;
+    private static final int BG = Color.rgb(9, 15, 32);
+    private static final int PANEL = Color.rgb(20, 30, 57);
+    private static final int PANEL2 = Color.rgb(28, 43, 78);
+    private static final int TEXT = Color.rgb(244, 247, 255);
+    private static final int MUTED = Color.rgb(157, 174, 207);
+    private static final int GOLD = Color.rgb(255, 202, 105);
+    private static final int CYAN = Color.rgb(91, 225, 207);
+    private LinearLayout root;
+    private LinearLayout page;
+    private String current = "home";
+    private SharedPreferences prefs;
+    private int points;
+    private int completed;
+    private String student = "Ученик";
+    private String role = "student";
+    private int taskCount;
+    private boolean premiumEnabled;
+    private String quizSubject = "Математика";
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
-        web = new WebView(this);
-        setContentView(web);
-        WebSettings settings = web.getSettings();
-        settings.setJavaScriptEnabled(true);
-        settings.setDomStorageEnabled(true);
-        settings.setMediaPlaybackRequiresUserGesture(true);
-        settings.setAllowFileAccess(true);
-        settings.setAllowContentAccess(true);
-        textToSpeech = new TextToSpeech(this, status -> {
-            ttsReady = status == TextToSpeech.SUCCESS;
-            if (ttsReady) textToSpeech.setLanguage(new Locale("ru", "RU"));
-        });
-        web.addJavascriptInterface(new TtsBridge(), "AndroidTTS");
-        web.setWebViewClient(new WebViewClient());
-        web.setWebChromeClient(new WebChromeClient() {
-            @Override public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> callback,
-                    FileChooserParams params) {
-                if (fileCallback != null) fileCallback.onReceiveValue(null);
-                fileCallback = callback;
-                try { startActivityForResult(params.createIntent(), FILE_CHOOSER); }
-                catch (Exception e) {
-                    fileCallback = null;
-                    Toast.makeText(MainActivity.this, "Не удалось открыть выбор файла", Toast.LENGTH_SHORT).show();
-                    return false;
-                }
-                return true;
-            }
-
-            @Override public void onPermissionRequest(PermissionRequest request) {
-                runOnUiThread(() -> {
-                    boolean needsCamera = false, needsMic = false;
-                    for (String resource : request.getResources()) {
-                        if (PermissionRequest.RESOURCE_VIDEO_CAPTURE.equals(resource)) needsCamera = true;
-                        if (PermissionRequest.RESOURCE_AUDIO_CAPTURE.equals(resource)) needsMic = true;
-                    }
-                    boolean cameraGranted = !needsCamera || Build.VERSION.SDK_INT < 23 ||
-                            checkSelfPermission(Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED;
-                    boolean micGranted = !needsMic || Build.VERSION.SDK_INT < 23 ||
-                            checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED;
-                    if (cameraGranted && micGranted) request.grant(request.getResources());
-                    else {
-                        pendingWebPermission = request;
-                        if (Build.VERSION.SDK_INT >= 23) {
-                            java.util.ArrayList<String> permissions = new java.util.ArrayList<>();
-                            if (needsCamera && !cameraGranted) permissions.add(Manifest.permission.CAMERA);
-                            if (needsMic && !micGranted) permissions.add(Manifest.permission.RECORD_AUDIO);
-                            requestPermissions(permissions.toArray(new String[0]), MEDIA_PERMISSION);
-                        } else request.deny();
-                    }
-                });
-            }
-
-            @Override public void onPermissionRequestCanceled(PermissionRequest request) {
-                if (pendingWebPermission == request) pendingWebPermission = null;
-            }
-        });
-        web.loadUrl("file:///android_asset/index.html");
+        prefs = getSharedPreferences("znayka_profile", MODE_PRIVATE);
+        points = prefs.getInt("points", 0);
+        completed = prefs.getInt("completed", 0);
+        student = prefs.getString("student", "Ученик");
+        role = prefs.getString("role", "student");
+        taskCount = prefs.getInt("task_count", 0);
+        premiumEnabled = prefs.getBoolean("student_premium", true);
+        Window w = getWindow();
+        w.setStatusBarColor(Color.rgb(9, 15, 32));
+        w.setNavigationBarColor(Color.rgb(9, 15, 32));
+        if (Build.VERSION.SDK_INT >= 23) w.getDecorView().setSystemUiVisibility(0);
+        render("home");
     }
 
-    @Override public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] results) {
-        super.onRequestPermissionsResult(requestCode, permissions, results);
-        if (requestCode == MEDIA_PERMISSION && pendingWebPermission != null) {
-            boolean granted = results.length > 0;
-            for (int result : results) if (result != PackageManager.PERMISSION_GRANTED) granted = false;
-            if (granted) pendingWebPermission.grant(pendingWebPermission.getResources());
-            else pendingWebPermission.deny();
-            pendingWebPermission = null;
+    private int dp(float v) { return (int)(v * getResources().getDisplayMetrics().density + 0.5f); }
+    private GradientDrawable shape(int color, int radius, int stroke) {
+        GradientDrawable d = new GradientDrawable();
+        d.setColor(color); d.setCornerRadius(dp(radius));
+        if (stroke != 0) d.setStroke(dp(1), stroke);
+        return d;
+    }
+    private GradientDrawable gradient(int a, int b, int radius) {
+        GradientDrawable d = new GradientDrawable(GradientDrawable.Orientation.TL_BR, new int[]{a,b});
+        d.setCornerRadius(dp(radius)); return d;
+    }
+    private TextView label(String value, int size, int color, boolean bold) {
+        TextView t = new TextView(this); t.setText(value); t.setTextSize(size); t.setTextColor(color);
+        t.setGravity(Gravity.CENTER_VERTICAL); t.setIncludeFontPadding(false);
+        if (bold) t.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
+        return t;
+    }
+    private LinearLayout column() {
+        LinearLayout l = new LinearLayout(this); l.setOrientation(LinearLayout.VERTICAL); return l;
+    }
+    private LinearLayout row() {
+        LinearLayout l = new LinearLayout(this); l.setOrientation(LinearLayout.HORIZONTAL); l.setGravity(Gravity.CENTER_VERTICAL); return l;
+    }
+    private void pad(View v, int all) { v.setPadding(dp(all),dp(all),dp(all),dp(all)); }
+    private void space(LinearLayout l, int h) {
+        View v = new View(this); l.addView(v, new LinearLayout.LayoutParams(1,dp(h)));
+    }
+    private void render(String screen) {
+        current = screen;
+        root = column(); root.setBackgroundColor(BG);
+        root.setPadding(dp(18), dp(12), dp(18), dp(8));
+        setContentView(root);
+        LinearLayout header = row();
+        TextView brand = label("✦  ЗНАЙКА", 19, TEXT, true);
+        header.addView(brand, new LinearLayout.LayoutParams(0,dp(48),1));
+        TextView net = label((isOnline() ? "● В СЕТИ" : "○ НЕТ СЕТИ"), 10, isOnline()?CYAN:MUTED, true);
+        net.setPadding(dp(10),dp(8),dp(10),dp(8)); net.setBackground(shape(PANEL2,18,0));
+        header.addView(net);
+        root.addView(header);
+        ScrollView scroll = new ScrollView(this); scroll.setFillViewport(false);
+        page = column(); page.setPadding(0,dp(10),0,dp(18));
+        scroll.addView(page);
+        root.addView(scroll, new LinearLayout.LayoutParams(-1,0,1));
+        root.addView(bottomBar());
+        if ("home".equals(screen)) { if ("teacher".equals(role)) teacherHome(); else home(); }
+        else if ("learn".equals(screen)) learn();
+        else if ("tutor".equals(screen)) tutor();
+        else if ("progress".equals(screen)) progress();
+        else if ("profile".equals(screen)) profile();
+        else if ("quiz".equals(screen)) quiz();
+        else if ("teacherTasks".equals(screen)) teacherTasks();
+        else if ("teacherClass".equals(screen)) teacherClass();
+        else if ("premium".equals(screen)) premium();
+        else if ("olympiads".equals(screen)) olympiads();
+        else if ("programs".equals(screen)) programs();
+    }
+    private View bottomBar() {
+        LinearLayout nav = row(); nav.setGravity(Gravity.CENTER);
+        nav.setBackground(shape(PANEL,22,Color.rgb(48,65,101))); nav.setPadding(dp(4),dp(8),dp(4),dp(8));
+        String[][] items = "teacher".equals(role)
+                ? new String[][]{{"⌂","Обзор","home"},{"✎","Задания","teacherTasks"},{"♙","Класс","teacherClass"},{"◉","Профиль","profile"}}
+                : new String[][]{{"⌂","Главная","home"},{"▦","Учёба","learn"},{"✧","ИИ","tutor"},{"◔","Прогресс","progress"},{"◉","Профиль","profile"}};
+        for (String[] item : items) {
+            final String target = item[2];
+            LinearLayout cell = column(); cell.setGravity(Gravity.CENTER);
+            int c = current.equals(target) ? GOLD : MUTED;
+            TextView icon = label(item[0],21,c,true); icon.setGravity(Gravity.CENTER);
+            TextView title = label(item[1],9,c,true); title.setGravity(Gravity.CENTER);
+            cell.addView(icon); cell.addView(title);
+            cell.setPadding(0,dp(3),0,dp(3));
+            cell.setOnClickListener(v -> render(target));
+            nav.addView(cell,new LinearLayout.LayoutParams(0,dp(48),1));
         }
+        return nav;
     }
-
-    @Override protected void onActivityResult(int requestCode, int resultCode, Intent data) {
-        super.onActivityResult(requestCode, resultCode, data);
-        if (requestCode == FILE_CHOOSER && fileCallback != null) {
-            Uri[] result = null;
-            if (resultCode == RESULT_OK && data != null && data.getData() != null) result = new Uri[]{data.getData()};
-            fileCallback.onReceiveValue(result);
-            fileCallback = null;
-        }
+    private void heading(String title, String sub) {
+        page.addView(label(title,24,TEXT,true));
+        if (sub != null) { space(page,5); page.addView(label(sub,13,MUTED,false)); }
+        space(page,16);
     }
-
-
-    private class TtsBridge {
-        @JavascriptInterface public void speak(String text, String languageTag, float rate) {
-            runOnUiThread(() -> {
-                if (!ttsReady || textToSpeech == null) return;
-                Locale locale = Locale.forLanguageTag(languageTag == null ? "ru-RU" : languageTag);
-                int result = textToSpeech.setLanguage(locale);
-                if (result == TextToSpeech.LANG_MISSING_DATA || result == TextToSpeech.LANG_NOT_SUPPORTED) {
-                    textToSpeech.setLanguage(new Locale("ru", "RU"));
-                }
-                textToSpeech.setSpeechRate(Math.max(0.65f, Math.min(1.25f, rate)));
-                textToSpeech.speak(text == null ? "" : text, TextToSpeech.QUEUE_FLUSH, null, "znanie-voice");
+    private LinearLayout card() {
+        LinearLayout c = column(); c.setPadding(dp(17),dp(16),dp(17),dp(16));
+        c.setBackground(shape(PANEL,22,Color.rgb(43,60,98)));
+        LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(-1,-2); p.bottomMargin=dp(12);
+        page.addView(c,p); return c;
+    }
+    private Button action(String text, int color) {
+        Button b = new Button(this); b.setText(text); b.setTextColor(Color.rgb(19,27,48));
+        b.setTextSize(13); b.setAllCaps(false); b.setTypeface(Typeface.DEFAULT,Typeface.BOLD);
+        b.setBackground(shape(color,15,0)); b.setPadding(dp(14),dp(8),dp(14),dp(8));
+        return b;
+    }
+    private void home() {
+        LinearLayout hero = column(); hero.setPadding(dp(20),dp(22),dp(20),dp(20));
+        hero.setBackground(gradient(Color.rgb(56,83,159),Color.rgb(102,58,139),25));
+        page.addView(hero,new LinearLayout.LayoutParams(-1,-2));
+        hero.addView(label("ТВОЯ ВСЕЛЕННАЯ ЗНАНИЙ  ✦",10,Color.rgb(224,231,255),true));
+        space(hero,12);
+        hero.addView(label("Привет, "+student+"!",26,Color.WHITE,true));
+        space(hero,6);
+        hero.addView(label("Каждый день — новый уровень. Продолжим путь?",13,Color.rgb(230,235,255),false));
+        space(hero,18);
+        LinearLayout stats=row();
+        stats.addView(statBox("★ "+points,"баллов"),new LinearLayout.LayoutParams(0,dp(68),1));
+        View gap=new View(this); stats.addView(gap,new LinearLayout.LayoutParams(dp(8),1));
+        stats.addView(statBox(""+completed,"уроков"),new LinearLayout.LayoutParams(0,dp(68),1));
+        hero.addView(stats);
+        space(page,20);
+        page.addView(label("ТВОЙ МАРШРУТ",11,GOLD,true)); space(page,10);
+        LinearLayout c=card();
+        c.addView(label("Продолжить обучение",19,TEXT,true)); space(c,5);
+        c.addView(label("Подбирай задания, открывай новые темы и собирай достижения.",13,MUTED,false));
+        space(c,14);
+        Button go=action("Открыть уроки  →",GOLD); go.setOnClickListener(v->render("learn")); c.addView(go);
+        page.addView(label("ОТКРОЙ ВОЗМОЖНОСТИ",11,GOLD,true)); space(page,10);
+        feature("▦","Умная учёба","Математика, русский, наука и логика","learn");
+        feature("✧","ИИ-помощник","Разбор вопросов и поиск материалов","tutor");
+        feature("◔","Твой прогресс","Баллы, достижения и история занятий","progress");
+        feature("✦","Знайка Premium","Персональный план, цели и расширенные достижения","premium");
+        feature("🏆","Олимпиады","Тренировочные задачи и подготовка к соревнованиям","olympiads");
+        feature("▤","Школьная программа","Темы и предметы с 1 по 11 класс","programs");
+        LinearLayout online=card();
+        online.addView(label(isOnline()?"Интернет подключён":"Нет подключения к интернету",15,TEXT,true));
+        space(online,5); online.addView(label(isOnline()?"Сетевые функции доступны.":"Проверь Wi‑Fi или мобильную сеть.",12,MUTED,false));
+    }
+    private View statBox(String value,String caption) {
+        LinearLayout s=column(); s.setGravity(Gravity.CENTER); s.setBackground(shape(Color.argb(35,255,255,255),15,0));
+        s.addView(label(value,19,Color.WHITE,true)); s.addView(label(caption,10,Color.rgb(230,235,255),false)); return s;
+    }
+    private void feature(String icon,String title,String desc,String target) {
+        LinearLayout c=card(); c.setOrientation(LinearLayout.HORIZONTAL); c.setGravity(Gravity.CENTER_VERTICAL);
+        TextView i=label(icon,27,GOLD,true); i.setGravity(Gravity.CENTER);
+        c.addView(i,new LinearLayout.LayoutParams(dp(48),dp(48)));
+        LinearLayout words=column(); words.setPadding(dp(12),0,0,0);
+        words.addView(label(title,16,TEXT,true)); space(words,4); words.addView(label(desc,11,MUTED,false));
+        c.addView(words,new LinearLayout.LayoutParams(0,-2,1));
+        TextView arrow=label("›",27,MUTED,true); c.addView(arrow);
+        c.setOnClickListener(v->render(target));
+    }
+    private void learn() {
+        heading("Каталог знаний","Выбирай предмет и проходи короткие интерактивные уроки.");
+        subject("∑","Математика","Числа, дроби и логика","quiz");
+        subject("АБ","Русский язык","Грамматика и грамотность","quiz");
+        subject("⚛","Естествознание","Окружающий мир и открытия","quiz");
+        subject("◇","Логика","Задачи на мышление","quiz");
+        subject("⌘","Информатика","Алгоритмы и цифровой мир","quiz");
+    }
+    private void subject(String icon,String name,String desc,String target) {
+        LinearLayout c=card(); c.setOrientation(LinearLayout.HORIZONTAL); c.setGravity(Gravity.CENTER_VERTICAL);
+        TextView i=label(icon,24,GOLD,true); i.setGravity(Gravity.CENTER); c.addView(i,new LinearLayout.LayoutParams(dp(48),dp(48)));
+        LinearLayout info=column(); info.setPadding(dp(12),0,0,0); info.addView(label(name,16,TEXT,true)); space(info,4); info.addView(label(desc,11,MUTED,false));
+        c.addView(info,new LinearLayout.LayoutParams(0,-2,1));
+        Button b=action("Начать",GOLD); b.setOnClickListener(v->render(target)); c.addView(b);
+        c.setOnClickListener(v->render(target));
+    }
+    private void quiz() {
+        String question="Сколько будет 7 × 8?";
+        String[] options={"54","56","64","48"}; String correct="56";
+        if("Русский язык".equals(quizSubject)){question="В каком слове на конце пишется мягкий знак?";options=new String[]{"стол","ночь","дом","сад"};correct="ночь";}
+        else if("Информатика".equals(quizSubject)){question="Сколько бит содержит один байт?";options=new String[]{"4","8","16","32"};correct="8";}
+        else if("Естествознание".equals(quizSubject)){question="При какой температуре вода замерзает при нормальном давлении?";options=new String[]{"0 °C","10 °C","50 °C","100 °C"};correct="0 °C";}
+        else if("Логика и мышление".equals(quizSubject)){question="Продолжи последовательность: 2, 4, 8, 16, ...";options=new String[]{"18","24","32","64"};correct="32";}
+        final String correctAnswer=correct;
+        heading("Тренировочный раунд",quizSubject+" • за правильный ответ начисляется 10 баллов.");
+        LinearLayout c=card(); c.addView(label("ПОДГОТОВКА • "+quizSubject.toUpperCase(),10,GOLD,true)); space(c,12);
+        c.addView(label(question,20,TEXT,true)); space(c,14);
+        for(String option:options) {
+            Button b=action(option,Color.rgb(41,58,96)); b.setTextColor(TEXT);
+            LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,dp(48)); p.bottomMargin=dp(8); c.addView(b,p);
+            b.setOnClickListener(v->{
+                if(correctAnswer.equals(option)) {points+=10;completed++;prefs.edit().putInt("points",points).putInt("completed",completed).apply();Toast.makeText(this,"Верно! +10 баллов",Toast.LENGTH_SHORT).show();}
+                else Toast.makeText(this,"Попробуй ещё раз. Правильный ответ: "+correctAnswer,Toast.LENGTH_SHORT).show();
+                render("progress");
             });
         }
-        @JavascriptInterface public void stop() {
-            runOnUiThread(() -> { if (textToSpeech != null) textToSpeech.stop(); });
+        space(page,8); Button back=action("← К предметам",GOLD); back.setOnClickListener(v->render("learn")); page.addView(back);
+    }
+    private void tutor() {
+        heading("ИИ-помощник","Задай вопрос или найди учебные материалы в интернете.");
+        LinearLayout c=card();
+        c.addView(label("ТВОЙ УЧЕБНЫЙ НАВИГАТОР",10,CYAN,true)); space(c,9);
+        c.addView(label("Не просто ответ — понимание темы шаг за шагом.",18,TEXT,true)); space(c,8);
+        c.addView(label("Для настоящего диалога с ИИ нужен защищённый серверный адрес и API-ключ провайдера. Ключ нельзя безопасно хранить в APK. Пока можно искать учебные материалы онлайн.",12,MUTED,false));
+        space(c,14);
+        EditText q=new EditText(this); q.setSingleLine(false); q.setMinLines(2); q.setTextColor(TEXT); q.setHintTextColor(MUTED);
+        q.setHint("Например: объясни дроби простыми словами"); q.setPadding(dp(13),dp(12),dp(13),dp(12)); q.setBackground(shape(BG,14,Color.rgb(67,88,133))); c.addView(q);
+        space(c,10);
+        Button search=action("Найти объяснение в интернете  ↗",GOLD); c.addView(search);
+        search.setOnClickListener(v->{
+            String query=q.getText().toString().trim();
+            if(query.isEmpty()){q.setError("Напиши вопрос");return;}
+            if(!isOnline()){Toast.makeText(this,"Нет подключения к интернету",Toast.LENGTH_LONG).show();return;}
+            try { Intent i=new Intent(Intent.ACTION_VIEW, Uri.parse("https://www.google.com/search?q="+Uri.encode(query+" объяснение для школьников"))); startActivity(i); }
+            catch(Exception e){Toast.makeText(this,"Не удалось открыть поиск",Toast.LENGTH_SHORT).show();}
+        });
+        LinearLayout safe=card(); safe.addView(label("ПРИВАТНОСТЬ И БЕЗОПАСНОСТЬ",13,TEXT,true)); space(safe,6);
+        safe.addView(label("В этой версии нет встроенного платного ИИ и скрытых платежей. Подключение ИИ будет выполнено через сервер, когда будет настроен API.",12,MUTED,false));
+    }
+    private void progress() {
+        heading("Твой прогресс","Результаты сохраняются на этом устройстве.");
+        LinearLayout c=card(); c.addView(label("ТВОЯ СТАТИСТИКА",10,GOLD,true)); space(c,14);
+        LinearLayout stats=row(); stats.addView(statBox(""+points,"баллов"),new LinearLayout.LayoutParams(0,dp(76),1));
+        View gap=new View(this); stats.addView(gap,new LinearLayout.LayoutParams(dp(8),1));
+        stats.addView(statBox(""+completed,"уроков"),new LinearLayout.LayoutParams(0,dp(76),1)); c.addView(stats);
+        LinearLayout ach=card(); ach.addView(label("ДОСТИЖЕНИЯ",17,TEXT,true)); space(ach,8);
+        ach.addView(label(completed>0?"🏅  Первый шаг — урок пройден":"🔒  Первый шаг — пройди свой первый урок",13,completed>0?GOLD:MUTED,true));
+        space(ach,12); ach.addView(label(points>=50?"🏆  Знаток — 50 баллов набрано":"🔒  Знаток — набери 50 баллов",13,points>=50?GOLD:MUTED,true));
+        space(page,4);
+        Button reset=action("Сбросить локальный прогресс",Color.rgb(66,78,111)); reset.setTextColor(TEXT); page.addView(reset);
+        reset.setOnClickListener(v->{points=0;completed=0;prefs.edit().putInt("points",0).putInt("completed",0).apply();render("progress");});
+    }
+    private void profile() {
+        heading("Профиль","Настрой своё пространство для обучения.");
+        LinearLayout roleCard=card();
+        roleCard.addView(label("ТИП ПРОФИЛЯ",10,GOLD,true)); space(roleCard,8);
+        roleCard.addView(label("Выбери рабочее пространство",13,MUTED,false)); space(roleCard,12);
+        LinearLayout roleRow=row();
+        Button studentMode=action("🎓  Ученик", "student".equals(role)?GOLD:PANEL2);
+        Button teacherMode=action("✎  Учитель", "teacher".equals(role)?GOLD:PANEL2);
+        if (!"student".equals(role)) studentMode.setTextColor(TEXT);
+        if (!"teacher".equals(role)) teacherMode.setTextColor(TEXT);
+        roleRow.addView(studentMode,new LinearLayout.LayoutParams(0,dp(48),1));
+        View roleGap=new View(this); roleRow.addView(roleGap,new LinearLayout.LayoutParams(dp(8),1));
+        roleRow.addView(teacherMode,new LinearLayout.LayoutParams(0,dp(48),1));
+        roleCard.addView(roleRow);
+        studentMode.setOnClickListener(v->{role="student";prefs.edit().putString("role",role).apply();render("home");});
+        teacherMode.setOnClickListener(v->{role="teacher";prefs.edit().putString("role",role).apply();render("home");});
+        LinearLayout c=card(); c.addView(label("ИМЯ",10,GOLD,true)); space(c,8);
+        EditText name=new EditText(this); name.setSingleLine(true); name.setTextColor(TEXT); name.setHintTextColor(MUTED); name.setHint("Как тебя называть?");
+        name.setText(student); name.setPadding(dp(13),dp(12),dp(13),dp(12)); name.setBackground(shape(BG,14,Color.rgb(67,88,133))); c.addView(name);
+        space(c,10); Button save=action("Сохранить профиль",GOLD); c.addView(save);
+        save.setOnClickListener(v->{String n=name.getText().toString().trim(); if(!n.isEmpty()){student=n;prefs.edit().putString("student",student).apply();Toast.makeText(this,"Профиль сохранён",Toast.LENGTH_SHORT).show();render("profile");}});
+        LinearLayout premiumCard=card(); premiumCard.addView(label("ЗНАЙКА PREMIUM ДЛЯ УЧЕНИКА",15,TEXT,true)); space(premiumCard,6);
+        premiumCard.addView(label("Персональный план, ежедневные цели, серия занятий и расширенная статистика.",12,MUTED,false)); space(premiumCard,10);
+        Button openPremium=action("Открыть Premium  ✦",GOLD); premiumCard.addView(openPremium); openPremium.setOnClickListener(v->render("premium"));
+        LinearLayout about=card(); about.addView(label("ЗНАЙКА PREMIUM",17,TEXT,true)); space(about,6);
+        about.addView(label("Нативное Android-приложение • Режим: "+("teacher".equals(role)?"Учитель":"Ученик")+" • Локальное сохранение • Интернет-поиск",12,MUTED,false));
+        space(about,10); about.addView(label("Версия 2.0 • Предварительная сборка",11,CYAN,true));
+    }
+
+    private void premium() {
+        heading("Знайка Premium ✦","Расширенное пространство ученика — учись в своём темпе.");
+        LinearLayout hero=column(); hero.setPadding(dp(20),dp(22),dp(20),dp(20));
+        hero.setBackground(gradient(Color.rgb(106,73,153),Color.rgb(39,100,132),24));
+        page.addView(hero,new LinearLayout.LayoutParams(-1,-2));
+        hero.addView(label("STUDENT • PREMIUM",10,Color.rgb(241,225,255),true)); space(hero,9);
+        hero.addView(label("Твой путь к большим знаниям",22,Color.WHITE,true)); space(hero,6);
+        hero.addView(label("Планируй занятия, выполняй цели и следи за ростом каждый день.",13,Color.rgb(238,237,255),false));
+        LinearLayout stats=card(); stats.addView(label("ТВОИ РЕЗУЛЬТАТЫ",10,GOLD,true)); space(stats,12);
+        LinearLayout statRow=row(); statRow.addView(statBox(""+points,"баллов"),new LinearLayout.LayoutParams(0,dp(72),1));
+        View gap=new View(this); statRow.addView(gap,new LinearLayout.LayoutParams(dp(8),1));
+        statRow.addView(statBox(""+completed,"уроков"),new LinearLayout.LayoutParams(0,dp(72),1)); stats.addView(statRow);
+        LinearLayout plan=card(); plan.addView(label("ПЕРСОНАЛЬНЫЙ ПЛАН НА ДЕНЬ",16,TEXT,true)); space(plan,8);
+        plan.addView(label("①  Пройди один короткий урок",13,MUTED,false)); space(plan,7);
+        plan.addView(label("②  Реши 5 задач на повторение",13,MUTED,false)); space(plan,7);
+        plan.addView(label("③  Повтори тему, которая далась сложнее",13,MUTED,false)); space(plan,12);
+        Button start=action("Начать обучение  →",GOLD); plan.addView(start); start.setOnClickListener(v->render("learn"));
+        LinearLayout goals=card(); goals.addView(label("ЕЖЕДНЕВНАЯ ЦЕЛЬ",16,TEXT,true)); space(goals,6);
+        goals.addView(label(completed>0?"Отличное начало! Сегодня уже есть выполненный урок.":"Сделай первый шаг — пройди урок и получи 10 баллов.",12,MUTED,false));
+        space(goals,10); Button challenge=action("Ежедневный вызов",CYAN); goals.addView(challenge); challenge.setOnClickListener(v->render("quiz"));
+        LinearLayout badges=card(); badges.addView(label("ПРЕМИУМ-ДОСТИЖЕНИЯ",16,TEXT,true)); space(badges,8);
+        badges.addView(label(completed>=1?"🏅 Первый урок — получено":"🔒 Первый урок — пройди занятие",13,completed>=1?GOLD:MUTED,true)); space(badges,7);
+        badges.addView(label(points>=50?"🏆 50 баллов — получено":"🔒 50 баллов — набери 50 баллов",13,points>=50?GOLD:MUTED,true)); space(badges,7);
+        badges.addView(label(completed>=5?"🔥 Упорство — 5 уроков пройдено":"🔒 Упорство — пройди 5 уроков",13,completed>=5?GOLD:MUTED,true));
+        LinearLayout info=card(); info.addView(label("О СТАТУСЕ PREMIUM",14,TEXT,true)); space(info,6);
+        info.addView(label("В этой сборке Premium-функции доступны в демонстрационном режиме. Оплата, подписка и серверная синхронизация пока не подключены.",12,MUTED,false));
+    }
+    private void olympiads() {
+        heading("Олимпиады и конкурсы","Тренируйся по направлениям. Здесь представлены учебные тренировки, а не регистрация на официальные соревнования.");
+        String[] names={"Математика","Русский язык","Информатика","Естествознание","Логика и мышление"};
+        String[] desc={"Числовые закономерности, задачи и геометрия","Орфография, грамматика и работа с текстом","Алгоритмы, логика и основы программирования","Природа, физика и окружающий мир","Нестандартные задачи и внимательность"};
+        for(int i=0;i<names.length;i++){
+            final String subject=names[i];
+            LinearLayout c=card(); c.addView(label("ОЛИМПИАДНАЯ ПОДГОТОВКА",10,GOLD,true)); space(c,7);
+            c.addView(label(subject,17,TEXT,true)); space(c,5); c.addView(label(desc[i],12,MUTED,false)); space(c,10);
+            Button b=action("Тренировочный раунд  →",GOLD); c.addView(b);
+            b.setOnClickListener(v->{quizSubject=subject;render("quiz");});
         }
-        @JavascriptInterface public String getVoices() {
-            JSONArray result = new JSONArray();
-            if (ttsReady && textToSpeech != null && textToSpeech.getVoices() != null) {
-                for (Voice voice : textToSpeech.getVoices()) {
-                    try {
-                        JSONObject item = new JSONObject();
-                        item.put("name", voice.getName());
-                        item.put("lang", voice.getLocale().toLanguageTag());
-                        result.put(item);
-                    } catch (Exception ignored) { }
-                }
+        LinearLayout note=card(); note.addView(label("КАК УЧАСТВОВАТЬ В ОФИЦИАЛЬНЫХ ОЛИМПИАДАХ",14,TEXT,true)); space(note,6);
+        note.addView(label("Сроки, правила и регистрация зависят от организатора и региона. Уточняй их у школы и на официальном сайте конкретной олимпиады.",12,MUTED,false));
+    }
+
+    private void programs() {
+        heading("Школьная программа","Обзор основных учебных направлений. Содержание можно расширять под учебный план школы.");
+        String[] grades={"1–4 классы","5–6 классы","7–9 классы","10–11 классы"};
+        String[] subjects={"Русский язык • математика • литературное чтение • окружающий мир","Русский язык • литература • математика • история • география • биология • иностранный язык","Алгебра • геометрия • физика • химия • биология • история • обществознание • информатика","Профильная математика • русский язык • физика • химия • биология • история • обществознание • информатика"};
+        for(int i=0;i<grades.length;i++){
+            LinearLayout c=card(); c.addView(label("ШКОЛЬНЫЙ ЭТАП",10,CYAN,true)); space(c,7);
+            c.addView(label(grades[i],18,TEXT,true)); space(c,6); c.addView(label(subjects[i],12,MUTED,false));
+        }
+        LinearLayout extra=card(); extra.addView(label("ВАЖНО О ПРОГРАММАХ",14,TEXT,true)); space(extra,6);
+        extra.addView(label("Это общий ориентир, а не утверждённая программа конкретной страны, школы или класса. Темы, часы и требования нужно сверять с действующим учебным планом.",12,MUTED,false));
+        space(extra,10); Button materials=action("Найти материалы по предметам  ↗",GOLD); extra.addView(materials);
+        materials.setOnClickListener(v->render("tutor"));
+    }
+    private void teacherHome() {
+        heading("Кабинет учителя","Планируй занятия, выдавай задания и следи за результатами класса.");
+        LinearLayout hero=column(); hero.setPadding(dp(20),dp(22),dp(20),dp(20));
+        hero.setBackground(gradient(Color.rgb(33,91,120),Color.rgb(69,58,132),25));
+        page.addView(hero,new LinearLayout.LayoutParams(-1,-2));
+        hero.addView(label("ЗНАЙКА • TEACHER STUDIO",10,Color.rgb(207,245,255),true)); space(hero,10);
+        hero.addView(label("Добро пожаловать, "+student,23,Color.WHITE,true)); space(hero,6);
+        hero.addView(label("Ваш класс начинается с хорошего урока.",13,Color.rgb(225,237,255),false)); space(hero,16);
+        LinearLayout stats=row();
+        stats.addView(statBox(""+taskCount,"заданий"),new LinearLayout.LayoutParams(0,dp(70),1));
+        View gap=new View(this); stats.addView(gap,new LinearLayout.LayoutParams(dp(8),1));
+        stats.addView(statBox("—","учеников"),new LinearLayout.LayoutParams(0,dp(70),1));
+        hero.addView(stats);
+        space(page,18);
+        page.addView(label("ИНСТРУМЕНТЫ ПРЕПОДАВАТЕЛЯ",11,GOLD,true)); space(page,10);
+        feature("✎","Конструктор заданий","Создавайте задания и сохраняйте их на устройстве","teacherTasks");
+        feature("♙","Мой класс","Код приглашения и управление подключением учеников","teacherClass");
+        feature("▤","Материалы урока","Открывайте учебные материалы и поиск по темам","tutor");
+        feature("🏆","Олимпиады","Подборка направлений для подготовки учеников","olympiads");
+        feature("▤","Школьная программа","Обзор тем по классам и предметам","programs");
+        LinearLayout note=card(); note.addView(label("ПРОСТРАНСТВО УЧИТЕЛЯ",15,TEXT,true)); space(note,6);
+        note.addView(label("Пока класс хранится локально. Для реального подключения учеников с разных устройств понадобится сервер и учётные записи.",12,MUTED,false));
+    }
+    private void teacherTasks() {
+        heading("Задания класса","Создайте задание и сохраните его в кабинете на этом устройстве.");
+        LinearLayout form=card();
+        form.addView(label("НОВОЕ ЗАДАНИЕ",10,GOLD,true)); space(form,10);
+        EditText title=new EditText(this); title.setSingleLine(true); title.setTextColor(TEXT); title.setHintTextColor(MUTED);
+        title.setHint("Название, например: Дроби и проценты"); title.setPadding(dp(13),dp(12),dp(13),dp(12));
+        title.setBackground(shape(BG,14,Color.rgb(67,88,133))); form.addView(title);
+        space(form,10);
+        EditText details=new EditText(this); details.setTextColor(TEXT); details.setHintTextColor(MUTED); details.setMinLines(3);
+        details.setGravity(Gravity.TOP); details.setHint("Инструкция для учеников или текст задания");
+        details.setPadding(dp(13),dp(12),dp(13),dp(12)); details.setBackground(shape(BG,14,Color.rgb(67,88,133))); form.addView(details);
+        space(form,12); Button save=action("Сохранить задание  ✓",GOLD); form.addView(save);
+        save.setOnClickListener(v->{
+            String t=title.getText().toString().trim(), d=details.getText().toString().trim();
+            if(t.isEmpty()){title.setError("Укажи название задания");return;}
+            taskCount++; prefs.edit().putInt("task_count",taskCount).putString("task_"+taskCount,t).putString("task_details_"+taskCount,d).apply();
+            Toast.makeText(this,"Задание сохранено в кабинете",Toast.LENGTH_SHORT).show(); render("teacherTasks");
+        });
+        LinearLayout list=card(); list.addView(label("СОХРАНЁННЫЕ ЗАДАНИЯ",15,TEXT,true)); space(list,8);
+        if(taskCount==0) list.addView(label("Пока нет заданий. Создайте первое выше.",12,MUTED,false));
+        for(int i=taskCount;i>=1;i--){
+            String t=prefs.getString("task_"+i,"Задание");
+            list.addView(label("•  "+t,14,TEXT,true)); space(list,8);
+        }
+    }
+    private void teacherClass() {
+        heading("Мой класс","Подготовьте приглашение для учеников.");
+        String code=prefs.getString("class_code","");
+        if(code.isEmpty()){
+            code="ZN"+(1000+(int)(System.currentTimeMillis()%9000));
+            prefs.edit().putString("class_code",code).apply();
+        }
+        LinearLayout invite=card(); invite.setBackground(gradient(Color.rgb(34,70,113),Color.rgb(48,54,103),22));
+        invite.addView(label("КОД ПРИГЛАШЕНИЯ",10,Color.rgb(210,235,255),true)); space(invite,10);
+        TextView codeView=label(code,34,Color.WHITE,true); codeView.setGravity(Gravity.CENTER); invite.addView(codeView);
+        space(invite,8); invite.addView(label("Поделитесь кодом с учениками. Подключение через разные устройства появится после настройки облачного сервера.",12,Color.rgb(222,231,255),false));
+        space(invite,12); Button share=action("Поделиться кодом",GOLD); invite.addView(share);
+        final String inviteCode=code;
+        share.setOnClickListener(v->{
+            Intent send=new Intent(Intent.ACTION_SEND); send.setType("text/plain");
+            send.putExtra(Intent.EXTRA_TEXT,"Присоединяйся к моему учебному классу в Знайке. Код класса: "+inviteCode);
+            startActivity(Intent.createChooser(send,"Пригласить учеников"));
+        });
+        LinearLayout roster=card(); roster.addView(label("УЧЕНИКИ",15,TEXT,true)); space(roster,8);
+        roster.addView(label("Список появится, когда ученики смогут присоединяться через общий сервер. Сейчас код можно отправлять, но он ещё не синхронизирует устройства.",12,MUTED,false));
+    }
+
+    private boolean isOnline() {
+        try {
+            ConnectivityManager cm=(ConnectivityManager)getSystemService(Context.CONNECTIVITY_SERVICE);
+            if(cm==null)return false;
+            if(Build.VERSION.SDK_INT>=23) {
+                Network n=cm.getActiveNetwork(); if(n==null)return false;
+                NetworkCapabilities c=cm.getNetworkCapabilities(n);
+                return c!=null && (c.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) || c.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR) || c.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET));
             }
-            return result.toString();
-        }
-        @JavascriptInterface public void setVoice(String name) {
-            runOnUiThread(() -> {
-                if (!ttsReady || textToSpeech == null || name == null || name.isEmpty()) return;
-                if (textToSpeech.getVoices() != null) {
-                    for (Voice voice : textToSpeech.getVoices()) {
-                        if (name.equals(voice.getName())) { textToSpeech.setVoice(voice); break; }
-                    }
-                }
-            });
-        }
+            return cm.getActiveNetworkInfo()!=null && cm.getActiveNetworkInfo().isConnected();
+        } catch(Exception e){return false;}
     }
-
-    @Override protected void onDestroy() {
-        if (textToSpeech != null) { textToSpeech.stop(); textToSpeech.shutdown(); }
-        if (web != null) web.destroy();
-        super.onDestroy();
-    }
-
     @Override public void onBackPressed() {
-        if (web != null && web.canGoBack()) web.goBack();
-        else super.onBackPressed();
+        if(!"home".equals(current)) render("home"); else super.onBackPressed();
     }
 }
