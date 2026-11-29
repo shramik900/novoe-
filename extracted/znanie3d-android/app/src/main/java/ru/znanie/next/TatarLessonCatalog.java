@@ -10,7 +10,7 @@ public final class TatarLessonCatalog {
     private TatarLessonCatalog() {}
 
     public static LessonContentCatalog.Lesson get(int grade, String subject, String topic, String variant) {
-        if (grade != 1 || subject == null || topic == null) return null;
+        if (grade < 1 || grade > 11 || subject == null || topic == null) return null;
         String s = subject.toLowerCase(java.util.Locale.ROOT);
         String t = topic.toLowerCase(java.util.Locale.ROOT);
         boolean state = TatarProgramProfile.STATE_LANGUAGE.equals(variant);
