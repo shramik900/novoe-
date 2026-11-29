@@ -5,6 +5,6 @@ import static org.junit.Assert.*;
 
 public class AlgebraGraphActivityTest {
     @Test public void acceptsPointOnLinearFunction(){assertTrue(AlgebraGraphMath.isOnGraph(2f,5f,2,1));}
-    @Test public void rejectsPointAwayFromLinearFunction(){assertFalse(AlgebraGraphActivity.isOnGraph(2f,3f,2,1));}
-    @Test public void acceptsNegativeSlopeAndIntercept(){assertTrue(AlgebraGraphActivity.isOnGraph(1f,-4f,-3,-1));}
+    @Test public void rejectsPointAwayFromLinearFunction(){assertFalse(AlgebraGraphMath.isOnGraph(2f,3f,2,1));}
+    @Test public void acceptsNegativeSlopeAndIntercept(){assertTrue(AlgebraGraphMath.isOnGraph(1f,-4f,-3,-1));}
 }
