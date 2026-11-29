@@ -66,6 +66,47 @@ try {
         for(const name of names) if(!builtins.has(name) && typeof window[name]!=='function')
           out.missingHandlers.push(id+': missing function '+name);
       }
+      // Exercise the real drawer and bottom navigation links, not just direct screen switching.
+      for(const link of document.querySelectorAll('.drawer-link')) {
+        const match=(link.getAttribute('onclick')||'').match(/drawerGo\(['"]([^'"]+)['"]\)/);
+        if(!match) { out.screens.push('drawer link has no destination'); continue; }
+        if(width<600) document.querySelector('.menu-open')?.click();
+        link.click();
+        const active=document.querySelector('.screen.active');
+        if(!active || active.id!==match[1]) out.screens.push('drawer navigation failed: '+match[1]);
+        if(width<600 && document.body.classList.contains('drawer-open')) out.screens.push('drawer did not close after navigation');
+      }
+      for(const link of document.querySelectorAll('.main-nav [data-page]')) {
+        link.click();
+        const active=document.querySelector('.screen.active');
+        if(!active || active.id!==link.dataset.page) out.screens.push('bottom navigation failed: '+link.dataset.page);
+      }
+      // Exercise a real quiz answer and progression using an isolated browser profile.
+      try {
+        window.alert=()=>{};
+        window.confirm=()=>true;
+        window.startQuiz('math','Математика');
+        const choice=document.querySelector('#answers .choice');
+        if(!choice) out.screens.push('quiz did not render answer choices');
+        else {
+          choice.click();
+          if(!document.querySelector('#feedback')?.textContent.trim()) out.screens.push('quiz answer did not produce feedback');
+          if(document.querySelectorAll('#answers .choice:not(:disabled)').length) out.screens.push('quiz choices were not locked after answer');
+          document.querySelector('#next')?.click();
+          if(!document.querySelector('#question')?.textContent.trim()) out.screens.push('quiz next action did not keep question view');
+        }
+      } catch(e) { out.screens.push('quiz interaction: '+e.message); }
+      // Check generated lab controls too; these are built dynamically after the first page load.
+      try {
+        for(const key of ['math','rus','phys','hist','eng','info']) {
+          window.startQuiz(key,key);
+          window.startInteractiveLab();
+          for(const el of document.querySelectorAll('#interactiveLab [onclick]')) {
+            const code=el.getAttribute('onclick')||'';
+            try { new Function(code); } catch(e) { out.missingHandlers.push('lab '+key+': invalid onclick '+code.slice(0,100)); }
+          }
+        }
+      } catch(e) { out.screens.push('interactive lab rendering: '+e.message); }
       const width=document.documentElement.clientWidth;
       if(width<600) {
         const open=document.querySelector('.menu-open');
