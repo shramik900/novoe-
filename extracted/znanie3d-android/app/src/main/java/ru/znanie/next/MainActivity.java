@@ -278,7 +278,7 @@ public class MainActivity extends Activity {
             go.setOnClickListener(v->openLearningGame(item[0]));
         }
         LinearLayout note=card(); note.addView(label("КАК РАБОТАЕТ 3D",14,TEXT,true)); space(note,6);
-        note.addView(label("Сцены имеют объёмную перспективу, свет, тени и анимацию; нажатия меняют состояние учебной модели. Полноценные вращаемые 3D-модели и озвученные уроки будут добавляться постепенно.",12,MUTED,false));
+        note.addView(label("В каждом мире работает OpenGL ES 3D-сцена с перспективой, освещением, анимацией и вращением пальцем. Игровые действия: сборка слова, физические опыты, перетаскивание органоидов, поиск на карте, хронология и программирование робота.",12,MUTED,false));
     }
 
     private void learningGame() {
