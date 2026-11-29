@@ -1,0 +1,150 @@
+package ru.znanie.next;
+
+import android.content.Context;
+import android.content.SharedPreferences;
+import android.os.Handler;
+import android.os.Looper;
+import androidx.security.crypto.EncryptedSharedPreferences;
+import androidx.security.crypto.MasterKey;
+import org.json.JSONArray;
+import org.json.JSONObject;
+import java.io.BufferedReader;
+import java.io.InputStreamReader;
+import java.io.OutputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.nio.charset.StandardCharsets;
+import java.util.UUID;
+import java.util.Collections;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import io.socket.client.IO;
+import io.socket.client.Socket;
+
+/** Offline-first REST outbox and Socket.IO notifications for parent/child sync. */
+public final class CloudSyncClient {
+    // Set -PznaykaGatewayUrl=https://YOUR-SERVICE.onrender.com when building.
+    private static final String BASE_URL = BuildConfig.CLOUD_GATEWAY_URL;
+    private static final ExecutorService IO_POOL = Executors.newSingleThreadExecutor();
+    private static final Handler MAIN = new Handler(Looper.getMainLooper());
+    private static Socket socket;
+    private static volatile Runnable realtimeListener;
+    private CloudSyncClient() {}
+
+    public interface Callback { void done(JSONObject data, String error); }
+    private static SharedPreferences prefs(Context c) {
+        try {
+            MasterKey masterKey = new MasterKey.Builder(c).setKeyScheme(MasterKey.KeyScheme.AES256_GCM).build();
+            return EncryptedSharedPreferences.create(c, "znayka_cloud_secure", masterKey,
+                EncryptedSharedPreferences.PrefKeyEncryptionScheme.AES256_SIV,
+                EncryptedSharedPreferences.PrefValueEncryptionScheme.AES256_GCM);
+        } catch (Exception e) { throw new IllegalStateException("Secure storage unavailable", e); }
+    }
+    private static String key(String role, String field) { return role + "_" + field; }
+    public static boolean configured() { return BASE_URL != null && BASE_URL.startsWith("https://"); }
+
+    private static JSONObject request(String method, String path, String token, JSONObject body) throws Exception {
+        HttpURLConnection conn = (HttpURLConnection) new URL(BASE_URL + path).openConnection();
+        conn.setRequestMethod(method);
+        conn.setConnectTimeout(10000); conn.setReadTimeout(15000);
+        conn.setRequestProperty("Accept", "application/json");
+        if (token != null && !token.isEmpty()) conn.setRequestProperty("Authorization", "Bearer " + token);
+        if (body != null) {
+            conn.setDoOutput(true); conn.setRequestProperty("Content-Type", "application/json; charset=utf-8");
+            try (OutputStream os = conn.getOutputStream()) { os.write(body.toString().getBytes(StandardCharsets.UTF_8)); }
+        }
+        int status = conn.getResponseCode();
+        java.io.InputStream stream = status >= 200 && status < 300 ? conn.getInputStream() : conn.getErrorStream();
+        StringBuilder text = new StringBuilder();
+        if (stream != null) try (BufferedReader br = new BufferedReader(new InputStreamReader(stream, StandardCharsets.UTF_8))) {
+            String line; while ((line = br.readLine()) != null) text.append(line);
+        }
+        conn.disconnect();
+        JSONObject result = text.length() == 0 ? new JSONObject() : new JSONObject(text.toString());
+        if (status < 200 || status >= 300) throw new Exception(result.optString("error", "HTTP " + status));
+        return result;
+    }
+
+    public static void ensureRegistered(Context context, String appRole) {
+        if (!configured() || !("parent".equals(appRole) || "student".equals(appRole))) return;
+        String role = "parent".equals(appRole) ? "parent" : "child";
+        SharedPreferences p = prefs(context);
+        String token = p.getString(key(role, "token"), "");
+        if (!token.isEmpty()) { if ("parent".equals(role)) connectRealtime(context, token); if ("child".equals(role)) flushPending(context); return; }
+        IO_POOL.execute(() -> {
+            try {
+                String deviceId = p.getString(key(role, "device"), "");
+                if (deviceId.isEmpty()) {
+                    deviceId = UUID.randomUUID().toString().replace("-", "");
+                    p.edit().putString(key(role, "device"), deviceId).apply();
+                }
+                JSONObject body = new JSONObject().put("deviceId", deviceId).put("role", role);
+                JSONObject result = request("POST", "/v1/devices/register", null, body);
+                String newToken = result.getString("deviceToken");
+                p.edit().putString(key(role, "token"), newToken).apply();
+                if ("parent".equals(role)) connectRealtime(context, newToken); else flushPending(context);
+            } catch (Exception ignored) { }
+        });
+    }
+
+    public static void createPairCode(Context context, Callback callback) {
+        withToken(context, "child", "/v1/pair/create", "POST", new JSONObject(), callback);
+    }
+    public static void joinPair(Context context, String code, Callback callback) {
+        try { withToken(context, "parent", "/v1/pair/join", "POST", new JSONObject().put("code", code), callback); }
+        catch (Exception e) { callback.done(null, e.getMessage()); }
+    }
+    public static void sendProgress(Context context, String student, int points, int lessons) {
+        try {
+            JSONObject event = new JSONObject()
+                .put("eventId", UUID.randomUUID().toString().replace("-", ""))
+                .put("type", "progress.snapshot")
+                .put("payload", new JSONObject().put("student", student).put("points", points).put("lessons", lessons));
+            SharedPreferences p = prefs(context);
+            JSONArray pending;
+            try { pending = new JSONArray(p.getString("pending_events", "[]")); } catch (Exception e) { pending = new JSONArray(); }
+            pending.put(event);
+            p.edit().putString("pending_events", pending.toString()).apply();
+            flushPending(context);
+        } catch (Exception ignored) { }
+    }
+    private static void flushPending(Context context) {
+        if (!configured()) return;
+        IO_POOL.execute(() -> {
+            try {
+                SharedPreferences p = prefs(context);
+                String token = p.getString(key("child", "token"), "");
+                if (token.isEmpty()) return;
+                JSONArray pending = new JSONArray(p.getString("pending_events", "[]"));
+                if (pending.length() == 0) return;
+                JSONObject response = request("POST", "/v1/sync/events", token, new JSONObject().put("events", pending));
+                if (response.optInt("accepted", -1) >= 0) p.edit().putString("pending_events", "[]").apply();
+            } catch (Exception ignored) { }
+        });
+    }
+    public static void setRealtimeListener(Runnable listener) { realtimeListener = listener; }
+    public static void loadEvents(Context context, Callback callback) {
+        withToken(context, "parent", "/v1/sync/events?after=0", "GET", null, callback);
+    }
+    private static void withToken(Context context, String role, String path, String method, JSONObject body, Callback callback) {
+        if (!configured()) { callback.done(null, "Сервер ещё не настроен"); return; }
+        IO_POOL.execute(() -> {
+            try {
+                String token = prefs(context).getString(key(role, "token"), "");
+                if (token.isEmpty()) throw new Exception("Устройство ещё регистрируется. Повтори через несколько секунд.");
+                JSONObject data = request(method, path, token, body);
+                MAIN.post(() -> callback.done(data, null));
+            } catch (Exception e) { MAIN.post(() -> callback.done(null, e.getMessage())); }
+        });
+    }
+    private static void connectRealtime(Context context, String token) {
+        try {
+            if (!configured() || socket != null && socket.connected()) return;
+            IO.Options options = IO.Options.builder().setAuth(Collections.singletonMap("token", token)).setReconnection(true).build();
+            socket = IO.socket(BASE_URL, options);
+            socket.on(Socket.EVENT_CONNECT, args -> {});
+            socket.on("sync:events", args -> { Runnable listener = realtimeListener; if (listener != null) MAIN.post(listener); });
+            socket.connect();
+        } catch (Exception ignored) { }
+    }
+}

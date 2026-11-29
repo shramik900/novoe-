@@ -25,6 +25,8 @@ import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
 import android.content.SharedPreferences;
+import org.json.JSONArray;
+import org.json.JSONObject;
 
 public class MainActivity extends Activity {
     private static final int BG = Color.rgb(9, 15, 32);
@@ -55,6 +57,7 @@ public class MainActivity extends Activity {
         role = prefs.getString("role", "student");
         taskCount = prefs.getInt("task_count", 0);
         premiumEnabled = prefs.getBoolean("student_premium", true);
+        CloudSyncClient.ensureRegistered(this, role);
         Window w = getWindow();
         w.setStatusBarColor(Color.rgb(9, 15, 32));
         w.setNavigationBarColor(Color.rgb(9, 15, 32));
@@ -117,6 +120,7 @@ public class MainActivity extends Activity {
         else if ("premium".equals(screen)) premium();
         else if ("olympiads".equals(screen)) olympiads();
         else if ("programs".equals(screen)) programs();
+        else if ("parent".equals(screen)) parentCabinet();
     }
     private View bottomBar() {
         LinearLayout nav = row(); nav.setGravity(Gravity.CENTER);
@@ -232,7 +236,7 @@ public class MainActivity extends Activity {
             Button b=action(option,Color.rgb(41,58,96)); b.setTextColor(TEXT);
             LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,dp(48)); p.bottomMargin=dp(8); c.addView(b,p);
             b.setOnClickListener(v->{
-                if(correctAnswer.equals(option)) {points+=10;completed++;prefs.edit().putInt("points",points).putInt("completed",completed).apply();Toast.makeText(this,"Верно! +10 баллов",Toast.LENGTH_SHORT).show();}
+                if(correctAnswer.equals(option)) {points+=10;completed++;prefs.edit().putInt("points",points).putInt("completed",completed).apply();CloudSyncClient.sendProgress(this, student, points, completed);Toast.makeText(this,"Верно! +10 баллов",Toast.LENGTH_SHORT).show();}
                 else Toast.makeText(this,"Попробуй ещё раз. Правильный ответ: "+correctAnswer,Toast.LENGTH_SHORT).show();
                 render("progress");
             });
@@ -281,6 +285,7 @@ public class MainActivity extends Activity {
         LinearLayout roleRow=row();
         Button studentMode=action("🎓  Ученик", "student".equals(role)?GOLD:PANEL2);
         Button teacherMode=action("✎  Учитель", "teacher".equals(role)?GOLD:PANEL2);
+        Button parentMode=action("♙  Родитель", "parent".equals(role)?GOLD:PANEL2);
         if (!"student".equals(role)) studentMode.setTextColor(TEXT);
         if (!"teacher".equals(role)) teacherMode.setTextColor(TEXT);
         roleRow.addView(studentMode,new LinearLayout.LayoutParams(0,dp(48),1));
@@ -288,18 +293,60 @@ public class MainActivity extends Activity {
         roleRow.addView(teacherMode,new LinearLayout.LayoutParams(0,dp(48),1));
         roleCard.addView(roleRow);
         studentMode.setOnClickListener(v->{role="student";prefs.edit().putString("role",role).apply();render("home");});
-        teacherMode.setOnClickListener(v->{role="teacher";prefs.edit().putString("role",role).apply();render("home");});
+        teacherMode.setOnClickListener(v->{role="teacher";prefs.edit().putString("role",role).apply();CloudSyncClient.ensureRegistered(this, role);render("home");});
+        parentMode.setOnClickListener(v->{role="parent";prefs.edit().putString("role",role).apply();CloudSyncClient.ensureRegistered(this, role);render("parent");});
         LinearLayout c=card(); c.addView(label("ИМЯ",10,GOLD,true)); space(c,8);
         EditText name=new EditText(this); name.setSingleLine(true); name.setTextColor(TEXT); name.setHintTextColor(MUTED); name.setHint("Как тебя называть?");
         name.setText(student); name.setPadding(dp(13),dp(12),dp(13),dp(12)); name.setBackground(shape(BG,14,Color.rgb(67,88,133))); c.addView(name);
         space(c,10); Button save=action("Сохранить профиль",GOLD); c.addView(save);
         save.setOnClickListener(v->{String n=name.getText().toString().trim(); if(!n.isEmpty()){student=n;prefs.edit().putString("student",student).apply();Toast.makeText(this,"Профиль сохранён",Toast.LENGTH_SHORT).show();render("profile");}});
+        if ("student".equals(role)) {
+            LinearLayout pair=card(); pair.addView(label("СВЯЗЬ С РОДИТЕЛЕМ",15,TEXT,true)); space(pair,6);
+            pair.addView(label("Создай одноразовый код и введи его в родительском кабинете на другом телефоне.",12,MUTED,false)); space(pair,10);
+            Button pairButton=action("Создать код привязки",CYAN); pair.addView(pairButton);
+            pairButton.setOnClickListener(v->CloudSyncClient.createPairCode(this,(data,error)->{
+                if(error!=null){Toast.makeText(this,error,Toast.LENGTH_LONG).show();return;}
+                String code=data.optString("code",""); new android.app.AlertDialog.Builder(this).setTitle("Код для родителя").setMessage(code+"\\nДействует 10 минут. Передай его родителю.").setPositiveButton("Готово",null).show();
+            }));
+        }
         LinearLayout premiumCard=card(); premiumCard.addView(label("ЗНАЙКА PREMIUM ДЛЯ УЧЕНИКА",15,TEXT,true)); space(premiumCard,6);
         premiumCard.addView(label("Персональный план, ежедневные цели, серия занятий и расширенная статистика.",12,MUTED,false)); space(premiumCard,10);
         Button openPremium=action("Открыть Premium  ✦",GOLD); premiumCard.addView(openPremium); openPremium.setOnClickListener(v->render("premium"));
         LinearLayout about=card(); about.addView(label("ЗНАЙКА PREMIUM",17,TEXT,true)); space(about,6);
         about.addView(label("Нативное Android-приложение • Режим: "+("teacher".equals(role)?"Учитель":"Ученик")+" • Локальное сохранение • Интернет-поиск",12,MUTED,false));
         space(about,10); about.addView(label("Версия 2.0 • Предварительная сборка",11,CYAN,true));
+    }
+
+    private void parentCabinet() {
+        heading("Кабинет родителя","Подключи телефон ребёнка и следи за его результатами.");
+        LinearLayout link=card(); link.addView(label("ПРИВЯЗАТЬ РЕБЁНКА",15,TEXT,true)); space(link,7);
+        link.addView(label("На телефоне ребёнка открой Профиль → Связь с родителем и создай код.",12,MUTED,false)); space(link,10);
+        EditText code=new EditText(this); code.setSingleLine(true); code.setTextColor(TEXT); code.setHintTextColor(MUTED);
+        code.setHint("8-значный код привязки"); code.setInputType(0x00000002 | 0x00001000);
+        code.setPadding(dp(13),dp(12),dp(13),dp(12)); code.setBackground(shape(BG,14,Color.rgb(67,88,133))); link.addView(code);
+        space(link,9); Button join=action("Подключить ребёнка",GOLD); link.addView(join);
+        join.setOnClickListener(v->CloudSyncClient.joinPair(this,code.getText().toString().trim(),(data,error)->{
+            if(error!=null){Toast.makeText(this,"Не удалось подключить: "+error,Toast.LENGTH_LONG).show();return;}
+            Toast.makeText(this,"Телефон ребёнка подключён",Toast.LENGTH_LONG).show(); render("parent");
+        }));
+        LinearLayout report=card(); report.addView(label("ПОСЛЕДНИЕ РЕЗУЛЬТАТЫ",15,TEXT,true)); space(report,8);
+        TextView status=label("Загружаем данные…",12,MUTED,false); report.addView(status);
+        CloudSyncClient.loadEvents(this,(data,error)->{
+            report.removeView(status);
+            if(error!=null){report.addView(label("Пока нет связи с облаком или ребёнок ещё не привязан. "+error,12,MUTED,false));return;}
+            JSONArray events=data.optJSONArray("events");
+            if(events==null||events.length()==0){report.addView(label("Пока нет результатов. После первого выполненного урока они появятся здесь.",12,MUTED,false));return;}
+            for(int i=events.length()-1;i>=0;i--){
+                JSONObject event=events.optJSONObject(i); if(event==null)continue;
+                JSONObject payload=event.optJSONObject("payload"); if(payload==null)continue;
+                report.addView(label(payload.optString("student","Ученик")+" • "+payload.optInt("points",0)+" баллов • "+payload.optInt("lessons",0)+" уроков",14,TEXT,true));
+                space(report,7);
+            }
+        });
+        Button refresh=action("Обновить результаты",CYAN); page.addView(refresh);
+        refresh.setOnClickListener(v->render("parent"));
+        LinearLayout privacy=card(); privacy.addView(label("БЕЗОПАСНОСТЬ",14,TEXT,true)); space(privacy,6);
+        privacy.addView(label("Доступ к семейным результатам выдаётся только после одноразовой привязки. Не передавай код посторонним.",12,MUTED,false));
     }
 
     private void premium() {

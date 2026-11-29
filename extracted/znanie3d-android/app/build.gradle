@@ -1,5 +1,7 @@
 plugins { id 'com.android.application' }
 
+def gatewayUrl = project.findProperty('znaykaGatewayUrl') ?: ''
+
 android {
     namespace 'ru.znanie.next'
     compileSdk 35
@@ -8,12 +10,20 @@ android {
         applicationId 'ru.znanie.next'
         minSdk 23
         targetSdk 35
-        versionCode 8
-        versionName '2.0.0'
+        versionCode 9
+        versionName '2.1.0'
+        buildConfigField 'String', 'CLOUD_GATEWAY_URL', '"' + gatewayUrl + '"'
     }
+
+    buildFeatures { buildConfig true }
 
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17
         targetCompatibility JavaVersion.VERSION_17
     }
+}
+
+dependencies {
+    implementation 'io.socket:socket.io-client:2.1.1'
+    implementation 'androidx.security:security-crypto:1.1.0-alpha06'
 }
