@@ -534,7 +534,23 @@ public class MainActivity extends Activity {
                     p.setStyle(android.graphics.Paint.Style.STROKE);p.setStrokeWidth(3);
                     p.setColor(Color.argb((int)(180*(1f-burst)),255,177,73));
                     c.drawCircle(x,h*.28f,12+burst*45,p);
+                    for(int ray=0;ray<12;ray++) {
+                        double angle=ray*Math.PI/6;
+                        float inner=18f+burst*12f, outer=34f+burst*62f;
+                        float x1=x+(float)Math.cos(angle)*inner;
+                        float y1=h*.28f+(float)Math.sin(angle)*inner;
+                        float x2=x+(float)Math.cos(angle)*outer;
+                        float y2=h*.28f+(float)Math.sin(angle)*outer;
+                        c.drawLine(x1,y1,x2,y2,p);
+                    }
                     p.setStyle(android.graphics.Paint.Style.FILL);
+                    for(int dot=0;dot<10;dot++) {
+                        double angle=dot*Math.PI/5;
+                        float px=x+(float)Math.cos(angle)*(24f+burst*70f);
+                        float py=h*.28f+(float)Math.sin(angle)*(24f+burst*70f);
+                        p.setColor(Color.argb((int)(210*(1f-burst)),255,194,105));
+                        c.drawCircle(px,py,3.5f,p);
+                    }
                 }
             }
             p.setColor(Color.rgb(99,119,150));p.setTextSize(11);
