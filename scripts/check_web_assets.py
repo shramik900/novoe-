@@ -37,7 +37,8 @@ parser = AppParser()
 parser.feed(source)
 parser.close()
 
-duplicates = sorted({item for item in parser.ids if parser.ids.count(item) > 1})
+seen = set()
+duplicates = sorted({item for item in parser.ids if item in seen or seen.add(item)})
 if duplicates:
     raise SystemExit("Duplicate HTML id values: " + ", ".join(duplicates))
 if not parser.scripts or not any(script.strip() for script in parser.scripts):
@@ -55,6 +56,6 @@ for index, script in enumerate(parser.scripts, start=1):
         temp.flush()
         result = subprocess.run(["node", "--check", temp.name], capture_output=True, text=True)
         if result.returncode:
-            raise SystemExit(f"JavaScript syntax check failed (script {index}):\\n{result.stderr}")
+            raise SystemExit(f"JavaScript syntax check failed (script {index}):\n{result.stderr}")
 
 print(f"Web app checks passed: {len(parser.ids)} IDs, {len(parser.scripts)} script block(s), zoom enabled.")
