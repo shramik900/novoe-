@@ -33,6 +33,7 @@ public final class GameWorldActivity extends Activity {
     private TextView prompt, feedback, score;
     private SharedPreferences prefs;
     private boolean wordMode;
+    private boolean mechanicCompleted=false;
     private StringBuilder builtWord=new StringBuilder();
 
     private static final class Task {
@@ -108,6 +109,7 @@ public final class GameWorldActivity extends Activity {
         score.setText("⭐ "+correct+"  •  Прогресс "+round+"/3");
         choices.removeAllViews();
         if("science".equals(mode)||"biology".equals(mode)||"geography".equals(mode)||"history".equals(mode)||"informatics".equals(mode)){
+            mechanicCompleted=false;
             prompt.setText(GameMechanicsPanel.prompt(mode,round));
             View mechanic=GameMechanicsPanel.create(this,mode,round,grade,()->mechanicDone());
             choices.addView(mechanic,new LinearLayout.LayoutParams(-1,-2));
@@ -138,6 +140,8 @@ public final class GameWorldActivity extends Activity {
         feedback.setText("Выполни действие и проверь результат. После каждого шага будет объяснение.");
     }
     private void mechanicDone(){
+        if(mechanicCompleted)return;
+        mechanicCompleted=true;
         correct++;
         prefs.edit().putInt("points",prefs.getInt("points",0)+10).apply();
         score.setText("⭐ "+correct+"  •  Прогресс "+(round+1)+"/3");
