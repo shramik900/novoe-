@@ -15,6 +15,7 @@ const androidGradle = read(path.join(android, 'app/build.gradle'));
 const androidManifest = read(path.join(android, 'app/src/main/AndroidManifest.xml'));
 assert(pkg.main === 'main.cjs', 'Electron entry point must be main.cjs');
 assert(pkg.build?.extraResources?.some((item) => item.from === '../znanie3d-android/app/src/main/assets' && item.to === 'assets'), 'Electron package must include shared app assets');
+assert(pkg.homepage && pkg.build?.linux?.maintainer, 'Package homepage and Linux maintainer metadata are required');
 assert(pkg.build?.win?.target?.includes('nsis') && pkg.build?.mac?.target?.includes('dmg') && pkg.build?.linux?.target?.includes('AppImage'), 'Windows, macOS and Linux targets must be configured');
 assert(manifest.name && manifest.start_url && manifest.icons?.length, 'PWA manifest is incomplete');
 assert(fs.existsSync(path.join(assets, 'sw.js')) && fs.existsSync(path.join(assets, 'app-icon.svg')), 'PWA shell assets are missing');
