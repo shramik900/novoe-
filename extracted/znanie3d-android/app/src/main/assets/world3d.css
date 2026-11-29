@@ -37,3 +37,7 @@
 @keyframes world3d-orbit{from{transform:rotate(0) translateX(12px)}to{transform:rotate(360deg) translateX(12px)}}
 @media(min-width:650px){.world3d-stage{height:360px}.world3d-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(prefers-reduced-motion:reduce){.world3d-planet,.world3d-moon,.world3d-ship{animation:none!important}}
+
+/* Replace the previous static placeholder map with the live world map. */
+#world #worldLocations{display:none}
+#world .map3d,#world .map3d~.section-title,#world .map3d~.level-row{display:none!important}
