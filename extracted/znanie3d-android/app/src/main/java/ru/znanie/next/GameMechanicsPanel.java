@@ -125,7 +125,7 @@ public final class GameMechanicsPanel {
           else{p.setColor(INK);p.setTextSize(dp(getContext(),12));c.drawText(round==1?"Нажми на Африку":"Нажми на Тихий океан",w*.03f,h*.95f,p);}
           if(solved){p.setColor(GREEN);p.setTextSize(dp(getContext(),18));c.drawText("✓ Найдено!",w*.4f,h*.12f,p);}
         }
-        @Override public boolean onTouchEvent(MotionEvent e){if(e.getAction()!=MotionEvent.ACTION_UP||solved)return true;float x=e.getX()/getWidth(),y=e.getY()/getHeight();boolean ok=round==0?Math.abs(y-.5f)<.12f:round==1?x>.40f&&x<.68f&&y>.40f&&y<.85f:x<.28f||x>.80f;
+        @Override public boolean onTouchEvent(MotionEvent e){if(e.getAction()!=MotionEvent.ACTION_UP||solved)return true;float x=e.getX()/getWidth(),y=e.getY()/getHeight();boolean ok=round==0?Math.abs(y-.5f)<.12f:round==1?x>.40f&&x<.68f&&y>.40f&&y<.85f:x<.08f||x>.92f;
           if(ok){solved=true;invalidate();postDelayed(done,500);}else{p.setColor(0xffbd5a4a);invalidate();}return true;}
     }
     private static View history(Activity a,int round,Runnable done){
