@@ -2,7 +2,9 @@ const { app, BrowserWindow, shell } = require('electron');
 const path = require('node:path');
 
 function createWindow() {
-  const appHtml = path.resolve(__dirname, '../znanie3d-android/app/src/main/assets/index.html');
+  const appHtml = app.isPackaged
+    ? path.join(process.resourcesPath, 'assets', 'index.html')
+    : path.resolve(__dirname, '../znanie3d-android/app/src/main/assets/index.html');
   const win = new BrowserWindow({
     width: 1440,
     height: 920,
