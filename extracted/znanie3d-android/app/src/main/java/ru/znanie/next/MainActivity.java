@@ -43,6 +43,7 @@ public class MainActivity extends Activity {
     private String student = "Ученик";
     private String role = "student";
     private int taskCount;
+    private boolean premiumEnabled;
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
@@ -52,6 +53,7 @@ public class MainActivity extends Activity {
         student = prefs.getString("student", "Ученик");
         role = prefs.getString("role", "student");
         taskCount = prefs.getInt("task_count", 0);
+        premiumEnabled = prefs.getBoolean("student_premium", true);
         Window w = getWindow();
         w.setStatusBarColor(Color.rgb(9, 15, 32));
         w.setNavigationBarColor(Color.rgb(9, 15, 32));
@@ -111,6 +113,7 @@ public class MainActivity extends Activity {
         else if ("quiz".equals(screen)) quiz();
         else if ("teacherTasks".equals(screen)) teacherTasks();
         else if ("teacherClass".equals(screen)) teacherClass();
+        else if ("premium".equals(screen)) premium();
     }
     private View bottomBar() {
         LinearLayout nav = row(); nav.setGravity(Gravity.CENTER);
@@ -174,6 +177,7 @@ public class MainActivity extends Activity {
         feature("▦","Умная учёба","Математика, русский, наука и логика","learn");
         feature("✧","ИИ-помощник","Разбор вопросов и поиск материалов","tutor");
         feature("◔","Твой прогресс","Баллы, достижения и история занятий","progress");
+        feature("✦","Знайка Premium","Персональный план, цели и расширенные достижения","premium");
         LinearLayout online=card();
         online.addView(label(isOnline()?"Интернет подключён":"Нет подключения к интернету",15,TEXT,true));
         space(online,5); online.addView(label(isOnline()?"Сетевые функции доступны.":"Проверь Wi‑Fi или мобильную сеть.",12,MUTED,false));
@@ -283,11 +287,41 @@ public class MainActivity extends Activity {
         name.setText(student); name.setPadding(dp(13),dp(12),dp(13),dp(12)); name.setBackground(shape(BG,14,Color.rgb(67,88,133))); c.addView(name);
         space(c,10); Button save=action("Сохранить профиль",GOLD); c.addView(save);
         save.setOnClickListener(v->{String n=name.getText().toString().trim(); if(!n.isEmpty()){student=n;prefs.edit().putString("student",student).apply();Toast.makeText(this,"Профиль сохранён",Toast.LENGTH_SHORT).show();render("profile");}});
+        LinearLayout premiumCard=card(); premiumCard.addView(label("ЗНАЙКА PREMIUM ДЛЯ УЧЕНИКА",15,TEXT,true)); space(premiumCard,6);
+        premiumCard.addView(label("Персональный план, ежедневные цели, серия занятий и расширенная статистика.",12,MUTED,false)); space(premiumCard,10);
+        Button openPremium=action("Открыть Premium  ✦",GOLD); premiumCard.addView(openPremium); openPremium.setOnClickListener(v->render("premium"));
         LinearLayout about=card(); about.addView(label("ЗНАЙКА PREMIUM",17,TEXT,true)); space(about,6);
         about.addView(label("Нативное Android-приложение • Режим: "+("teacher".equals(role)?"Учитель":"Ученик")+" • Локальное сохранение • Интернет-поиск",12,MUTED,false));
         space(about,10); about.addView(label("Версия 2.0 • Предварительная сборка",11,CYAN,true));
     }
 
+    private void premium() {
+        heading("Знайка Premium ✦","Расширенное пространство ученика — учись в своём темпе.");
+        LinearLayout hero=column(); hero.setPadding(dp(20),dp(22),dp(20),dp(20));
+        hero.setBackground(gradient(Color.rgb(106,73,153),Color.rgb(39,100,132),24));
+        page.addView(hero,new LinearLayout.LayoutParams(-1,-2));
+        hero.addView(label("STUDENT • PREMIUM",10,Color.rgb(241,225,255),true)); space(hero,9);
+        hero.addView(label("Твой путь к большим знаниям",22,Color.WHITE,true)); space(hero,6);
+        hero.addView(label("Планируй занятия, выполняй цели и следи за ростом каждый день.",13,Color.rgb(238,237,255),false));
+        LinearLayout stats=card(); stats.addView(label("ТВОИ РЕЗУЛЬТАТЫ",10,GOLD,true)); space(stats,12);
+        LinearLayout statRow=row(); statRow.addView(statBox(""+points,"баллов"),new LinearLayout.LayoutParams(0,dp(72),1));
+        View gap=new View(this); statRow.addView(gap,new LinearLayout.LayoutParams(dp(8),1));
+        statRow.addView(statBox(""+completed,"уроков"),new LinearLayout.LayoutParams(0,dp(72),1)); stats.addView(statRow);
+        LinearLayout plan=card(); plan.addView(label("ПЕРСОНАЛЬНЫЙ ПЛАН НА ДЕНЬ",16,TEXT,true)); space(plan,8);
+        plan.addView(label("①  Пройди один короткий урок",13,MUTED,false)); space(plan,7);
+        plan.addView(label("②  Реши 5 задач на повторение",13,MUTED,false)); space(plan,7);
+        plan.addView(label("③  Повтори тему, которая далась сложнее",13,MUTED,false)); space(plan,12);
+        Button start=action("Начать обучение  →",GOLD); plan.addView(start); start.setOnClickListener(v->render("learn"));
+        LinearLayout goals=card(); goals.addView(label("ЕЖЕДНЕВНАЯ ЦЕЛЬ",16,TEXT,true)); space(goals,6);
+        goals.addView(label(completed>0?"Отличное начало! Сегодня уже есть выполненный урок.":"Сделай первый шаг — пройди урок и получи 10 баллов.",12,MUTED,false));
+        space(goals,10); Button challenge=action("Ежедневный вызов",CYAN); goals.addView(challenge); challenge.setOnClickListener(v->render("quiz"));
+        LinearLayout badges=card(); badges.addView(label("ПРЕМИУМ-ДОСТИЖЕНИЯ",16,TEXT,true)); space(badges,8);
+        badges.addView(label(completed>=1?"🏅 Первый урок — получено":"🔒 Первый урок — пройди занятие",13,completed>=1?GOLD:MUTED,true)); space(badges,7);
+        badges.addView(label(points>=50?"🏆 50 баллов — получено":"🔒 50 баллов — набери 50 баллов",13,points>=50?GOLD:MUTED,true)); space(badges,7);
+        badges.addView(label(completed>=5?"🔥 Упорство — 5 уроков пройдено":"🔒 Упорство — пройди 5 уроков",13,completed>=5?GOLD:MUTED,true));
+        LinearLayout info=card(); info.addView(label("О СТАТУСЕ PREMIUM",14,TEXT,true)); space(info,6);
+        info.addView(label("В этой сборке Premium-функции доступны в демонстрационном режиме. Оплата, подписка и серверная синхронизация пока не подключены.",12,MUTED,false));
+    }
     private void teacherHome() {
         heading("Кабинет учителя","Планируй занятия, выдавай задания и следи за результатами класса.");
         LinearLayout hero=column(); hero.setPadding(dp(20),dp(22),dp(20),dp(20));
