@@ -29,6 +29,7 @@ try {
     await page.waitForTimeout(100);
     const results = await page.evaluate(async (screenIds) => {
       const out = {screens:[], overflows:[], badControls:[], missingHandlers:[]};
+      const builtins=new Set(['if','for','while','switch','function','alert','confirm','prompt','setTimeout','setInterval','clearTimeout','clearInterval','parseInt','parseFloat','String','Number','Math','Date','JSON','Array','Object','Boolean','RegExp','encodeURIComponent','decodeURIComponent']);
       for (const id of screenIds) {
         try {
           window.show(id);
@@ -42,22 +43,30 @@ try {
             if (rect.width<=0 || rect.height<=0) out.screens.push(id+': empty layout');
           }
         } catch(e) { out.screens.push(id+': '+e.message); }
+        const width=document.documentElement.clientWidth;
+        const scrollWidth=document.documentElement.scrollWidth;
+        if(scrollWidth>width+2) {
+          const offenders=[...document.querySelectorAll('body *')].map(el=>({el,rect:el.getBoundingClientRect()}))
+            .filter(x=>x.rect.width>0 && (x.rect.right>width+2 || x.rect.left < -2))
+            .sort((a,b)=>b.rect.right-a.rect.right).slice(0,8)
+            .map(x=>({tag:x.el.tagName,id:x.el.id,cls:String(x.el.className).slice(0,90),left:Math.round(x.rect.left),right:Math.round(x.rect.right),width:Math.round(x.rect.width)}));
+          out.overflows.push({screen:id,viewport:width,scrollWidth,offenders});
+        }
+        for(const el of document.querySelectorAll('#'+CSS.escape(id)+' button,#'+CSS.escape(id)+' [role="button"],#'+CSS.escape(id)+' a,#'+CSS.escape(id)+' input,#'+CSS.escape(id)+' select,#'+CSS.escape(id)+' textarea')) {
+          const r=el.getBoundingClientRect(), style=getComputedStyle(el);
+          if(style.display!=='none' && style.visibility!=='hidden' && r.width>0 && r.height>0 && (r.right>width+2 || r.left < -2))
+            out.badControls.push({screen:id,tag:el.tagName,id:el.id,cls:String(el.className).slice(0,70),left:Math.round(r.left),right:Math.round(r.right)});
+        }
+        const names=new Set();
+        for(const el of document.querySelectorAll('#'+CSS.escape(id)+' [onclick]')) {
+          const code=el.getAttribute('onclick')||'';
+          try { new Function(code); } catch(e) { out.missingHandlers.push(id+': invalid onclick: '+code.slice(0,100)); }
+          for(const m of code.matchAll(/(?<![.\\w$])([A-Za-z_$][\\w$]*)\\s*\\(/g)) names.add(m[1]);
+        }
+        for(const name of names) if(!builtins.has(name) && typeof window[name]!=='function')
+          out.missingHandlers.push(id+': missing function '+name);
       }
       const width=document.documentElement.clientWidth;
-      const scrollWidth=document.documentElement.scrollWidth;
-      if(scrollWidth>width+2) {
-        const offenders=[...document.querySelectorAll('body *')].map(el=>({el,rect:el.getBoundingClientRect()}))
-          .filter(x=>x.rect.width>0 && (x.rect.right>width+2 || x.rect.left < -2))
-          .sort((a,b)=>b.rect.right-a.rect.right).slice(0,8)
-          .map(x=>({tag:x.el.tagName,id:x.el.id,cls:String(x.el.className).slice(0,90),left:Math.round(x.rect.left),right:Math.round(x.rect.right),width:Math.round(x.rect.width)}));
-        out.overflows.push({viewport:width,scrollWidth,offenders});
-      }
-      for(const el of document.querySelectorAll('button,[role="button"],a,input,select,textarea')) {
-        const r=el.getBoundingClientRect(), style=getComputedStyle(el);
-        if(style.display!=='none' && style.visibility!=='hidden' && r.width>0 && r.height>0 && (r.right>width+2 || r.left < -2))
-          out.badControls.push({tag:el.tagName,id:el.id,cls:String(el.className).slice(0,70),left:Math.round(r.left),right:Math.round(r.right)});
-      }
-      // Exercise the real drawer open/close state on touch-sized layouts.
       if(width<600) {
         const open=document.querySelector('.menu-open');
         if(open) {
@@ -68,15 +77,6 @@ try {
           if(document.body.classList.contains('drawer-open')) out.screens.push('mobile drawer did not close');
         }
       }
-      // Parse all inline click handlers and verify referenced app functions exist.
-      const names=new Set();
-      for(const el of document.querySelectorAll('[onclick]')) {
-        const code=el.getAttribute('onclick')||'';
-        try { new Function(code); } catch(e) { out.missingHandlers.push('invalid onclick: '+code.slice(0,100)); }
-        for(const m of code.matchAll(/\b([A-Za-z_$][\w$]*)\s*\(/g)) names.add(m[1]);
-      }
-      const builtins=new Set(['if','for','while','switch','function','alert','confirm','prompt','setTimeout','setInterval','clearTimeout','clearInterval','parseInt','parseFloat','String','Number','Math','Date','JSON','Array','Object','Boolean','RegExp','encodeURIComponent','decodeURIComponent']);
-      for(const name of names) if(!builtins.has(name) && typeof window[name]!=='function' && !['getElementById'].includes(name)) out.missingHandlers.push('missing function: '+name);
       return out;
     }, screens);
     for(const key of ['screens','overflows','badControls','missingHandlers']) {
