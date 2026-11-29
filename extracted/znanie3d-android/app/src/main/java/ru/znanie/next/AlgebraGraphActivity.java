@@ -5,6 +5,7 @@ import android.os.Bundle;
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Paint;
+import android.graphics.Typeface;
 import android.view.Gravity;
 import android.view.MotionEvent;
 import android.view.View;
@@ -25,7 +26,7 @@ public final class AlgebraGraphActivity extends Activity {
         getWindow().setStatusBarColor(Color.rgb(246,249,255));
         getWindow().setNavigationBarColor(Color.rgb(246,249,255));
         LinearLayout root=new LinearLayout(this);root.setOrientation(LinearLayout.VERTICAL);root.setPadding(dp(16),dp(14),dp(16),dp(12));root.setBackgroundColor(0xfff6f9ff);
-        TextView title=new TextView(this);title.setText("График функции");title.setTextSize(24);title.setTextColor(0xff24334f);title.setTypeface(null,1);root.addView(title);
+        TextView title=new TextView(this);title.setText("График функции");title.setTextSize(24);title.setTextColor(0xff24334f);title.setTypeface(null,Typeface.BOLD);root.addView(title);
         TextView intro=new TextView(this);intro.setText("Измени коэффициенты k и b в формуле y = kx + b. Перетащи точку на прямую и проверь координаты.");intro.setTextSize(14);intro.setTextColor(0xff5b6c89);root.addView(intro);
         formula=new TextView(this);formula.setTextSize(19);formula.setTextColor(0xff315a9a);formula.setGravity(Gravity.CENTER);root.addView(formula,new LinearLayout.LayoutParams(-1,dp(42)));
         graph=new GraphView();root.addView(graph,new LinearLayout.LayoutParams(-1,0,1));
