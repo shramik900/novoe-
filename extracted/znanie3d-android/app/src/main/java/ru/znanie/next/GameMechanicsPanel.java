@@ -1,6 +1,7 @@
 package ru.znanie.next;
 
 import android.app.Activity;
+import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Paint;
@@ -18,7 +19,7 @@ import android.widget.TextView;
 public final class GameMechanicsPanel {
     private static final int BLUE=0xff5876df, INK=0xff24334f, MUTED=0xff71809a, GREEN=0xff15966b;
     private GameMechanicsPanel(){}
-    private static int dp(Activity a,float v){return (int)(v*a.getResources().getDisplayMetrics().density+.5f);}
+    private static int dp(Context a,float v){return (int)(v*a.getResources().getDisplayMetrics().density+.5f);}
     private static TextView label(Activity a,String s,int size,int color,boolean bold){
         TextView t=new TextView(a);t.setText(s);t.setTextSize(size);t.setTextColor(color);t.setGravity(Gravity.CENTER_VERTICAL);
         if(bold)t.setTypeface(android.graphics.Typeface.DEFAULT,android.graphics.Typeface.BOLD);
@@ -132,8 +133,8 @@ public final class GameMechanicsPanel {
           {"Революции в России — 1917","Победа в Великой Отечественной войне — 1945","Полёт Гагарина — 1961","Распад СССР — 1991"}
         };
         final String[] items=data[round%3].clone();LinearLayout list=column(a);root.addView(list);
-        Runnable refresh=()->{list.removeAllViews();for(int i=0;i<items.length;i++){final int ix=i;LinearLayout row=new LinearLayout(a);row.setGravity(Gravity.CENTER_VERTICAL);row.setPadding(dp(a,5),dp(a,3),dp(a,5),dp(a,3));row.setBackgroundColor(0xfff1f5ff);TextView t=label(a,(i+1)+". "+items[i],12,INK,true);row.addView(t,new LinearLayout.LayoutParams(0,dp(a,48),1));Button up=button(a,"↑");up.setTextSize(12);row.addView(up,new LinearLayout.LayoutParams(dp(a,48),dp(a,42)));Button dn=button(a,"↓");dn.setTextSize(12);row.addView(dn,new LinearLayout.LayoutParams(dp(a,48),dp(a,42)));up.setEnabled(ix>0);dn.setEnabled(ix<items.length-1);up.setOnClickListener(v->{swap(items,ix,ix-1);refresh.run();});dn.setOnClickListener(v->{swap(items,ix,ix+1);refresh.run();});list.addView(row);}};
-        refresh.run();Button verify=button(a,"Проверить хронологию");root.addView(verify);verify.setOnClickListener(v->{for(int i=0;i<items.length;i++)if(!items[i].equals(correct[round%3][i])){((TextView)list.getChildAt(i).findViewById(android.R.id.text1));}boolean ok=true;for(int i=0;i<items.length;i++)if(!items[i].equals(correct[round%3][i]))ok=false;if(ok)done.run();else android.widget.Toast.makeText(a,"Сравни даты и переставь события ещё раз",android.widget.Toast.LENGTH_SHORT).show();});
+        final Runnable[] refresh=new Runnable[1];refresh[0]=()->{list.removeAllViews();for(int i=0;i<items.length;i++){final int ix=i;LinearLayout row=new LinearLayout(a);row.setGravity(Gravity.CENTER_VERTICAL);row.setPadding(dp(a,5),dp(a,3),dp(a,5),dp(a,3));row.setBackgroundColor(0xfff1f5ff);TextView t=label(a,(i+1)+". "+items[i],12,INK,true);row.addView(t,new LinearLayout.LayoutParams(0,dp(a,48),1));Button up=button(a,"↑");up.setTextSize(12);row.addView(up,new LinearLayout.LayoutParams(dp(a,48),dp(a,42)));Button dn=button(a,"↓");dn.setTextSize(12);row.addView(dn,new LinearLayout.LayoutParams(dp(a,48),dp(a,42)));up.setEnabled(ix>0);dn.setEnabled(ix<items.length-1);up.setOnClickListener(v->{swap(items,ix,ix-1);refresh[0].run();});dn.setOnClickListener(v->{swap(items,ix,ix+1);refresh[0].run();});list.addView(row);}};
+        refresh[0].run();Button verify=button(a,"Проверить хронологию");root.addView(verify);verify.setOnClickListener(v->{boolean ok=true;for(int i=0;i<items.length;i++)if(!items[i].equals(correct[round%3][i]))ok=false;if(ok)done.run();else android.widget.Toast.makeText(a,"Сравни даты и переставь события ещё раз",android.widget.Toast.LENGTH_SHORT).show();});
         return root;
     }
     private static void swap(String[] a,int i,int j){String t=a[i];a[i]=a[j];a[j]=t;}
