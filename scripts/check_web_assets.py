@@ -59,3 +59,48 @@ for index, script in enumerate(parser.scripts, start=1):
             raise SystemExit(f"JavaScript syntax check failed (script {index}):\n{result.stderr}")
 
 print(f"Web app checks passed: {len(parser.ids)} IDs, {len(parser.scripts)} script block(s), zoom enabled.")
+
+# Exercise the real question-bank declarations in Node, without needing a browser.
+start = source.find("const QB=")
+end = source.find("const olympiadCompetitions=", start)
+if start < 0 or end < 0:
+    raise SystemExit("Could not locate question-bank declarations for validation")
+bank_source = source[start:end]
+validation_js = "let grade=5;\\n" + bank_source + r'''
+const banks = [["tier", QB], ["grade", GRADE_BANK], ["tatar", TATAR_BANK]];
+const issues = [];
+let total = 0;
+for (const [bankName, bank] of banks) {
+  for (const [gradeKey, subjects] of Object.entries(bank)) {
+    for (const [subject, questions] of Object.entries(subjects)) {
+      for (let i=0; i<questions.length; i++) {
+        const q=questions[i]; total++;
+        if (!Array.isArray(q) || q.length<4 || q.length>5 || typeof q[0]!=="string" || !q[0].trim() ||
+            !Array.isArray(q[1]) || q[1].length!==4 || new Set(q[1]).size!==4 ||
+            !q[1].every(x=>typeof x==="string" && x.trim()) || !q[1].includes(q[2]) ||
+            !String(q[3]||"").trim() || (q.length===5 && !String(q[4]||"").trim())) {
+          issues.push(bankName+"/"+gradeKey+"/"+subject+" question "+(i+1));
+        }
+      }
+    }
+  }
+}
+for (let g=1; g<=11; g++) {
+  grade=g;
+  const subjects=gradeSubjects[g]||[];
+  if (!subjects.length) issues.push("No subjects configured for grade "+g);
+  for (const subject of subjects) {
+    const questions=qsFor(subject);
+    if (!Array.isArray(questions) || !questions.length) issues.push("No question bank for grade "+g+"/"+subject);
+  }
+}
+if (issues.length) { console.error(issues.join("\\n")); process.exit(1); }
+console.log("Question banks passed: "+total+" valid stored questions; coverage checked for grades 1–11.");
+'''
+with tempfile.NamedTemporaryFile("w", suffix=".js", encoding="utf-8") as temp:
+    temp.write(validation_js)
+    temp.flush()
+    result = subprocess.run(["node", temp.name], capture_output=True, text=True)
+    if result.returncode:
+        raise SystemExit("Question-bank validation failed:\\n" + result.stderr)
+    print(result.stdout.strip())
