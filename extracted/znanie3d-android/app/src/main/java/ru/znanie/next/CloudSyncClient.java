@@ -96,13 +96,31 @@ public final class CloudSyncClient {
     }
     public static void sendProgress(Context context, String student, int points, int lessons) {
         try {
+            JSONObject payload = new JSONObject().put("student", student).put("points", points).put("lessons", lessons);
+            enqueueEvent(context, "progress.snapshot", payload);
+        } catch (Exception ignored) { }
+    }
+
+    /** Queue a child learning event for the paired parent device. Payload must contain no secrets. */
+    public static void sendLearningEvent(Context context, String type, JSONObject payload) {
+        if (type == null || !type.matches("[a-z][a-z0-9_.-]{1,63}") || payload == null) return;
+        enqueueEvent(context, type, payload);
+    }
+
+    private static void enqueueEvent(Context context, String type, JSONObject payload) {
+        try {
             JSONObject event = new JSONObject()
                 .put("eventId", UUID.randomUUID().toString().replace("-", ""))
-                .put("type", "progress.snapshot")
-                .put("payload", new JSONObject().put("student", student).put("points", points).put("lessons", lessons));
+                .put("type", type)
+                .put("payload", payload);
             SharedPreferences p = prefs(context);
             JSONArray pending;
             try { pending = new JSONArray(p.getString("pending_events", "[]")); } catch (Exception e) { pending = new JSONArray(); }
+            if (pending.length() >= 100) {
+                JSONArray trimmed = new JSONArray();
+                for (int i = Math.max(0, pending.length() - 99); i < pending.length(); i++) trimmed.put(pending.get(i));
+                pending = trimmed;
+            }
             pending.put(event);
             p.edit().putString("pending_events", pending.toString()).apply();
             flushPending(context);
