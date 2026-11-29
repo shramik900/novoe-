@@ -228,7 +228,7 @@ public class MainActivity extends Activity {
         }
     }
     private void fgos() {
-        heading("Школьные предметы · 1 класс","Предметы начальной школы. Выбери направление, чтобы открыть обучающие карточки.");
+        heading("Школьные предметы · подборка","Небольшая локальная подборка заданий по разным предметам. Возраст и класс уточняются для каждого курса отдельно.");
         String[] subjects={"ОБЗР","ИЗО","Музыка","Технология","Экология","Математика","Химия","Информатика","Физика","Русский язык","География","Биология"};
         for(String subject:subjects) {
             int count=0;
@@ -245,14 +245,14 @@ public class MainActivity extends Activity {
         info.addView(label("Это начальная нативная подборка из проверяемых уникальных вопросов, а не обещание 1000 уникальных билетов. Содержание можно расширять по классам и темам.",12,MUTED,false));
     }
     private void cards() {
-        heading("Обучающие 3D-карточки","1 класс • "+selectedHomeSubject);
+        heading("Обучающие 3D-карточки · демо",selectedHomeSubject+" • демонстрационный экран");
         LinearLayout subjectCard=card();
         TextView art=label("🧊",36,GOLD,true); art.setGravity(Gravity.CENTER);
         subjectCard.addView(art,new LinearLayout.LayoutParams(-1,dp(66)));
         space(subjectCard,6);
         subjectCard.addView(label(selectedHomeSubject,19,TEXT,true));
         space(subjectCard,5);
-        subjectCard.addView(label("Здесь будут плитки-билеты с вопросами, подсказками и понятными объяснениями для программы 1 класса.",12,MUTED,false));
+        subjectCard.addView(label("Здесь будет каталог карточек с вопросами, подсказками и объяснениями. Полный каталог по классам появится после наполнения банка заданий.",12,MUTED,false));
         space(subjectCard,12);
         Button back=action("← Все предметы",PANEL2); back.setTextColor(TEXT); subjectCard.addView(back);
         back.setOnClickListener(v->render("home"));
