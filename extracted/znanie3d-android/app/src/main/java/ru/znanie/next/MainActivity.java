@@ -72,9 +72,10 @@ public class MainActivity extends Activity {
                 fileCallback = callback;
                 try { startActivityForResult(params.createIntent(), FILE_CHOOSER); }
                 catch (Exception e) {
+                    callback.onReceiveValue(null);
                     fileCallback = null;
                     Toast.makeText(MainActivity.this, "Не удалось открыть выбор файла", Toast.LENGTH_SHORT).show();
-                    return false;
+                    return true;
                 }
                 return true;
             }
@@ -161,7 +162,15 @@ public class MainActivity extends Activity {
         super.onActivityResult(requestCode, resultCode, data);
         if (requestCode == FILE_CHOOSER && fileCallback != null) {
             Uri[] result = null;
-            if (resultCode == RESULT_OK && data != null && data.getData() != null) result = new Uri[]{data.getData()};
+            if (resultCode == RESULT_OK && data != null) {
+                if (data.getClipData() != null) {
+                    android.content.ClipData clip = data.getClipData();
+                    result = new Uri[clip.getItemCount()];
+                    for (int i = 0; i < clip.getItemCount(); i++) result[i] = clip.getItemAt(i).getUri();
+                } else if (data.getData() != null) {
+                    result = new Uri[]{data.getData()};
+                }
+            }
             fileCallback.onReceiveValue(result);
             fileCallback = null;
         }
@@ -208,6 +217,19 @@ public class MainActivity extends Activity {
                 }
             });
         }
+    }
+
+    @Override protected void onPause() {
+        if (web != null) {
+            web.evaluateJavascript("if(typeof stopVideoPreview==='function')stopVideoPreview();if(typeof stopStudyTimer==='function')stopStudyTimer();", null);
+            web.onPause();
+        }
+        super.onPause();
+    }
+
+    @Override protected void onResume() {
+        super.onResume();
+        if (web != null) web.onResume();
     }
 
     @Override protected void onDestroy() {
