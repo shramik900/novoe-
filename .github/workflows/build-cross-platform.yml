@@ -21,6 +21,12 @@ jobs:
           node-version: 22
       - name: Validate source, manifest and inline JavaScript
         run: node extracted/znanie3d-desktop/scripts/smoke-check.mjs
+      - name: Install Chromium for UI audit
+        run: npx --yes playwright install --with-deps chromium
+      - name: Run screen, navigation and responsive UI audit
+        run: |
+          npm install --no-save playwright
+          node extracted/znanie3d-desktop/scripts/ui-audit.mjs
 
   android:
     name: Android debug APK
