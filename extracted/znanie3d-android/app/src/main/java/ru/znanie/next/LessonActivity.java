@@ -193,7 +193,8 @@ public final class LessonActivity extends Activity {
 
     private void openPractice() {
         if (algebraPractice) {
-            Intent i = new Intent(this, AlgebraBalanceActivity.class);
+            boolean graphTopic = topic.toLowerCase(java.util.Locale.ROOT).matches(".*(функц|график|координат).*");
+            Intent i = new Intent(this, graphTopic ? AlgebraGraphActivity.class : AlgebraBalanceActivity.class);
             i.putExtra("lesson_subject", subject);
             i.putExtra("lesson_topic", topic);
             i.putExtra("lesson_grade", grade);
