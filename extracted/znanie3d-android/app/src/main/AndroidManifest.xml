@@ -24,6 +24,11 @@
             android:label="Знайка — школьная программа"
             android:screenOrientation="unspecified" />
         <activity
+            android:name=".LessonActivity"
+            android:exported="false"
+            android:label="Знайка — урок"
+            android:screenOrientation="unspecified" />
+        <activity
             android:name=".GameWorldActivity"
             android:exported="false"
             android:label="Знайка — 3D-обучающие миры"
