@@ -199,8 +199,11 @@ public final class GameWorldActivity extends Activity {
         else{feedback.setText("Пока не так. "+t.explanation);feedback.setTextColor(0xffb35a45);}
         for(int i=0;i<choices.getChildCount();i++)choices.getChildAt(i).setEnabled(false);
         if(topicMechanic){
-            Button back=new Button(this);back.setText("Вернуться к уроку");back.setAllCaps(false);back.setTextColor(Color.WHITE);back.setBackground(bg(BLUE,15));
-            choices.addView(back,new LinearLayout.LayoutParams(-1,dp(48)));back.setOnClickListener(v->finish());
+            Button action=new Button(this);
+            action.setText(ok?"Вернуться к уроку":"Попробовать ещё раз");
+            action.setAllCaps(false);action.setTextColor(Color.WHITE);action.setBackground(bg(BLUE,15));
+            choices.addView(action,new LinearLayout.LayoutParams(-1,dp(48)));
+            action.setOnClickListener(v->{if(ok)finish();else showTask();});
             return;
         }
         Button next=new Button(this);next.setText(round==2?"Завершить уровень":"Следующее задание →");next.setAllCaps(false);next.setTextColor(Color.WHITE);next.setBackground(bg(BLUE,15));
