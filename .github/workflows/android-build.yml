@@ -4,7 +4,7 @@ on:
   push:
     branches: [main, feature/znayka-premium-redesign, feature/znayka-native-premium, feature/znayka-cloud-gateway, feature/znayka-module-port, feature/znayka-free-cloudflare-gateway, feature/znayka-school-subjects-olympiads-flow, feature/znayka-split-parent-app]
   pull_request:
-    branches: [main]
+    branches: [main, feature/znayka-school-subjects-olympiads-flow]
   workflow_dispatch:
 
 permissions:
@@ -35,6 +35,9 @@ jobs:
 
       - name: Build Android debug APK
         run: gradle --no-daemon -p extracted/znanie3d-android :app:assembleDebug :parent:assembleDebug -PznaykaGatewayUrl='${{ vars.ZNAYKA_GATEWAY_URL }}'
+
+      - name: Run Android lint
+        run: gradle --no-daemon -p extracted/znanie3d-android :app:lintDebug :parent:lintDebug -PznaykaGatewayUrl='${{ vars.ZNAYKA_GATEWAY_URL }}'
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
