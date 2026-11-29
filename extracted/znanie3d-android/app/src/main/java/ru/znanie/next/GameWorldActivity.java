@@ -34,6 +34,9 @@ public final class GameWorldActivity extends Activity {
     private SharedPreferences prefs;
     private boolean wordMode;
     private boolean mechanicCompleted=false;
+    private boolean topicMechanic=false;
+    private int mechanicRound=0;
+    private String mechanicTitle, mechanicInstruction;
     private StringBuilder builtWord=new StringBuilder();
 
     private static final class Task {
@@ -70,6 +73,10 @@ public final class GameWorldActivity extends Activity {
         mode=getIntent().getStringExtra("game"); if(mode==null)mode="science";
         lessonSubject=getIntent().getStringExtra("lesson_subject");
         lessonTopic=getIntent().getStringExtra("lesson_topic");
+        topicMechanic=getIntent().getBooleanExtra("topic_mechanic",false);
+        mechanicRound=Math.max(0,Math.min(2,getIntent().getIntExtra("mechanic_round",0)));
+        mechanicTitle=getIntent().getStringExtra("mechanic_title");
+        mechanicInstruction=getIntent().getStringExtra("mechanic_instruction");
         int requestedGrade=getIntent().getIntExtra("lesson_grade",0);
         int idx=indexOf(mode); if(idx<0)idx=1;
         prefs=getSharedPreferences("znayka_profile",MODE_PRIVATE);
@@ -105,13 +112,26 @@ public final class GameWorldActivity extends Activity {
         feedback=text("Выбери действие — модель отреагирует на твой ответ.",12,MUTED,false);feedback.setPadding(dp(4),dp(8),dp(4),dp(8));root.addView(feedback);
         showTask();
     }
-    private Task task(){return TASKS[indexOf(mode)][round%3];}
+    private Task task(){return TASKS[indexOf(mode)][(topicMechanic?mechanicRound:round)%3];}
     private void showTask(){
         if(round>=3){finishLevel();return;}
         Task t=task();
         score.setText("⭐ "+correct+"  •  Прогресс "+round+"/3");
         choices.removeAllViews();
-        if("science".equals(mode)||"biology".equals(mode)||"geography".equals(mode)||"history".equals(mode)||"informatics".equals(mode)){
+        if(topicMechanic && !wordMode){
+            mechanicCompleted=false;
+            prompt.setText(mechanicTitle==null?GameMechanicsPanel.prompt(mode,mechanicRound):mechanicTitle);
+            if(mechanicInstruction!=null){
+                TextView instruction=text(mechanicInstruction,13,INK,false);
+                instruction.setPadding(dp(6),dp(4),dp(6),dp(8));
+                choices.addView(instruction);
+            }
+            View mechanic=GameMechanicsPanel.create(this,mode,mechanicRound,grade,()->mechanicDone());
+            choices.addView(mechanic,new LinearLayout.LayoutParams(-1,-2));
+            feedback.setText("Практика привязана к теме: "+(lessonTopic==null?"":lessonTopic));
+            return;
+        }
+        if(!topicMechanic && ("science".equals(mode)||"biology".equals(mode)||"geography".equals(mode)||"history".equals(mode)||"informatics".equals(mode))){
             mechanicCompleted=false;
             prompt.setText(GameMechanicsPanel.prompt(mode,round));
             View mechanic=GameMechanicsPanel.create(this,mode,round,grade,()->mechanicDone());
@@ -147,6 +167,18 @@ public final class GameWorldActivity extends Activity {
         mechanicCompleted=true;
         correct++;
         prefs.edit().putInt("points",prefs.getInt("points",0)+10).apply();
+        if(topicMechanic){
+            score.setText("⭐ +10 баллов  •  Тема пройдена");
+            feedback.setText("✓ Практика по теме «"+lessonTopic+"» выполнена.");
+            feedback.setTextColor(0xff16865c);
+            choices.removeAllViews();
+            TextView done=text("Отличная работа! Ты выполнил именно ту практику, которая назначена этой теме.",15,INK,true);
+            choices.addView(done);
+            Button back=new Button(this);back.setText("Вернуться к уроку");back.setAllCaps(false);back.setTextColor(Color.WHITE);back.setBackground(bg(BLUE,15));
+            choices.addView(back,new LinearLayout.LayoutParams(-1,dp(48)));
+            back.setOnClickListener(v->finish());
+            return;
+        }
         score.setText("⭐ "+correct+"  •  Прогресс "+(round+1)+"/3");
         feedback.setText("✓ Отлично! Практическое задание выполнено. +10 баллов.");
         feedback.setTextColor(0xff16865c);
