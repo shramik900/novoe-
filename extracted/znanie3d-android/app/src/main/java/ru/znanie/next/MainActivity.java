@@ -44,6 +44,7 @@ public class MainActivity extends Activity {
     private String role = "student";
     private int taskCount;
     private boolean premiumEnabled;
+    private String quizSubject = "Математика";
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
@@ -217,24 +218,25 @@ public class MainActivity extends Activity {
         c.setOnClickListener(v->render(target));
     }
     private void quiz() {
-        heading("Быстрый вызов","Проверь себя — за правильный ответ начисляются баллы.");
-        LinearLayout c=card();
-        c.addView(label("МАТЕМАТИКА  •  УРОВЕНЬ 1",10,GOLD,true)); space(c,12);
-        c.addView(label("Сколько будет 7 × 8?",22,TEXT,true)); space(c,14);
-        String[] options={"54","56","64","48"};
+        String question="Сколько будет 7 × 8?";
+        String[] options={"54","56","64","48"}; String correct="56";
+        if("Русский язык".equals(quizSubject)){question="В каком слове на конце пишется мягкий знак?";options=new String[]{"стол","ночь","дом","сад"};correct="ночь";}
+        else if("Информатика".equals(quizSubject)){question="Сколько бит содержит один байт?";options=new String[]{"4","8","16","32"};correct="8";}
+        else if("Естествознание".equals(quizSubject)){question="При какой температуре вода замерзает при нормальном давлении?";options=new String[]{"0 °C","10 °C","50 °C","100 °C"};correct="0 °C";}
+        else if("Логика и мышление".equals(quizSubject)){question="Продолжи последовательность: 2, 4, 8, 16, ...";options=new String[]{"18","24","32","64"};correct="32";}
+        heading("Тренировочный раунд",quizSubject+" • за правильный ответ начисляется 10 баллов.");
+        LinearLayout c=card(); c.addView(label("ПОДГОТОВКА • "+quizSubject.toUpperCase(),10,GOLD,true)); space(c,12);
+        c.addView(label(question,20,TEXT,true)); space(c,14);
         for(String option:options) {
             Button b=action(option,Color.rgb(41,58,96)); b.setTextColor(TEXT);
             LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,dp(48)); p.bottomMargin=dp(8); c.addView(b,p);
             b.setOnClickListener(v->{
-                if("56".equals(option)) {
-                    points+=10; completed++; prefs.edit().putInt("points",points).putInt("completed",completed).apply();
-                    Toast.makeText(this,"Верно! +10 баллов",Toast.LENGTH_SHORT).show();
-                } else Toast.makeText(this,"Попробуй ещё раз. 7 × 8 = 56",Toast.LENGTH_SHORT).show();
+                if(correct.equals(option)) {points+=10;completed++;prefs.edit().putInt("points",points).putInt("completed",completed).apply();Toast.makeText(this,"Верно! +10 баллов",Toast.LENGTH_SHORT).show();}
+                else Toast.makeText(this,"Попробуй ещё раз. Правильный ответ: "+correct,Toast.LENGTH_SHORT).show();
                 render("progress");
             });
         }
-        space(page,8);
-        Button back=action("← К предметам",GOLD); back.setOnClickListener(v->render("learn")); page.addView(back);
+        space(page,8); Button back=action("← К предметам",GOLD); back.setOnClickListener(v->render("learn")); page.addView(back);
     }
     private void tutor() {
         heading("ИИ-помощник","Задай вопрос или найди учебные материалы в интернете.");
@@ -335,7 +337,7 @@ public class MainActivity extends Activity {
             LinearLayout c=card(); c.addView(label("ОЛИМПИАДНАЯ ПОДГОТОВКА",10,GOLD,true)); space(c,7);
             c.addView(label(subject,17,TEXT,true)); space(c,5); c.addView(label(desc[i],12,MUTED,false)); space(c,10);
             Button b=action("Тренировочный раунд  →",GOLD); c.addView(b);
-            b.setOnClickListener(v->{Toast.makeText(this,"Откроем тренировку: "+subject,Toast.LENGTH_SHORT).show();render("quiz");});
+            b.setOnClickListener(v->{quizSubject=subject;render("quiz");});
         }
         LinearLayout note=card(); note.addView(label("КАК УЧАСТВОВАТЬ В ОФИЦИАЛЬНЫХ ОЛИМПИАДАХ",14,TEXT,true)); space(note,6);
         note.addView(label("Сроки, правила и регистрация зависят от организатора и региона. Уточняй их у школы и на официальном сайте конкретной олимпиады.",12,MUTED,false));
