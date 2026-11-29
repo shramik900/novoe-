@@ -24,7 +24,35 @@ public final class CloudSyncClient {
     private static final String BASE_URL = BuildConfig.CLOUD_GATEWAY_URL;
     private static final ExecutorService IO_POOL = Executors.newSingleThreadExecutor();
     private static final Handler MAIN = new Handler(Looper.getMainLooper());
+    private static volatile Runnable realtimeListener;
+    private static volatile boolean pollInFlight;
+    private static long lastParentCursor;
     private static Context appContext;
+    private static final Runnable parentPoll = new Runnable() {
+        @Override public void run() {
+            if (appContext == null || !configured()) return;
+            if (pollInFlight) { MAIN.postDelayed(this, 2000); return; }
+            pollInFlight = true;
+            IO_POOL.execute(() -> {
+                try {
+                    String token = prefs(appContext).getString(key("parent", "token"), "");
+                    if (token.isEmpty()) return;
+                    JSONObject data = request("GET", "/v1/sync/events?after=" + lastParentCursor, token, null);
+                    JSONArray events = data.optJSONArray("events");
+                    if (events != null && events.length() > 0) {
+                        JSONObject last = events.optJSONObject(events.length() - 1);
+                        if (last != null) lastParentCursor = Math.max(lastParentCursor, last.optLong("id", lastParentCursor));
+                        Runnable listener = realtimeListener;
+                        if (listener != null) MAIN.post(listener);
+                    }
+                } catch (Exception ignored) {
+                } finally {
+                    pollInFlight = false;
+                    MAIN.postDelayed(this, 5000);
+                }
+            });
+        }
+    };
     private static final Runnable childRetry = new Runnable() {
         @Override public void run() {
             if (appContext == null) return;
@@ -69,11 +97,11 @@ public final class CloudSyncClient {
     }
 
     public static void ensureRegistered(Context context, String appRole) {
-        if (!configured() || !"student".equals(appRole)) return;
-        String role = "child";
+        if (!configured() || !("parent".equals(appRole) || "student".equals(appRole))) return;
+        String role = "parent".equals(appRole) ? "parent" : "child";
         SharedPreferences p = prefs(context);
         String token = p.getString(key(role, "token"), "");
-        if (!token.isEmpty()) { appContext = context.getApplicationContext(); flushPending(context); MAIN.removeCallbacks(childRetry); MAIN.postDelayed(childRetry, 30000); return; }
+        if (!token.isEmpty()) { if ("parent".equals(role)) connectRealtime(context, token); if ("child".equals(role)) { appContext = context.getApplicationContext(); flushPending(context); MAIN.removeCallbacks(childRetry); MAIN.postDelayed(childRetry, 30000); } return; }
         IO_POOL.execute(() -> {
             try {
                 String deviceId = p.getString(key(role, "device"), "");
@@ -85,13 +113,17 @@ public final class CloudSyncClient {
                 JSONObject result = request("POST", "/v1/devices/register", null, body);
                 String newToken = result.getString("deviceToken");
                 p.edit().putString(key(role, "token"), newToken).apply();
-                appContext = context.getApplicationContext(); flushPending(context); MAIN.removeCallbacks(childRetry); MAIN.postDelayed(childRetry, 30000);
+                if ("parent".equals(role)) connectRealtime(context, newToken); else { appContext = context.getApplicationContext(); flushPending(context); MAIN.removeCallbacks(childRetry); MAIN.postDelayed(childRetry, 30000); }
             } catch (Exception ignored) { }
         });
     }
 
     public static void createPairCode(Context context, Callback callback) {
         withToken(context, "child", "/v1/pair/create", "POST", new JSONObject(), callback);
+    }
+    public static void joinPair(Context context, String code, Callback callback) {
+        try { withToken(context, "parent", "/v1/pair/join", "POST", new JSONObject().put("code", code), callback); }
+        catch (Exception e) { callback.done(null, e.getMessage()); }
     }
     public static void sendProgress(Context context, String student, int points, int lessons) {
         try {
@@ -139,6 +171,10 @@ public final class CloudSyncClient {
             } catch (Exception ignored) { }
         });
     }
+    public static void setRealtimeListener(Runnable listener) { realtimeListener = listener; }
+    public static void loadEvents(Context context, Callback callback) {
+        withToken(context, "parent", "/v1/sync/events?after=0", "GET", null, callback);
+    }
     private static void withToken(Context context, String role, String path, String method, JSONObject body, Callback callback) {
         if (!configured()) { callback.done(null, "Сервер ещё не настроен"); return; }
         IO_POOL.execute(() -> {
@@ -149,5 +185,11 @@ public final class CloudSyncClient {
                 MAIN.post(() -> callback.done(data, null));
             } catch (Exception e) { MAIN.post(() -> callback.done(null, e.getMessage())); }
         });
+    }
+    private static void connectRealtime(Context context, String token) {
+        if (!configured()) return;
+        appContext = context.getApplicationContext();
+        MAIN.removeCallbacks(parentPoll);
+        MAIN.post(parentPoll);
     }
 }
