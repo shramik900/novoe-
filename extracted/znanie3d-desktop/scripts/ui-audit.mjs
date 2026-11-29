@@ -100,7 +100,7 @@ try {
       } catch(e) { out.screens.push('quiz interaction: '+e.message); }
       // Check generated lab controls too; these are built dynamically after the first page load.
       try {
-        for(const key of ['math','rus','phys','hist','eng','info']) {
+        for(const key of ['math','rus','phys','chem','hist','info']) {
           window.startQuiz(key,key);
           window.startInteractiveLab();
           for(const el of document.querySelectorAll('#interactiveLab [onclick]')) {
