@@ -298,6 +298,7 @@ public class MainActivity extends Activity {
         Learning3DView scene=new Learning3DView(this,selectedLearningGame);
         sceneCard.addView(scene,new LinearLayout.LayoutParams(-1,dp(250)));
         space(sceneCard,10);
+        final String gameInstruction=instruction;
         TextView state=label("Шаг "+(learningGameStep+1)+" • "+instruction,12,CYAN,true);
         sceneCard.addView(state);
         space(sceneCard,10);
@@ -308,8 +309,8 @@ public class MainActivity extends Activity {
         View gap=new View(this);controls.addView(gap,new LinearLayout.LayoutParams(dp(8),1));
         controls.addView(reset,new LinearLayout.LayoutParams(0,dp(48),1));
         sceneCard.addView(controls);
-        action.setOnClickListener(v->{learningGameStep++;scene.advance();state.setText("Шаг "+(learningGameStep+1)+" • "+instruction);if(learningGameStep>=4){state.setText("Отлично! Модель изучена. Повтори или выбери другой игровой мир.");points+=5;prefs.edit().putInt("points",points).apply();}});
-        reset.setOnClickListener(v->{learningGameStep=0;scene.reset();state.setText("Шаг 1 • "+instruction);});
+        action.setOnClickListener(v->{learningGameStep++;scene.advance();state.setText("Шаг "+(learningGameStep+1)+" • "+gameInstruction);if(learningGameStep>=4){state.setText("Отлично! Модель изучена. Повтори или выбери другой игровой мир.");points+=5;prefs.edit().putInt("points",points).apply();}});
+        reset.setOnClickListener(v->{learningGameStep=0;scene.reset();state.setText("Шаг 1 • "+gameInstruction);});
         LinearLayout tip=card();tip.addView(label("ПОДСКАЗКА",13,TEXT,true));space(tip,5);
         tip.addView(label("Это первая интерактивная версия игровых миров. Сложность и содержание пока не привязаны к полной базе тем 1–11 классов; следующий этап — отдельные уровни и проверенные задания для каждого класса.",12,MUTED,false));
         Button back=action("← Все обучающие игры",PANEL2);back.setTextColor(TEXT);page.addView(back);back.setOnClickListener(v->render("learn"));
