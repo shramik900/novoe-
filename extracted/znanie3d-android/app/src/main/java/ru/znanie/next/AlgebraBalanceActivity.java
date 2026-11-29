@@ -39,7 +39,7 @@ public class AlgebraBalanceActivity extends Activity {
         TextView title=new TextView(this);
         title.setText("⚖  Алгебраические весы");
         title.setTextColor(Color.rgb(31,48,78)); title.setTextSize(23); title.setGravity(Gravity.CENTER_VERTICAL);
-        title.setTypeface(null,1); root.addView(title);
+        title.setTypeface(null,android.graphics.Typeface.BOLD); root.addView(title);
         TextView intro=new TextView(this);
         intro.setText("Реши уравнение: перетащи −"+amount()+" сначала на одну чашу, затем на другую. Действие должно быть одинаковым!");
         intro.setTextColor(Color.rgb(91,108,137)); intro.setTextSize(14); intro.setPadding(0,dp(6),0,dp(8)); root.addView(intro);
