@@ -1,0 +1,8 @@
+name = "znayka-cloud-gateway"
+main = "src/index.js"
+compatibility_date = "2026-11-29"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "znayka-family"
+database_id = "8066f554-fb57-414a-a1f6-acf02c1f2c39"
