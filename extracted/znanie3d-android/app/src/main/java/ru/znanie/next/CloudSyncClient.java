@@ -65,7 +65,7 @@ public final class CloudSyncClient {
     }
 
     public static void ensureRegistered(Context context, String appRole) {
-        if (!configured()) return;
+        if (!configured() || !("parent".equals(appRole) || "student".equals(appRole))) return;
         String role = "parent".equals(appRole) ? "parent" : "child";
         SharedPreferences p = prefs(context);
         String token = p.getString(key(role, "token"), "");
