@@ -147,10 +147,10 @@ public class MainActivity extends Activity {
         LinearLayout entries = column();
         String[][] items = {
             {"⌂","Главная","home",""},
-            {"▤","Учебник ФГОС","fgos",""},
+            {"▤","Учебник ФГОС","fgos","fgos"},
             {"🎮","Обучающие карточки 3D","cards",""},
             {"▦","Предметы и тренажёры","learn",""},
-            {"🏆","Олимпиады","olympiads",""},
+            {"🏆","Олимпиады","olympiads","olymps"},
             {"📐","Школьная программа","programs",""},
             {"📝","Домашние задания","homework","tasks"},
             {"📒","Блокнот ошибок","notebook","notes"},
@@ -173,6 +173,8 @@ public class MainActivity extends Activity {
             String badgeText="";
             if("tasks".equals(item[3])) badgeText=String.valueOf(taskCount);
             if("notes".equals(item[3])) badgeText=String.valueOf(readNotes().length());
+            if("fgos".equals(item[3])) badgeText=String.valueOf(NativeContent.FGOS.length);
+            if("olymps".equals(item[3])) badgeText=String.valueOf(NativeContent.OLYMPIADS.length);
             if(!badgeText.isEmpty()) {
                 TextView badge=label(badgeText,11,GOLD,true);
                 badge.setGravity(Gravity.CENTER);
@@ -553,18 +555,22 @@ public class MainActivity extends Activity {
         info.addView(label("В этой сборке Premium-функции доступны в демонстрационном режиме. Оплата, подписка и серверная синхронизация пока не подключены.",12,MUTED,false));
     }
     private void olympiads() {
-        heading("Олимпиады и конкурсы","Тренируйся по направлениям. Здесь представлены учебные тренировки, а не регистрация на официальные соревнования.");
-        String[] names={"Математика","Русский язык","Информатика","Естествознание","Логика и мышление"};
-        String[] desc={"Числовые закономерности, задачи и геометрия","Орфография, грамматика и работа с текстом","Алгоритмы, логика и основы программирования","Природа, физика и окружающий мир","Нестандартные задачи и внимательность"};
-        for(int i=0;i<names.length;i++){
-            final String subject=names[i];
-            LinearLayout c=card(); c.addView(label("ОЛИМПИАДНАЯ ПОДГОТОВКА",10,GOLD,true)); space(c,7);
-            c.addView(label(subject,17,TEXT,true)); space(c,5); c.addView(label(desc[i],12,MUTED,false)); space(c,10);
-            Button b=action("Тренировочный раунд  →",GOLD); c.addView(b);
-            b.setOnClickListener(v->{quizSubject=subject;render("quiz");});
+        heading("Олимпиады и конкурсы","Каталог направлений из znanie-3d-modules. Названия и возрастные диапазоны — справочная подборка; сроки и официальный статус проверяй у организатора.");
+        for(String[] item:NativeContent.OLYMPIADS) {
+            LinearLayout c=card();
+            c.addView(label("ОЛИМПИАДНЫЙ КАТАЛОГ",10,GOLD,true)); space(c,6);
+            c.addView(label(item[0],17,TEXT,true)); space(c,4);
+            c.addView(label(item[1],12,MUTED,false)); space(c,10);
+            Button train=action("Тренироваться  →",GOLD); c.addView(train);
+            train.setOnClickListener(v->{nativeCardIndex=0;runNativeCards(null);});
         }
-        LinearLayout note=card(); note.addView(label("КАК УЧАСТВОВАТЬ В ОФИЦИАЛЬНЫХ ОЛИМПИАДАХ",14,TEXT,true)); space(note,6);
-        note.addView(label("Сроки, правила и регистрация зависят от организатора и региона. Уточняй их у школы и на официальном сайте конкретной олимпиады.",12,MUTED,false));
+        LinearLayout prep=card();
+        prep.addView(label("ПОДГОТОВКА ПО ПРЕДМЕТАМ",15,TEXT,true)); space(prep,7);
+        prep.addView(label("Математика • русский язык • физика • химия • биология • информатика • история • география • английский • татарский язык",12,MUTED,false));
+        space(prep,10);
+        Button subjects=action("Открыть тренажёры",CYAN); prep.addView(subjects); subjects.setOnClickListener(v->render("cards"));
+        LinearLayout note=card(); note.addView(label("ВАЖНО",14,TEXT,true)); space(note,6);
+        note.addView(label("Встроенные вопросы — тренировочные материалы, а не официальные варианты и не подтверждение регистрации. Не называем организации партнёрами и не обещаем участие без проверки правил и сроков.",12,MUTED,false));
     }
 
     private void programs() {
