@@ -1,6 +1,7 @@
 package ru.znanie.next;
 
-import android.app.Activity;\nimport android.content.Intent;
+import android.app.Activity;
+import android.content.Intent;
 import android.os.Bundle;
 import android.graphics.Canvas;
 import android.graphics.Color;
@@ -41,7 +42,8 @@ public class AlgebraBalanceActivity extends Activity {
         title.setText("⚖  Алгебраические весы"+(lessonTopic==null?"":"\\n"+lessonTopic));
         title.setTextColor(Color.rgb(31,48,78)); title.setTextSize(23); title.setGravity(Gravity.CENTER_VERTICAL);
         title.setTypeface(null,android.graphics.Typeface.BOLD); root.addView(title);
-        Button graphButton=new Button(this);graphButton.setText("Открыть интерактивный график функции");graphButton.setAllCaps(false);root.addView(graphButton,new LinearLayout.LayoutParams(-1,dp(46)));graphButton.setOnClickListener(v->startActivity(new Intent(this,AlgebraGraphActivity.class)));\n        TextView intro=new TextView(this);
+        Button graphButton=new Button(this);graphButton.setText("Открыть интерактивный график функции");graphButton.setAllCaps(false);root.addView(graphButton,new LinearLayout.LayoutParams(-1,dp(46)));graphButton.setOnClickListener(v->startActivity(new Intent(this,AlgebraGraphActivity.class)));
+        TextView intro=new TextView(this);
         intro.setText("Реши уравнение: перетащи −"+amount()+" сначала на одну чашу, затем на другую. Действие должно быть одинаковым!");
         intro.setTextColor(Color.rgb(91,108,137)); intro.setTextSize(14); intro.setPadding(0,dp(6),0,dp(8)); root.addView(intro);
         Algebra3DModelView model3d=new Algebra3DModelView(this);
