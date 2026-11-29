@@ -233,7 +233,7 @@ public class MainActivity extends Activity {
             LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,dp(48)); p.bottomMargin=dp(8); c.addView(b,p);
             b.setOnClickListener(v->{
                 if(correctAnswer.equals(option)) {points+=10;completed++;prefs.edit().putInt("points",points).putInt("completed",completed).apply();Toast.makeText(this,"Верно! +10 баллов",Toast.LENGTH_SHORT).show();}
-                else Toast.makeText(this,"Попробуй ещё раз. Правильный ответ: "+correct,Toast.LENGTH_SHORT).show();
+                else Toast.makeText(this,"Попробуй ещё раз. Правильный ответ: "+correctAnswer,Toast.LENGTH_SHORT).show();
                 render("progress");
             });
         }
