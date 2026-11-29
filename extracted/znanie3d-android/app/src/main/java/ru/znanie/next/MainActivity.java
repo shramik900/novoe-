@@ -24,7 +24,8 @@ import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
-import android.content.SharedPreferences;\nimport org.json.JSONArray;\nimport org.json.JSONObject;
+import android.content.SharedPreferences;
+import org.json.JSONArray;\nimport org.json.JSONObject;
 
 public class MainActivity extends Activity {
     private static final int BG = Color.rgb(9, 15, 32);
@@ -54,7 +55,8 @@ public class MainActivity extends Activity {
         student = prefs.getString("student", "Ученик");
         role = prefs.getString("role", "student");
         taskCount = prefs.getInt("task_count", 0);
-        premiumEnabled = prefs.getBoolean("student_premium", true);\n        CloudSyncClient.ensureRegistered(this, role);
+        premiumEnabled = prefs.getBoolean("student_premium", true);
+        CloudSyncClient.ensureRegistered(this, role);
         Window w = getWindow();
         w.setStatusBarColor(Color.rgb(9, 15, 32));
         w.setNavigationBarColor(Color.rgb(9, 15, 32));
@@ -116,7 +118,8 @@ public class MainActivity extends Activity {
         else if ("teacherClass".equals(screen)) teacherClass();
         else if ("premium".equals(screen)) premium();
         else if ("olympiads".equals(screen)) olympiads();
-        else if ("programs".equals(screen)) programs();\n        else if ("parent".equals(screen)) parentCabinet();
+        else if ("programs".equals(screen)) programs();
+        else if ("parent".equals(screen)) parentCabinet();
     }
     private View bottomBar() {
         LinearLayout nav = row(); nav.setGravity(Gravity.CENTER);
