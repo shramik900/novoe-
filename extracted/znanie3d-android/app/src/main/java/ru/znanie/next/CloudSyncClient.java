@@ -15,6 +15,7 @@ import java.net.HttpURLConnection;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.util.UUID;
+import java.util.Collections;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import io.socket.client.IO;
@@ -139,7 +140,7 @@ public final class CloudSyncClient {
     private static void connectRealtime(Context context, String token) {
         try {
             if (!configured() || socket != null && socket.connected()) return;
-            IO.Options options = IO.Options.builder().setAuth(new JSONObject().put("token", token)).setReconnection(true).build();
+            IO.Options options = IO.Options.builder().setAuth(Collections.singletonMap("token", token)).setReconnection(true).build();
             socket = IO.socket(BASE_URL, options);
             socket.on(Socket.EVENT_CONNECT, args -> {});
             socket.on("sync:events", args -> { Runnable listener = realtimeListener; if (listener != null) MAIN.post(listener); });
