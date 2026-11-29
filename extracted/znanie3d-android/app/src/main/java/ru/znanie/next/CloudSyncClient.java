@@ -24,7 +24,8 @@ public final class CloudSyncClient {
     private static final String BASE_URL = BuildConfig.CLOUD_GATEWAY_URL;
     private static final ExecutorService IO_POOL = Executors.newSingleThreadExecutor();
     private static final Handler MAIN = new Handler(Looper.getMainLooper());
-    private static Socket socket;\n    private static volatile Runnable realtimeListener;
+    private static Socket socket;
+    private static volatile Runnable realtimeListener;
     private CloudSyncClient() {}
 
     public interface Callback { void done(JSONObject data, String error); }
