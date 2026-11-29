@@ -20,6 +20,7 @@ public final class LessonActivity extends Activity {
     private String subject, topic;
     private LessonMechanicsCatalog.Profile mechanic;
     private boolean algebraPractice;
+    private LessonScene3DView sceneView;
 
     private int dp(float value) {
         return (int)(value * getResources().getDisplayMetrics().density + .5f);
@@ -99,6 +100,17 @@ public final class LessonActivity extends Activity {
         heading.setPadding(0, dp(8), 0, dp(8));
         content.addView(heading);
 
+        TextView sceneCaption = text("ЖИВАЯ 3D-МОДЕЛЬ УРОКА", 11, BLUE, true);
+        sceneCaption.setPadding(0, dp(8), 0, dp(5));
+        content.addView(sceneCaption);
+        sceneView = new LessonScene3DView(this, subject, topic);
+        LinearLayout.LayoutParams sceneParams = new LinearLayout.LayoutParams(-1, dp(232));
+        sceneParams.bottomMargin = dp(4);
+        content.addView(sceneView, sceneParams);
+        TextView sceneHint = text("Поверни модель пальцем и рассмотри её с разных сторон", 12, MUTED, false);
+        sceneHint.setPadding(dp(2), dp(3), 0, dp(7));
+        content.addView(sceneHint);
+
         LessonContentCatalog.Lesson lesson = LessonContentCatalog.get(grade, subject, topic);
         addSection(content, "ЦЕЛЬ УРОКА", lesson.objective);
         addSection(content, "ОБЪЯСНЕНИЕ", lesson.explanation);
@@ -137,6 +149,16 @@ public final class LessonActivity extends Activity {
         practice.setText(available ? "Открыть 3D-практику  →" : "3D-практика для этой темы готовится");
         footer.addView(practice, new LinearLayout.LayoutParams(-1, dp(52)));
         practice.setOnClickListener(v -> openPractice());
+    }
+
+    @Override protected void onPause() {
+        if (sceneView != null) sceneView.onPause();
+        super.onPause();
+    }
+
+    @Override protected void onResume() {
+        super.onResume();
+        if (sceneView != null) sceneView.onResume();
     }
 
     private void addSection(LinearLayout parent, String heading, String body) {
