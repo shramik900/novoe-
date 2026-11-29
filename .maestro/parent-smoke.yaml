@@ -1,0 +1,9 @@
+appId: ru.znanie.parent
+---
+- launchApp:
+    clearState: true
+- assertVisible: "ЗНАЙКА • РОДИТЕЛЯМ"
+- assertVisible: "Спокойствие за учёбу ребёнка"
+- assertVisible: "ПОДКЛЮЧЕНИЕ РЕБЁНКА"
+- assertVisible: "Подключить ребёнка"
+- assertVisible: "УЧЕБНЫЕ РЕЗУЛЬТАТЫ"
