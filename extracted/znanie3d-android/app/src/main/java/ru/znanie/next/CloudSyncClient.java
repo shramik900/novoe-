@@ -18,7 +18,7 @@ import java.util.UUID;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
-/** Offline-first REST outbox and lightweight parent polling for family sync. */
+/** Offline-first child event outbox for family sync. */
 public final class CloudSyncClient {
     // Set -PznaykaGatewayUrl=https://YOUR-WORKER.workers.dev when building.
     private static final String BASE_URL = BuildConfig.CLOUD_GATEWAY_URL;
@@ -100,7 +100,7 @@ public final class CloudSyncClient {
         } catch (Exception ignored) { }
     }
 
-    /** Queue a child learning event for the paired parent device. Payload must contain no secrets. */
+    /** Queue a child learning event for the paired family account. Payload must contain no secrets. */
     public static void sendLearningEvent(Context context, String type, JSONObject payload) {
         if (type == null || !type.matches("[a-z][a-z0-9_.-]{1,63}") || payload == null) return;
         enqueueEvent(context, type, payload);
