@@ -34,15 +34,9 @@ public class PrimaryLessonPackTest {
     }
 
     @Test
-    public void genericMathFallbackDoesNotInventUnrelatedWorkedExample() {
-        LessonContentCatalog.Lesson lesson = LessonContentCatalog.get(
-            1, "Математика", "Основные понятия и безопасная работа");
-        assertNotNull(lesson);
-        assertFalse("Fallback must not show an unrelated a=6, b=3 example",
-            lesson.workedExample.contains("a=6") || lesson.workedExample.contains("6+3=9"));
-        assertTrue("Fallback must disclose that topic-specific content is not ready",
-            (lesson.objective + " " + lesson.explanation + " " + lesson.workedExample)
-                .toLowerCase().contains("не подготов"));
+    public void unsupportedMathTopicDoesNotReceivePlaceholderLesson() {
+        assertNull("Unsupported topic must not receive generic or placeholder lesson text",
+            LessonContentCatalog.get(1, "Математика", "Основные понятия и безопасная работа"));
     }
 
     @Test
