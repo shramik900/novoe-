@@ -400,7 +400,8 @@ input:focus,textarea:focus,select:focus{outline:2px solid #67e8f977;border-color
 @media(min-width:650px){main{padding-top:22px}.hero{padding:30px}.grid{gap:14px}.tile{min-height:145px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;scroll-behavior:auto!important;transition:none!important}}
 
-</style></head><body>
+</style><link rel="stylesheet" href="world3d.css">
+</head><body>
 <header><div class="header-left"><button class="menu-open" onclick="toggleDrawer(true)">☰</button><div class="brand">🌟 ЗНАЙКА</div></div><div class="wallet">🪙 <b id="coins">100</b></div></header><div class="drawer-shade" onclick="toggleDrawer(false)"></div><aside class="side-drawer"><div class="drawer-brand">🌟 ЗНАНИЕ <span>3D</span></div><button class="drawer-link" onclick="drawerGo('home')"><i>🏠</i>Главная</button><button class="drawer-link" onclick="drawerGo('school')"><i>🏫</i>Школа</button><button class="drawer-link" onclick="drawerGo('classes')"><i>🎓</i>Классы</button><button class="drawer-link" onclick="drawerGo('olymp')"><i>🏆</i>Олимпиады</button><button class="drawer-link" onclick="drawerGo('exams')"><i>📝</i>Экзамены</button><button class="drawer-link" onclick="drawerGo('games')"><i>🎮</i>Игры</button><button class="drawer-link" onclick="drawerGo('errors')"><i>🧠</i>Работа над ошибками</button><button class="drawer-link" onclick="drawerGo('notebook')"><i>📒</i>Блокнот</button><button class="drawer-link" onclick="drawerGo('settings')"><i>⚙️</i>Настройки</button><button class="drawer-link" onclick="drawerGo('parent')"><i>👨‍👩‍👧</i>Родительский кабинет</button></aside>
 <main>
 <section id="home" class="screen active">
@@ -1517,4 +1518,5 @@ function stopVideoPreview(){
 window.addEventListener('beforeunload',stopVideoPreview);
 applyChildTiles();
 
-</script></body></html>
+</script><script src="world3d.js"></script>
+</body></html>
