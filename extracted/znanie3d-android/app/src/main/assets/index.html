@@ -1286,6 +1286,7 @@ function saveVoiceSettings(){put('voiceEnabled',$('voiceEnabled').checked);put('
 function saveLearningSettings(){sessionLimit=Number($('sessionLength').value)||20;put('sessionLimit',sessionLimit);$('learningStatus').textContent=`Сохранено: ${sessionLimit} вопросов за занятие.`;}
 function shuffledCopy(arr){const a=arr.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
 function questionDraftKey(){return 'questionDraft_'+grade+'_'+currentSubject+'_'+String(lastSubject||'session').replace(/[^a-zA-Z0-9а-яА-Я_-]/g,'_')+'_'+qi;}
+function clearQuestionSessionDrafts(){const prefix='questionDraft_'+grade+'_'+currentSubject+'_'+String(lastSubject||'session').replace(/[^a-zA-Z0-9а-яА-Я_-]/g,'_')+'_';for(let i=localStorage.length-1;i>=0;i--){const key=localStorage.key(i);if(key&&key.startsWith(prefix))localStorage.removeItem(key);}}
 function questionInkKey(){return questionDraftKey()+'_ink';}
 let questionInkMode='pen';
 function setQuestionInkMode(mode){questionInkMode=mode==='erase'?'erase':'pen';$('inkPenBtn')?.classList.toggle('active',questionInkMode==='pen');$('inkEraserBtn')?.classList.toggle('active',questionInkMode==='erase');const canvas=$('questionInk');if(canvas)canvas.style.cursor=questionInkMode==='erase'?'cell':'crosshair';}
@@ -1651,7 +1652,7 @@ function applyChildTiles(){
 const originalShow = show;
 show = function(id){
  const settings=childTileSettings();
- if(id!=='quiz'&&$('quiz')&&$('quiz').classList.contains('active')){put(questionDraftKey(),'');put(questionInkKey(),[]);$('questionDraft').value='';clearQuestionInk();$('questionDraftModal')?.classList.remove('open');$('draftReopen')?.classList.remove('visible');document.body.style.overflow='';}
+ if(id!=='quiz'&&$('quiz')&&$('quiz').classList.contains('active')){$('questionDraft').value='';clearQuestionInk();clearQuestionSessionDrafts();$('questionDraftModal')?.classList.remove('open');$('draftReopen')?.classList.remove('visible');document.body.style.overflow='';}
  // Родительский режим фиксирован: навигация ребёнка не может вывести из него.
  if(parentUnlocked && id!=='parent' && id!=='chat') id='parent';
  if(id==='parent' && !parentUnlocked){
