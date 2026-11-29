@@ -57,6 +57,7 @@ jobs:
             adb install extracted/znanie3d-android/parent/build/outputs/apk/debug/parent-debug.apk
             maestro test .maestro/child-smoke.yaml
             maestro test .maestro/parent-smoke.yaml
+            maestro test .maestro/chemistry-lab-smoke.yaml
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
