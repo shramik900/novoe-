@@ -1,0 +1,15 @@
+appId: ru.znanie.next
+---
+- launchApp:
+    clearState: true
+- tapOn: "☰"
+- tapOn: "Школьная программа"
+- assertVisible: "Школьная программа"
+- assertVisible: "Класс 1"
+- assertVisible: "Математика"
+- tapOn: "7"
+- assertVisible: "Класс 7"
+- assertVisible: "Алгебра"
+- assertVisible: "Физика"
+- tapOn: "Открыть темы"
+- assertVisible: "Линейные уравнения"
