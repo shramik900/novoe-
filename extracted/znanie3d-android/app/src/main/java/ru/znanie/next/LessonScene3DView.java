@@ -118,9 +118,18 @@ public final class LessonScene3DView extends GLSurfaceView {
             float bob=(float)Math.sin(elapsed/850.0)*0.07f;
             float[] color=mainColor();
             drawSphere(0f,bob,0f,1.12f,rotationX,rotationY,color);
-            drawSphere(-1.25f,0.38f,0.12f,0.24f,rotationX*0.4f,rotationY*1.4f,new float[]{1f,0.66f,0.28f,1f});
-            drawSphere(1.20f,-0.36f,0.20f,0.19f,rotationX,rotationY*1.2f,new float[]{0.36f,0.82f,0.72f,1f});
-            drawSphere(0.12f,1.25f,-0.25f,0.14f,rotationX,rotationY,new float[]{0.96f,0.48f,0.62f,1f});
+            float phase=(float)(elapsed/950.0);
+            if(subject.contains("биолог")) {
+                // Cell-like composition: nucleus and organelles move within the cell volume.
+                drawSphere((float)Math.cos(phase)*0.48f,0.22f+(float)Math.sin(phase*1.3f)*0.22f,0.45f,0.23f,rotationX,rotationY,new float[]{1f,0.66f,0.28f,1f});
+                drawSphere((float)Math.cos(phase+2.1f)*0.62f,-0.30f,0.18f,0.18f,rotationX,rotationY,new float[]{0.36f,0.82f,0.72f,1f});
+                drawSphere((float)Math.cos(phase+4.2f)*0.40f,0.48f,-0.30f,0.14f,rotationX,rotationY,new float[]{0.96f,0.48f,0.62f,1f});
+            } else {
+                // Floating 3D markers orbit the main object at different depths.
+                drawSphere((float)Math.cos(phase)*1.48f,0.36f,(float)Math.sin(phase)*0.58f,0.22f,rotationX*0.4f,rotationY*1.4f,new float[]{1f,0.66f,0.28f,1f});
+                drawSphere((float)Math.cos(phase+2.1f)*1.40f,-0.36f,(float)Math.sin(phase+2.1f)*0.62f,0.19f,rotationX,rotationY*1.2f,new float[]{0.36f,0.82f,0.72f,1f});
+                drawSphere((float)Math.cos(phase+4.2f)*1.52f,0.08f,(float)Math.sin(phase+4.2f)*0.48f,0.14f,rotationX,rotationY,new float[]{0.96f,0.48f,0.62f,1f});
+            }
         }
         private float[] mainColor(){
             if(subject.contains("биолог")) return new float[]{0.32f,0.72f,0.58f,1f};
@@ -129,6 +138,8 @@ public final class LessonScene3DView extends GLSurfaceView {
             if(subject.contains("истор")) return new float[]{0.75f,0.52f,0.32f,1f};
             if(subject.contains("математ")||subject.contains("алгеб")) return new float[]{0.46f,0.48f,0.88f,1f};
             if(subject.contains("татар")) return new float[]{0.22f,0.62f,0.50f,1f};
+            if(subject.contains("литератур")) return new float[]{0.72f,0.36f,0.55f,1f};
+            if(subject.contains("информ")) return new float[]{0.22f,0.68f,0.70f,1f};
             return new float[]{0.48f,0.56f,0.86f,1f};
         }
         private void drawSphere(float x,float y,float z,float scale,float rx,float ry,float[] color){
