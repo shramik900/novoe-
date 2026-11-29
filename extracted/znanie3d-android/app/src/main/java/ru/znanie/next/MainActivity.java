@@ -49,6 +49,7 @@ public class MainActivity extends Activity {
     private int taskCount;
     private boolean premiumEnabled;
     private String quizSubject = "Математика";
+    private String selectedHomeSubject = "Математика";
     private int nativeCardIndex = 0;
 
     @Override public void onCreate(Bundle state) {
@@ -148,7 +149,7 @@ public class MainActivity extends Activity {
         LinearLayout entries = column();
         String[][] items = {
             {"⌂","Главная","home",""},
-            {"▤","Учебник ФГОС","fgos","fgos"},
+            {"▤","Школьные предметы","fgos","fgos"},
             {"🎮","Обучающие карточки 3D","cards",""},
             {"▦","Предметы и тренажёры","learn",""},
             {"🏆","Олимпиады","olympiads","olymps"},
@@ -227,7 +228,7 @@ public class MainActivity extends Activity {
         }
     }
     private void fgos() {
-        heading("Учебник ФГОС","Подборка заданий с подсказками и объяснениями. Материалы можно проходить офлайн.");
+        heading("Школьные предметы · 1 класс","Предметы начальной школы. Выбери направление, чтобы открыть обучающие карточки.");
         String[] subjects={"ОБЗР","ИЗО","Музыка","Технология","Экология","Математика","Химия","Информатика","Физика","Русский язык","География","Биология"};
         for(String subject:subjects) {
             int count=0;
@@ -244,19 +245,20 @@ public class MainActivity extends Activity {
         info.addView(label("Это начальная нативная подборка из проверяемых уникальных вопросов, а не обещание 1000 уникальных билетов. Содержание можно расширять по классам и темам.",12,MUTED,false));
     }
     private void cards() {
-        heading("Обучающие карточки 3D","Карточки с вопросом, подсказкой и разбором ответа.");
-        LinearLayout c=card();
-        c.addView(label("ТРЕНАЖЁР ЗНАЙКИ",10,CYAN,true)); space(c,8);
-        c.addView(label("Выбери предмет — пройди серию заданий и сохрани сложные вопросы в блокнот ошибок.",13,MUTED,false));
-        space(c,12);
-        Button start=action("Начать смешанную тренировку  →",GOLD); c.addView(start);
-        start.setOnClickListener(v->{nativeCardIndex=0;runNativeCards(null);});
-        space(page,4);
-        for(String subject:new String[]{"Математика","Русский язык","Информатика","ОБЗР","Экология","Физика"}) {
-            Button b=action(subject,PANEL2); b.setTextColor(TEXT);
-            LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,dp(46)); p.bottomMargin=dp(8); page.addView(b,p);
-            b.setOnClickListener(v->{nativeCardIndex=0;runNativeCards(subject);});
-        }
+        heading("Обучающие 3D-карточки","1 класс • "+selectedHomeSubject);
+        LinearLayout subjectCard=card();
+        TextView art=label("🧊",36,GOLD,true); art.setGravity(Gravity.CENTER);
+        subjectCard.addView(art,new LinearLayout.LayoutParams(-1,dp(66)));
+        space(subjectCard,6);
+        subjectCard.addView(label(selectedHomeSubject,19,TEXT,true));
+        space(subjectCard,5);
+        subjectCard.addView(label("Здесь будут плитки-билеты с вопросами, подсказками и понятными объяснениями для программы 1 класса.",12,MUTED,false));
+        space(subjectCard,12);
+        Button back=action("← Все предметы",PANEL2); back.setTextColor(TEXT); subjectCard.addView(back);
+        back.setOnClickListener(v->render("home"));
+        LinearLayout info=card();
+        info.addView(label("ПОДГОТОВКА БАНКА ЗАДАНИЙ",12,GOLD,true)); space(info,6);
+        info.addView(label("Пока в приложении нет достаточного проверенного набора заданий именно для 1 класса по этому предмету. Я не показываю вопросы старших классов вместо детской программы. Плитки появятся после наполнения и проверки.",12,MUTED,false));
     }
     private void runNativeCards(String subject) {
         java.util.ArrayList<NativeContent.Question> deck=new java.util.ArrayList<>();
