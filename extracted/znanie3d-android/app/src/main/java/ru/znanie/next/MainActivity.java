@@ -276,6 +276,8 @@ public class MainActivity extends Activity {
             lab.setTextColor(Color.rgb(42,112,166)); c.addView(lab);
             lab.setOnClickListener(v->render("chemistryLab")); space(c,8);
         }
+        c.addView(new SubjectAnimationView(this,q.subject),new LinearLayout.LayoutParams(-1,dp(112)));
+        space(c,10);
         c.addView(label("ВОПРОС",10,GOLD,true)); space(c,10);
         c.addView(label(q.question,19,TEXT,true)); space(c,12);
         TextView hint=label("💡 Подсказка: "+q.hint,12,CYAN,false);
@@ -449,6 +451,106 @@ public class MainActivity extends Activity {
         c.setOnClickListener(v->{quizSubject=name;render(target);});
     }
 
+
+    /**
+     * Lightweight native Android visual that gives each subject a moving,
+     * subject-specific illustration. It is decorative and never changes answers.
+     */
+    private static class SubjectAnimationView extends View {
+        private final android.graphics.Paint p=new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
+        private final String subject;
+        private android.animation.ValueAnimator animator;
+        private float phase=0f;
+        SubjectAnimationView(Context context,String subject) {
+            super(context);
+            this.subject=subject==null?"":subject.toLowerCase(java.util.Locale.ROOT);
+            setContentDescription("Анимированная иллюстрация: "+subject);
+            setBackground(new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,
+                new int[]{Color.rgb(235,244,255),Color.rgb(246,239,255)}));
+        }
+        @Override protected void onAttachedToWindow() {
+            super.onAttachedToWindow();
+            animator=android.animation.ValueAnimator.ofFloat(0f,(float)(Math.PI*2));
+            animator.setDuration(2600); animator.setRepeatCount(android.animation.ValueAnimator.INFINITE);
+            animator.setInterpolator(new android.view.animation.LinearInterpolator());
+            animator.addUpdateListener(a->{phase=(Float)a.getAnimatedValue();invalidate();});
+            animator.start();
+        }
+        @Override protected void onDetachedFromWindow() {
+            if(animator!=null){animator.cancel();animator=null;}
+            super.onDetachedFromWindow();
+        }
+        private void fill(android.graphics.Canvas c,int color){p.setColor(color);p.setStyle(android.graphics.Paint.Style.FILL);}
+        private void text(android.graphics.Canvas c,String value,float x,float y,float size,int color){
+            fill(c,color);p.setTextSize(size);p.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);c.drawText(value,x,y,p);
+        }
+        @Override protected void onDraw(android.graphics.Canvas c) {
+            super.onDraw(c);
+            float w=getWidth(),h=getHeight(),cx=w*.5f,cy=h*.54f;
+            float bob=(float)Math.sin(phase)*5f;
+            int blue=Color.rgb(82,139,220),purple=Color.rgb(147,112,210),teal=Color.rgb(59,166,171);
+            p.setStyle(android.graphics.Paint.Style.STROKE);p.setStrokeWidth(2.5f);
+            p.setColor(Color.argb(65,90,120,180));
+            c.drawRoundRect(2,2,w-2,h-2,18,18,p);
+            p.setStyle(android.graphics.Paint.Style.FILL);
+            if(subject.contains("математ")) {
+                text(c,"МАТЕМАТИКА",16,23,10,blue);
+                p.setColor(blue);p.setStrokeWidth(3);p.setStyle(android.graphics.Paint.Style.STROKE);
+                c.drawCircle(cx,cy+bob,25,p);c.drawLine(cx-48,cy+22,cx+48,cy-22,p);
+                text(c,"＋",cx-9,cy-30+bob,22,purple);text(c,"×",cx+42,cy+25,17,teal);
+                for(int i=0;i<5;i++){float x=cx-64+i*32;c.drawCircle(x,cy+35+(float)Math.sin(phase+i)*4,3,paintColor(teal));}
+            } else if(subject.contains("рус")||subject.contains("татар")||subject.contains("литератур")||subject.contains("язык")) {
+                text(c,subject.contains("татар")?"ТАТАР ТЕЛЕ":"ЯЗЫК И ЛИТЕРАТУРА",16,23,10,purple);
+                String[] letters=subject.contains("татар")?new String[]{"Ә","Ү","Җ","Ң"}:new String[]{"А","Б","В","Я"};
+                for(int i=0;i<4;i++){float x=cx-54+i*36;float y=cy+10+(float)Math.sin(phase+i*.8f)*8;
+                    p.setColor(Color.argb(35,147,112,210));c.drawRoundRect(x-14,y-25,x+14,y+13,8,8,p);
+                    text(c,letters[i],x-9,y+5,19,purple);}
+            } else if(subject.contains("физ")) {
+                text(c,"ФИЗИКА",16,23,10,blue);
+                p.setColor(blue);p.setStrokeWidth(3);p.setStyle(android.graphics.Paint.Style.STROKE);
+                android.graphics.Path wave=new android.graphics.Path();
+                for(int i=0;i<=100;i++){float x=16+i*(w-32)/100f;float y=cy+(float)Math.sin(i*.14+phase)*23;
+                    if(i==0)wave.moveTo(x,y);else wave.lineTo(x,y);}
+                c.drawPath(wave,p);p.setStyle(android.graphics.Paint.Style.FILL);
+                c.drawCircle(cx+(float)Math.cos(phase)*48,cy+(float)Math.sin(phase)*22,7,paintColor(teal));
+            } else if(subject.contains("хими")) {
+                text(c,"ХИМИЯ • МОЛЕКУЛЫ",16,23,10,teal);
+                float[][] pts={{cx-32,cy},{cx,cy-17},{cx+32,cy+3},{cx+8,cy+28}};
+                p.setColor(teal);p.setStrokeWidth(4);p.setStyle(android.graphics.Paint.Style.STROKE);
+                for(int i=0;i<pts.length-1;i++)c.drawLine(pts[i][0],pts[i][1],pts[i+1][0],pts[i+1][1],p);
+                p.setStyle(android.graphics.Paint.Style.FILL);
+                for(int i=0;i<pts.length;i++){float r=8+(float)Math.sin(phase+i)*2;c.drawCircle(pts[i][0],pts[i][1],r,paintColor(i%2==0?blue:purple));}
+                for(int i=0;i<7;i++){float x=cx+70+(float)Math.sin(phase+i)*7;float y=cy-20+i*7;c.drawCircle(x,y,2.5f,paintColor(teal));}
+            } else if(subject.contains("информ")) {
+                text(c,"ИНФОРМАТИКА • 0 / 1",16,23,10,blue);
+                for(int i=0;i<8;i++){float x=cx-76+i*22;float y=cy+(float)Math.sin(phase+i*.6f)*12;
+                    p.setColor(Color.argb(35,82,139,220));c.drawRoundRect(x-8,y-18,x+8,y+18,5,5,p);
+                    text(c,(i+(int)(phase*2))%2==0?"1":"0",x-4,y+5,12,blue);}
+            } else if(subject.contains("истор")) {
+                text(c,"ИСТОРИЯ • ЛЕНТА ВРЕМЕНИ",16,23,10,purple);
+                p.setColor(purple);p.setStrokeWidth(3);c.drawLine(cx-75,cy,cx+75,cy,p);
+                for(int i=0;i<4;i++){float x=cx-66+i*44;float y=cy+(float)Math.sin(phase+i)*5;
+                    c.drawCircle(x,y,7,paintColor(i%2==0?purple:blue));text(c,String.valueOf(i+1),x-3,y-14,10,purple);}
+            } else if(subject.contains("географ")||subject.contains("биолог")||subject.contains("эколог")||subject.contains("естеств")) {
+                text(c,"МИР ВОКРУГ НАС",16,23,10,teal);
+                p.setColor(Color.rgb(118,190,154));c.drawCircle(cx,cy+bob,27,p);
+                p.setColor(Color.rgb(85,150,210));c.drawOval(cx-27,cy-10+bob,cx+27,cy+10+bob,p);
+                p.setColor(Color.rgb(225,185,104));c.drawCircle(cx+55,cy-18,8,p);
+                for(int i=0;i<5;i++)c.drawCircle(cx-70+i*28,cy+36+(float)Math.sin(phase+i)*4,3,paintColor(teal));
+            } else if(subject.contains("музык")) {
+                text(c,"МУЗЫКА",16,23,10,purple);
+                text(c,"♪",cx-45,cy+17+bob,42,purple);text(c,"♫",cx+4,cy+7-bob,34,blue);
+                p.setColor(teal);c.drawLine(cx-75,cy+26,cx+75,cy+26,p);
+            } else {
+                text(c,subject.isEmpty()?"ЗНАЙКА":subject.toUpperCase(java.util.Locale.ROOT),16,23,10,blue);
+                p.setColor(blue);c.drawCircle(cx,cy+bob,22,p);
+                text(c,"✦",cx-10,cy+9+bob,24,Color.WHITE);
+                for(int i=0;i<6;i++)c.drawCircle(cx+(float)Math.cos(phase+i)*55,cy+(float)Math.sin(phase+i)*24,3,paintColor(purple));
+            }
+        }
+        private int paintColor(int color){p.setStyle(android.graphics.Paint.Style.FILL);p.setColor(color);return color;}
+    }
+
     private void animateTicket(View view) {
         view.setAlpha(0f); view.setTranslationY(dp(18));
         view.animate().alpha(1f).translationY(0f).setDuration(420)
@@ -581,6 +683,7 @@ public class MainActivity extends Activity {
             lab.setTextColor(Color.rgb(42,112,166)); c.addView(lab);
             lab.setOnClickListener(v->render("chemistryLab"));
         }
+        c.addView(new SubjectAnimationView(this,quizSubject),new LinearLayout.LayoutParams(-1,dp(112)));
         space(c,12);
         c.addView(label(question,20,TEXT,true)); space(c,14);
         for(String option:options) {
