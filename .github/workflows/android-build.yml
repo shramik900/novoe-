@@ -2,7 +2,7 @@ name: Android build and APK
 
 on:
   push:
-    branches: [main, feature/znayka-premium-redesign, feature/znayka-native-premium, feature/znayka-cloud-gateway, feature/znayka-module-port, feature/znayka-free-cloudflare-gateway]
+    branches: [main, feature/znayka-premium-redesign, feature/znayka-native-premium, feature/znayka-cloud-gateway, feature/znayka-module-port, feature/znayka-free-cloudflare-gateway, feature/znayka-yandex-cloud-gateway]
   pull_request:
     branches: [main]
   workflow_dispatch:
