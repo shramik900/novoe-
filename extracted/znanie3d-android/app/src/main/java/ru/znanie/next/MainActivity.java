@@ -171,7 +171,7 @@ public class MainActivity extends Activity {
         space(online,5); online.addView(label(isOnline()?"Сетевые функции доступны.":"Проверь Wi‑Fi или мобильную сеть.",12,MUTED,false));
     }
     private View statBox(String value,String caption) {
-        LinearLayout s=column(); s.setGravity(Gravity.CENTER); s.setBackground(shape(Color.rgb(255,255,255,35),15,0));
+        LinearLayout s=column(); s.setGravity(Gravity.CENTER); s.setBackground(shape(Color.argb(35,255,255,255),15,0));
         s.addView(label(value,19,Color.WHITE,true)); s.addView(label(caption,10,Color.rgb(230,235,255),false)); return s;
     }
     private void feature(String icon,String title,String desc,String target) {
