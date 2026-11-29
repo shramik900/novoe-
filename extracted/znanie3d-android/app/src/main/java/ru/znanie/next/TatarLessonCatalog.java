@@ -19,6 +19,10 @@ public final class TatarLessonCatalog {
             LessonContentCatalog.Lesson gradeTwo = TatarGradeTwoCatalog.get(subject, topic, variant);
             if (gradeTwo != null) return gradeTwo;
         }
+        if (grade == 3 && (state || TatarProgramProfile.NATIVE_RUSSIAN.equals(variant))) {
+            LessonContentCatalog.Lesson gradeThree = TatarGradeThreeCatalog.get(subject, topic, variant);
+            if (gradeThree != null) return gradeThree;
+        }
         if (nativeTatar) {
             LessonContentCatalog.Lesson imported = TatarCourseCatalog.get(grade, subject, topic);
             if (imported != null) return imported;
