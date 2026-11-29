@@ -35,7 +35,7 @@ try {
           window.show(id);
           await new Promise(resolve => requestAnimationFrame(()=>requestAnimationFrame(resolve)));
           const active = document.querySelectorAll('.screen.active');
-          if (active.length!==1 || active[0].id!==id) out.screens.push(id+': wrong active screen');
+          if (active.length!==1 || active[0].id!==id) out.screens.push(id+': wrong active screen; active='+[...active].map(x=>x.id).join(','));
           const main = document.getElementById(id);
           if (!main) out.screens.push(id+': missing element');
           else {
