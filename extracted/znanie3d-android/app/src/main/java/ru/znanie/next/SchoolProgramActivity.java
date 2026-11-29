@@ -63,25 +63,30 @@ public final class SchoolProgramActivity extends Activity {
     }
     private void renderSubjects(){
         page.removeAllViews();header.setText("Класс "+grade+" • темы и уроки только этого класса");
+        String tatarVariant = prefs.getString(TatarProgramProfile.KEY, TatarProgramProfile.NATIVE_RUSSIAN);
         for(String subject:CurriculumCatalog.subjects(grade)){
-            String[] topics=CurriculumCatalog.topics(grade,subject);
+            boolean isTatar = subject.toLowerCase(java.util.Locale.ROOT).contains("татар");
+            String displaySubject = isTatar ? TatarProgramProfile.displaySubject(subject, tatarVariant) : subject;
+            String[] topics = isTatar
+                    ? TatarLessonCatalog.topicTitles(grade, subject, tatarVariant)
+                    : CurriculumCatalog.topics(grade,subject);
             LinearLayout card=new LinearLayout(this);card.setOrientation(LinearLayout.VERTICAL);
             card.setPadding(dp(15),dp(13),dp(15),dp(13));card.setBackground(shape(Color.WHITE,18));
             LinearLayout.LayoutParams cp=new LinearLayout.LayoutParams(-1,-2);cp.bottomMargin=dp(9);page.addView(card,cp);
             card.addView(label("КЛАСС "+grade+"  •  УЧЕБНЫЙ ПРЕДМЕТ",10,BLUE,true));
-            TextView h=label(subject,16,INK,true);h.setPadding(0,dp(5),0,dp(3));card.addView(h);
+            TextView h=label(displaySubject,16,INK,true);h.setPadding(0,dp(5),0,dp(3));card.addView(h);
             card.addView(label(topics.length+" тематических разделов • уроки • примеры • практика",12,MUTED,false));
             Button open=new Button(this);open.setText("Открыть темы  →");open.setAllCaps(false);
             open.setTextColor(Color.WHITE);open.setBackground(shape(BLUE,13));
             LinearLayout.LayoutParams bp=new LinearLayout.LayoutParams(-1,dp(44));bp.topMargin=dp(10);card.addView(open,bp);
-            open.setOnClickListener(v->showTopics(subject,topics));
+            open.setOnClickListener(v->showTopics(subject,displaySubject,topics));
         }
         TextView note=label(CurriculumCatalog.sourceNote(grade)+
           " Тематическая карта ещё проходит предметную сверку; региональные и профильные варианты уточняются по учебному плану.",11,MUTED,false);
         note.setPadding(dp(5),dp(8),dp(5),dp(8));page.addView(note);
     }
-    private void showTopics(String subject,String[] topics){
-        new AlertDialog.Builder(this).setTitle(subject+" • "+grade+" класс")
+    private void showTopics(String subject,String displaySubject,String[] topics){
+        new AlertDialog.Builder(this).setTitle(displaySubject+" • "+grade+" класс")
           .setItems(topics,(d,which)->lesson(subject,topics[which])).setNegativeButton("Закрыть",null).show();
     }
     private void lesson(String subject,String topic){
