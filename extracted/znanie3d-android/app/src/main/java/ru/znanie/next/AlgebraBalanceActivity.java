@@ -36,8 +36,9 @@ public class AlgebraBalanceActivity extends Activity {
         root.setOrientation(LinearLayout.VERTICAL);
         root.setPadding(dp(16),dp(14),dp(16),dp(12));
         root.setBackgroundColor(Color.rgb(246,249,255));
+        String lessonTopic=getIntent().getStringExtra("lesson_topic");
         TextView title=new TextView(this);
-        title.setText("⚖  Алгебраические весы");
+        title.setText("⚖  Алгебраические весы"+(lessonTopic==null?"":"\\n"+lessonTopic));
         title.setTextColor(Color.rgb(31,48,78)); title.setTextSize(23); title.setGravity(Gravity.CENTER_VERTICAL);
         title.setTypeface(null,android.graphics.Typeface.BOLD); root.addView(title);
         TextView intro=new TextView(this);
