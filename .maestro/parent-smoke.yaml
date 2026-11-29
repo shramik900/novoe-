@@ -3,7 +3,15 @@ appId: ru.znanie.parent
 - launchApp:
     clearState: true
 - assertVisible: "ЗНАЙКА • РОДИТЕЛЯМ"
-- assertVisible: "Спокойствие за учёбу ребёнка"
-- assertVisible: "ПОДКЛЮЧЕНИЕ РЕБЁНКА"
+- assertVisible: "Главная"
+- tapOn: "Ребёнок"
+- assertVisible: "ПРОФИЛЬ РЕБЁНКА"
 - assertVisible: "Подключить ребёнка"
-- assertVisible: "УЧЕБНЫЕ РЕЗУЛЬТАТЫ"
+- tapOn: "Чат"
+- assertVisible: "Переписка появится после подключения защищённого API сообщений к Cloudflare."
+- tapOn: "Отчёты"
+- assertVisible: "УЧЕБНАЯ АКТИВНОСТЬ"
+- tapOn: "Настройки"
+- assertVisible: "НАСТРОЙКИ СЕМЬИ"
+- tapOn: "Главная"
+- assertVisible: "Ваш семейный учебный центр"
