@@ -176,7 +176,6 @@ public class ParentActivity extends Activity {
     private void selectTab(int tab) {
         selectedTab = ParentTabState.normalize(tab);
         renderShell();
-        refreshVisibleData();
     }
 
     private void renderTab() {
@@ -350,8 +349,9 @@ public class ParentActivity extends Activity {
             if (content.getChildCount() < 3) return;
             LinearLayout hero = (LinearLayout) content.getChildAt(0);
             if (hero.getChildCount() > 3) {
-                hero.removeViewAt(3);
+                hero.removeViews(3, hero.getChildCount() - 3);
             }
+            gap(hero, 8);
             hero.addView(text(latestSummary, 13, ACCENT, true));
             LinearLayout latest = (LinearLayout) content.getChildAt(2);
             latest.removeViews(2, Math.max(0, latest.getChildCount() - 2));
