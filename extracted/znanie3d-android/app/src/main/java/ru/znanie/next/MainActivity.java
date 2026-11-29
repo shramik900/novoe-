@@ -25,7 +25,8 @@ import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
 import android.content.SharedPreferences;
-import org.json.JSONArray;\nimport org.json.JSONObject;
+import org.json.JSONArray;
+import org.json.JSONObject;
 
 public class MainActivity extends Activity {
     private static final int BG = Color.rgb(9, 15, 32);
