@@ -21,4 +21,5 @@ appId: ru.znanie.next
 - assertVisible: "x=13"
 - assertVisible: "Открыть 3D-практику"
 - tapOn: "Открыть 3D-практику"
-- assertVisible: "ТЕМА УРОКА: Линейные уравнения и задачи"
+- assertVisible: "Алгебраические весы"
+- assertVisible: "Линейные уравнения и задачи"
