@@ -102,6 +102,11 @@ public final class Algebra3DModelView extends GLSurfaceView {
         }
 
         private void draw(Mesh mesh,float x,float y,float z,float sx,float sy,float sz,
+                          float rx,float ry,float rz,float cr,float cg,float cb) {
+            draw(mesh,x,y,z,sx,sy,sz,rx,ry,rz,0f,cr,cg,cb);
+        }
+
+        private void draw(Mesh mesh,float x,float y,float z,float sx,float sy,float sz,
                           float rx,float ry,float rz,float angle,float cr,float cg,float cb) {
             Matrix.setIdentityM(model,0);
             Matrix.translateM(model,0,x,y,z);
