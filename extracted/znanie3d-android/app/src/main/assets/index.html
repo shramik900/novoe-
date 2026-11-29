@@ -1624,6 +1624,7 @@ function applyChildTiles(){
 const originalShow = show;
 show = function(id){
  const settings=childTileSettings();
+ if(id!=='quiz'&&$('quiz')&&$('quiz').classList.contains('active')){put(questionDraftKey(),'');$('questionDraft').value='';$('questionDraftModal')?.classList.remove('open');$('draftReopen')?.classList.remove('visible');document.body.style.overflow='';}
  // Родительский режим фиксирован: навигация ребёнка не может вывести из него.
  if(parentUnlocked && id!=='parent' && id!=='chat') id='parent';
  if(id==='parent' && !parentUnlocked){
