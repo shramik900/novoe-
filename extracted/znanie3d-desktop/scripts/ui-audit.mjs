@@ -30,6 +30,7 @@ try {
     const results = await page.evaluate(async (screenIds) => {
       const out = {screens:[], overflows:[], badControls:[], missingHandlers:[]};
       window.prompt=()=> '1234'; window.alert=()=>{}; window.confirm=()=>true;
+      const viewportWidth=document.documentElement.clientWidth;
       const builtins=new Set(['if','for','while','switch','function','alert','confirm','prompt','setTimeout','setInterval','clearTimeout','clearInterval','parseInt','parseFloat','String','Number','Math','Date','JSON','Array','Object','Boolean','RegExp','encodeURIComponent','decodeURIComponent']);
       for (const id of screenIds) {
         try {
@@ -72,7 +73,7 @@ try {
       for(const link of document.querySelectorAll('.drawer-link')) {
         const match=(link.getAttribute('onclick')||'').match(/drawerGo\(['"]([^'"]+)['"]\)/);
         if(!match) { out.screens.push('drawer link has no destination'); continue; }
-        if(width<600) document.querySelector('.menu-open')?.click();
+        if(viewportWidth<600) document.querySelector('.menu-open')?.click();
         link.click();
         const active=document.querySelector('.screen.active');
         if(!active || active.id!==match[1]) out.screens.push('drawer navigation failed: '+match[1]);
@@ -109,8 +110,7 @@ try {
           }
         }
       } catch(e) { out.screens.push('interactive lab rendering: '+e.message); }
-      const width=document.documentElement.clientWidth;
-      if(width<600) {
+      if(viewportWidth<600) {
         const open=document.querySelector('.menu-open');
         if(open) {
           open.click();
