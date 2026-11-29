@@ -45,7 +45,7 @@
         reset.setOnClickListener(v->{learningGameStep=0;scene.reset();state.setText("Шаг 1 • "+instruction);});
         LinearLayout tip=card();tip.addView(label("ПОДСКАЗКА",13,TEXT,true));space(tip,5);
         tip.addView(label("Это первая интерактивная версия игровых миров. Сложность и содержание пока не привязаны к полной базе тем 1–11 классов; следующий этап — отдельные уровни и проверенные задания для каждого класса.",12,MUTED,false));
-        Button back=action("← Все обучающие игры",PANEL2);back.setTextColor(TEXT);back.setOnClickListener(v->render("learn"));
+        Button back=action("← Все обучающие игры",PANEL2);back.setTextColor(TEXT);page.addView(back);back.setOnClickListener(v->render("learn"));
     }
 
     /** Animated pseudo-3D learning scene with touch-driven state changes. */
