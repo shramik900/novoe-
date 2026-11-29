@@ -9,7 +9,7 @@ CREATE TABLE IF NOT EXISTS devices (
   device_id Utf8 NOT NULL,
   token_hash Utf8 NOT NULL,
   role Utf8 NOT NULL,
-  family_id Utf8,
+  family_id Utf8?,
   created_at_ms Uint64 NOT NULL,
   PRIMARY KEY (device_id)
 );
