@@ -41,9 +41,9 @@ public final class GameWorldActivity extends Activity {
         Task(String p,String a,String e,String... c){prompt=p;answer=a;explanation=e;choices=c;}
     }
     private static final Task[][] TASKS={
-        {new Task("Собери слово из частей: СНЕ + ГО","СНЕГО","СНЕГО — правильный порядок частей слова.","СНЕГО","СНЕ","ГО","ГИ"),
-         new Task("Какое слово начинается с приставки ПРИ-?","ПРИБЕЖАТЬ","Прибежать — приставка при- обозначает приближение.","ПРИБЕЖАТЬ","ПРЕКРАСНЫЙ","РАЗБЕЖАТЬ","БЕЖАТЬ"),
-         new Task("Выбери проверочное слово к слову «лесной»","ЛЕС","В слове лесной безударную гласную проверяем словом лес.","ЛЕС","ЛИС","ЛЕСАМИ","ЛЕСНИК")},
+        {new Task("Собери слово из частей: СНЕ + ГО","СНЕГО","СНЕГО — правильный порядок частей слова.","СНЕ","ГО","ГИ","СО"),
+         new Task("Собери слово с приставкой ПРИ-","ПРИБЕЖАТЬ","ПРИ + БЕЖАТЬ = ПРИБЕЖАТЬ. При- здесь обозначает приближение.","ПРИ","БЕЖАТЬ","ПРЕ","РАЗ"),
+         new Task("Собери корень слова «лесной»","ЛЕС","Корень слова «лесной» — ЛЕС.","Л","Е","С","И")},
         {new Task("Что произойдёт со льдом при нагревании?","РАСТАЕТ","При нагревании лёд плавится и превращается в воду.","РАСТАЕТ","ЗАМЁРЗНЕТ","ИСПАРИТСЯ СРАЗУ","НЕ ИЗМЕНИТСЯ"),
          new Task("Как разделить смесь песка и воды?","ФИЛЬТРОВАНИЕ","Песок задерживается фильтром, вода проходит через него.","ФИЛЬТРОВАНИЕ","ЗАМЕРЗАНИЕ","МАГНИТ","ГОРЕНИЕ"),
          new Task("Какой газ выделяется при реакции соды с уксусом?","УГЛЕКИСЛЫЙ ГАЗ","При реакции выделяется углекислый газ CO₂.","КИСЛОРОД","ВОДОРОД","УГЛЕКИСЛЫЙ ГАЗ","АЗОТ")},
@@ -115,9 +115,9 @@ public final class GameWorldActivity extends Activity {
             return;
         }
         prompt.setText("ЗАДАНИЕ "+(round+1)+"  •  "+t.prompt);
-        if(wordMode && round==0){
+        if(wordMode){
             builtWord.setLength(0);
-            TextView assembled=text("Собрано: —",16,BLUE,true);assembled.setPadding(dp(8),dp(10),dp(8),dp(10));choices.addView(assembled);
+            TextView assembled=text("Собрано: —  •  нажимай части по порядку",14,BLUE,true);assembled.setPadding(dp(8),dp(10),dp(8),dp(10));choices.addView(assembled);
             LinearLayout tiles=new LinearLayout(this);tiles.setOrientation(LinearLayout.HORIZONTAL);choices.addView(tiles);
             for(String part:t.choices){
                 Button tile=new Button(this);tile.setText(part);tile.setAllCaps(false);tile.setTextSize(13);tile.setTextColor(INK);tile.setBackground(bg(Color.WHITE,14));
