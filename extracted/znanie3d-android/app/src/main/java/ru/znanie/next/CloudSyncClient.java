@@ -18,9 +18,9 @@ import java.util.UUID;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
-/** Offline-first REST outbox and Socket.IO notifications for parent/child sync. */
+/** Offline-first REST outbox and lightweight parent polling for family sync. */
 public final class CloudSyncClient {
-    // Set -PznaykaGatewayUrl=https://YOUR-SERVICE.onrender.com when building.
+    // Set -PznaykaGatewayUrl=https://YOUR-WORKER.workers.dev when building.
     private static final String BASE_URL = BuildConfig.CLOUD_GATEWAY_URL;
     private static final ExecutorService IO_POOL = Executors.newSingleThreadExecutor();
     private static final Handler MAIN = new Handler(Looper.getMainLooper());
