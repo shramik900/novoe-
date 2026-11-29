@@ -58,6 +58,7 @@ public class MainActivity extends Activity {
         completed = prefs.getInt("completed", 0);
         student = prefs.getString("student", "Ученик");
         role = prefs.getString("role", "student");
+        CloudSyncClient.setRealtimeListener(() -> { if ("parent".equals(role) && "parent".equals(current) && !isFinishing()) render("parent"); });
         taskCount = prefs.getInt("task_count", 0);
         premiumEnabled = prefs.getBoolean("student_premium", true);
         CloudSyncClient.ensureRegistered(this, role);
