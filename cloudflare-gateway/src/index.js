@@ -64,9 +64,9 @@ export default {
             if (!validId(event?.eventId) || typeof event?.type !== "string" || !/^[a-z][a-z0-9_.-]{1,63}$/.test(event.type) || !event.payload || typeof event.payload !== "object" || Array.isArray(event.payload)) return json({error:"invalid_event"},400);
             stmts.push(env.DB.prepare("INSERT OR IGNORE INTO sync_events(family_id,device_id,event_id,event_type,payload,created_at) VALUES(?,?,?,?,?,CURRENT_TIMESTAMP)").bind(device.family_id,device.id,event.eventId,event.type,JSON.stringify(event.payload)));
           }
-          await env.DB.batch(stmts);
-          const count = await env.DB.prepare("SELECT COUNT(*) AS n FROM sync_events WHERE family_id=? AND device_id=? AND created_at>=datetime('now','-2 minutes')").bind(device.family_id,device.id).first();
-          return json({accepted:Math.min(events.length,Number(count?.n||0))});
+          const results = await env.DB.batch(stmts);
+          const accepted = results.reduce((sum,result)=>sum + Number(result.meta?.changes || 0),0);
+          return json({accepted});
         }
         if (path === "/v1/sync/events" && req.method === "GET") {
           const after = Math.max(0,Number.parseInt(url.searchParams.get("after")||"0",10)||0);
