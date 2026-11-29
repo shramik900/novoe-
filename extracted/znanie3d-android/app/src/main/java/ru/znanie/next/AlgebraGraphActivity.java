@@ -19,7 +19,7 @@ public final class AlgebraGraphActivity extends Activity {
     private float pointX=1f,pointY=0f;
     private TextView status,formula;
     private GraphView graph;
-    public static boolean isOnGraph(float x,float y,int slope,int intercept){return Math.abs(y-(slope*x+intercept))<0.35f;}\n    private int dp(float v){return (int)(v*getResources().getDisplayMetrics().density+.5f);}
+    private int dp(float v){return (int)(v*getResources().getDisplayMetrics().density+.5f);}
     @Override public void onCreate(Bundle state){
         super.onCreate(state);
         getWindow().setStatusBarColor(Color.rgb(246,249,255));
@@ -33,7 +33,7 @@ public final class AlgebraGraphActivity extends Activity {
         addSlider(root,"Наклон k",0,6,3,true);
         addSlider(root,"Сдвиг b",0,6,4,false);
         Button verify=new Button(this);verify.setText("Проверить точку на графике");verify.setAllCaps(false);root.addView(verify);
-        verify.setOnClickListener(v->{if(isOnGraph(pointX,pointY,k,b)){status.setText("Верно! Точка лежит на графике функции.");verify.setText("Задание выполнено ✓");}else status.setText("Пока неверно. При x="+fmt(pointX)+" значение функции y="+fmt(k*pointX+b)+".");});
+        verify.setOnClickListener(v->{if(AlgebraGraphMath.isOnGraph(pointX,pointY,k,b)){status.setText("Верно! Точка лежит на графике функции.");verify.setText("Задание выполнено ✓");}else status.setText("Пока неверно. При x="+fmt(pointX)+" значение функции y="+fmt(k*pointX+b)+".");});
         refresh();setContentView(root);
     }
     private void addSlider(LinearLayout root,String label,int min,int max,int progress,boolean slope){
