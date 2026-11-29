@@ -1,0 +1,127 @@
+package ru.znanie.next;
+
+import android.content.Context;
+import android.content.SharedPreferences;
+import android.os.Handler;
+import android.os.Looper;
+import org.json.JSONArray;
+import org.json.JSONObject;
+import java.io.BufferedReader;
+import java.io.InputStreamReader;
+import java.io.OutputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.nio.charset.StandardCharsets;
+import java.util.UUID;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import io.socket.client.IO;
+import io.socket.client.Socket;
+
+/** Offline-first REST outbox and Socket.IO notifications for parent/child sync. */
+public final class CloudSyncClient {
+    // Set -PznaykaGatewayUrl=https://YOUR-SERVICE.onrender.com when building.
+    private static final String BASE_URL = BuildConfig.CLOUD_GATEWAY_URL;
+    private static final ExecutorService IO_POOL = Executors.newSingleThreadExecutor();
+    private static final Handler MAIN = new Handler(Looper.getMainLooper());
+    private static Socket socket;
+    private CloudSyncClient() {}
+
+    public interface Callback { void done(JSONObject data, String error); }
+    private static SharedPreferences prefs(Context c) {
+        return c.getSharedPreferences("znayka_cloud", Context.MODE_PRIVATE);
+    }
+    private static String key(String role, String field) { return role + "_" + field; }
+    public static boolean configured() { return BASE_URL != null && BASE_URL.startsWith("https://"); }
+
+    private static JSONObject request(String method, String path, String token, JSONObject body) throws Exception {
+        HttpURLConnection conn = (HttpURLConnection) new URL(BASE_URL + path).openConnection();
+        conn.setRequestMethod(method);
+        conn.setConnectTimeout(10000); conn.setReadTimeout(15000);
+        conn.setRequestProperty("Accept", "application/json");
+        if (token != null && !token.isEmpty()) conn.setRequestProperty("Authorization", "Bearer " + token);
+        if (body != null) {
+            conn.setDoOutput(true); conn.setRequestProperty("Content-Type", "application/json; charset=utf-8");
+            try (OutputStream os = conn.getOutputStream()) { os.write(body.toString().getBytes(StandardCharsets.UTF_8)); }
+        }
+        int status = conn.getResponseCode();
+        java.io.InputStream stream = status >= 200 && status < 300 ? conn.getInputStream() : conn.getErrorStream();
+        StringBuilder text = new StringBuilder();
+        if (stream != null) try (BufferedReader br = new BufferedReader(new InputStreamReader(stream, StandardCharsets.UTF_8))) {
+            String line; while ((line = br.readLine()) != null) text.append(line);
+        }
+        conn.disconnect();
+        JSONObject result = text.length() == 0 ? new JSONObject() : new JSONObject(text.toString());
+        if (status < 200 || status >= 300) throw new Exception(result.optString("error", "HTTP " + status));
+        return result;
+    }
+
+    public static void ensureRegistered(Context context, String appRole) {
+        if (!configured()) return;
+        String role = "parent".equals(appRole) ? "parent" : "child";
+        SharedPreferences p = prefs(context);
+        String token = p.getString(key(role, "token"), "");
+        if (!token.isEmpty()) { if ("parent".equals(role)) connectRealtime(context, token); return; }
+        IO_POOL.execute(() -> {
+            try {
+                String deviceId = p.getString(key(role, "device"), "");
+                if (deviceId.isEmpty()) {
+                    deviceId = UUID.randomUUID().toString().replace("-", "");
+                    p.edit().putString(key(role, "device"), deviceId).apply();
+                }
+                JSONObject body = new JSONObject().put("deviceId", deviceId).put("role", role);
+                JSONObject result = request("POST", "/v1/devices/register", null, body);
+                String newToken = result.getString("deviceToken");
+                p.edit().putString(key(role, "token"), newToken).apply();
+                if ("parent".equals(role)) connectRealtime(context, newToken);
+            } catch (Exception ignored) { }
+        });
+    }
+
+    public static void createPairCode(Context context, Callback callback) {
+        withToken(context, "child", "/v1/pair/create", "POST", new JSONObject(), callback);
+    }
+    public static void joinPair(Context context, String code, Callback callback) {
+        try { withToken(context, "parent", "/v1/pair/join", "POST", new JSONObject().put("code", code), callback); }
+        catch (Exception e) { callback.done(null, e.getMessage()); }
+    }
+    public static void sendProgress(Context context, String student, int points, int lessons) {
+        if (!configured()) return;
+        IO_POOL.execute(() -> {
+            try {
+                String token = prefs(context).getString(key("child", "token"), "");
+                if (token.isEmpty()) return;
+                JSONObject event = new JSONObject()
+                    .put("eventId", UUID.randomUUID().toString().replace("-", ""))
+                    .put("type", "progress.snapshot")
+                    .put("payload", new JSONObject().put("student", student).put("points", points).put("lessons", lessons));
+                JSONArray events = new JSONArray().put(event);
+                request("POST", "/v1/sync/events", token, new JSONObject().put("events", events));
+            } catch (Exception ignored) { }
+        });
+    }
+    public static void loadEvents(Context context, Callback callback) {
+        withToken(context, "parent", "/v1/sync/events?after=0", "GET", null, callback);
+    }
+    private static void withToken(Context context, String role, String path, String method, JSONObject body, Callback callback) {
+        if (!configured()) { callback.done(null, "Сервер ещё не настроен"); return; }
+        IO_POOL.execute(() -> {
+            try {
+                String token = prefs(context).getString(key(role, "token"), "");
+                if (token.isEmpty()) throw new Exception("Устройство ещё регистрируется. Повтори через несколько секунд.");
+                JSONObject data = request(method, path, token, body);
+                MAIN.post(() -> callback.done(data, null));
+            } catch (Exception e) { MAIN.post(() -> callback.done(null, e.getMessage())); }
+        });
+    }
+    private static void connectRealtime(Context context, String token) {
+        try {
+            if (!configured() || socket != null && socket.connected()) return;
+            IO.Options options = IO.Options.builder().setAuth(new JSONObject().put("token", token)).setReconnection(true).build();
+            socket = IO.socket(BASE_URL, options);
+            socket.on(Socket.EVENT_CONNECT, args -> {});
+            socket.on("sync:events", args -> MAIN.post(() -> {}));
+            socket.connect();
+        } catch (Exception ignored) { }
+    }
+}
