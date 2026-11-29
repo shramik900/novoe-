@@ -33,6 +33,9 @@ jobs:
         with:
           gradle-version: '8.9'
 
+      - name: Check embedded web app
+        run: python3 scripts/check_web_assets.py
+
       - name: Build Android debug APK
         run: gradle --no-daemon -p extracted/znanie3d-android :app:assembleDebug
 
