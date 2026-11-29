@@ -27,7 +27,7 @@ public final class LessonContentCatalog {
         }
     }
 
-    /** Returns reviewed starter lessons where available; other topics get a clearly labelled authoring brief. */
+    /** Returns topic-aware starter content; all entries remain editorial drafts pending teacher review. */
     public static Lesson get(int grade,String subject,String topic){
         String s=subject.toLowerCase(java.util.Locale.ROOT);
         String t=topic.toLowerCase(java.util.Locale.ROOT);
