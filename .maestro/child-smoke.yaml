@@ -1,0 +1,13 @@
+appId: ru.znanie.next
+---
+- launchApp:
+    clearState: true
+- assertVisible: "✦  ЗНАЙКА"
+- tapOn: "☰"
+- assertVisible: "Школьные предметы"
+- assertNotVisible: "Родительский кабинет"
+- tapOn: "Школьные предметы"
+- assertVisible: "Школьные предметы · подборка"
+- tapOn: "Профиль"
+- assertVisible: "СВЯЗЬ С РОДИТЕЛЕМ"
+- assertVisible: "Создать код привязки"
