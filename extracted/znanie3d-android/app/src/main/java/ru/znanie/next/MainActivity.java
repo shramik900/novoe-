@@ -208,8 +208,22 @@ public class MainActivity extends Activity {
     }
     private void saveMistake(NativeContent.Question q) {
         JSONArray notes=readNotes();
-        notes.put(q.subject+": "+q.question+" Ответ: "+q.answer);
-        prefs.edit().putString("error_notes",notes.toString()).apply();
+        String entry=q.subject+": "+q.question+" Ответ: "+q.answer;
+        boolean exists=false;
+        for(int i=0;i<notes.length();i++) if(entry.equals(notes.optString(i))) { exists=true; break; }
+        if(!exists) {
+            notes.put(entry);
+            prefs.edit().putString("error_notes",notes.toString()).apply();
+            try {
+                JSONObject payload=new JSONObject()
+                    .put("student",student)
+                    .put("subject",q.subject)
+                    .put("question",q.question)
+                    .put("correctAnswer",q.answer)
+                    .put("recordedAt",System.currentTimeMillis());
+                CloudSyncClient.sendLearningEvent(this,"learning.mistake",payload);
+            } catch(Exception ignored) { }
+        }
     }
     private void fgos() {
         heading("Учебник ФГОС","Подборка заданий с подсказками и объяснениями. Материалы можно проходить офлайн.");
@@ -517,7 +531,16 @@ public class MainActivity extends Activity {
             for(int i=events.length()-1;i>=0;i--){
                 JSONObject event=events.optJSONObject(i); if(event==null)continue;
                 JSONObject payload=event.optJSONObject("payload"); if(payload==null)continue;
-                report.addView(label(payload.optString("student","Ученик")+" • "+payload.optInt("points",0)+" баллов • "+payload.optInt("lessons",0)+" уроков",14,TEXT,true));
+                String eventType=event.optString("event_type",event.optString("type","progress.snapshot"));
+                if("progress.snapshot".equals(eventType)) {
+                    report.addView(label(payload.optString("student","Ученик")+" • "+payload.optInt("points",0)+" баллов • "+payload.optInt("lessons",0)+" уроков",14,TEXT,true));
+                } else if("learning.mistake".equals(eventType)) {
+                    report.addView(label("Ошибка • "+payload.optString("subject","Предмет"),13,GOLD,true));
+                    report.addView(label(payload.optString("question","Вопрос"),12,TEXT,false));
+                    report.addView(label("Верный ответ: "+payload.optString("correctAnswer","—"),12,MUTED,false));
+                } else {
+                    report.addView(label("Событие обучения: "+eventType,12,MUTED,false));
+                }
                 space(report,7);
             }
         });
