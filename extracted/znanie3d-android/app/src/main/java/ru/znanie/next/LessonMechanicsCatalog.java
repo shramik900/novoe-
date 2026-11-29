@@ -81,7 +81,7 @@ public final class LessonMechanicsCatalog {
             }
         }
         if (s.contains("истор")) {
-            if (t.contains("древн") || t.contains("хронолог") || t.contains("временная шкала")) {
+            if (t.contains("древний восток") || t.contains("древний египет") || t.contains("хронолог") || t.contains("временная шкала")) {
                 return new Profile("history", 0,
                         "Машина времени • древняя история",
                         "Расставь исторические эпохи от древнейших к более поздним и объясни порядок по датам.");
