@@ -1275,6 +1275,14 @@ function studySecondsToday(){return Math.max(0,Number(get(studySecondsKey(),0))|
 function updateDailyTimeStatus(){const el=$('dailyTimeStatus');if(!el)return;const limit=Number(get('dailyStudyLimit',0))||0,used=studySecondsToday();el.textContent='Сегодня использовано '+Math.floor(used/60)+' мин '+(used%60)+' сек'+(limit?' из '+limit+' мин.':' · без ограничения.');}
 function startStudyTimer(){if(studyTimer)return;studyTimer=setInterval(()=>{if(document.hidden){stopStudyTimer();return;}const key=studySecondsKey(),used=studySecondsToday()+1;put(key,used);if(used%5===0)updateDailyTimeStatus();const limit=Number(get('dailyStudyLimit',0))||0;if(limit&&used>=limit*60){clearInterval(studyTimer);studyTimer=null;originalShow('home');applyChildTiles();alert('Дневной лимит занятий исчерпан. Можно продолжить завтра.');}},1000);}
 function stopStudyTimer(){if(studyTimer){clearInterval(studyTimer);studyTimer=null;}updateDailyTimeStatus();}
+function resumeStudyTimer(){
+ const quiz=$('quiz');
+ if(!document.hidden&&quiz&&quiz.classList.contains('active')){
+  const limit=Number(get('dailyStudyLimit',0))||0;
+  if(limit&&studySecondsToday()>=limit*60){originalShow('home');applyChildTiles();return;}
+  startStudyTimer();
+ }
+}
 function recordStudyAnswer(q,correct){
  const history=get('studyHistory',[]);
  const subject=q&&!Array.isArray(q)&&q.subject?q.subject:lastSubject;
@@ -1423,7 +1431,7 @@ function safeMediaDataUrl(value,kind){
  if(data.length>700000)return '';
  const patterns={
   image:/^data:image\/(?:png|jpeg|gif|webp);base64,[a-z0-9+/=\r\n]+$/i,
-  audio:/^data:audio\/(?:mpeg|mp4|ogg|wav|webm|aac|x-wav);base64,[a-z0-9+/=\r\n]+$/i,
+  audio:/^data:audio\/(?:mpeg|mp4|ogg|wav|webm|aac|x-wav)(?:;[a-z0-9=.+-]+)*;base64,[a-z0-9+/=\r\n]+$/i,
   video:/^data:video\/(?:mp4|webm|ogg|quicktime);base64,[a-z0-9+/=\r\n]+$/i
  };
  return patterns[kind]&&patterns[kind].test(data)?data:'';
