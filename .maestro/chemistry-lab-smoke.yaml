@@ -1,0 +1,19 @@
+appId: ru.znanie.next
+---
+- launchApp:
+    clearState: true
+- tapOn: "☰"
+- tapOn: "Школьные предметы"
+- scrollUntilVisible:
+    element:
+      text: "⚗  Виртуальная химическая лаборатория"
+    direction: DOWN
+    timeout: 10000
+- tapOn: "⚗  Виртуальная химическая лаборатория"
+- assertVisible: "Виртуальная химическая лаборатория"
+- assertVisible: "Реакция с выделением газа"
+- tapOn: "▶  Запустить реакцию"
+- assertVisible: "Реакция идёт: образуются пузырьки CO₂…"
+- extendedWaitUntil:
+    visible: "Опыт завершён! Выделился углекислый газ CO₂."
+    timeout: 6000
