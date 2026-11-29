@@ -371,6 +371,148 @@ header{padding-left:clamp(16px,3vw,34px);padding-right:clamp(16px,3vw,34px)}
   #subjects .card.subject>div:nth-child(2){min-width:0;overflow-wrap:anywhere}
   #subjects .card.subject button{margin-left:0;min-width:0;max-width:100%;white-space:normal;padding:10px 12px}
 }
+
+/* =========================================================
+   ZNAIKA SIGNATURE UI — premium visual refresh
+   Shared by Android WebView and desktop Electron builds.
+   ========================================================= */
+:root{
+ --bg:#080d1b;--panel:rgba(18,27,51,.82);--panel2:#172440;
+ --gold:#ffd978;--cyan:#68e8ff;--pink:#ff8fca;--text:#f7f8ff;--muted:#a9b8d7;
+ --line:rgba(170,198,255,.15);--glow:0 18px 55px rgba(0,0,0,.28);
+ --radius-xl:28px;--radius-lg:22px;--radius-md:16px;
+}
+html{scroll-behavior:smooth}
+body{
+ background:
+  radial-gradient(ellipse at 12% 2%,rgba(83,105,255,.22),transparent 36%),
+  radial-gradient(ellipse at 88% 18%,rgba(34,211,238,.12),transparent 32%),
+  radial-gradient(ellipse at 55% 100%,rgba(150,72,255,.12),transparent 38%),
+  #080d1b!important;
+ color:var(--text);letter-spacing:.01em;
+}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;opacity:.22;
+ background-image:radial-gradient(rgba(190,211,255,.48) .7px,transparent .7px);background-size:27px 27px;
+ mask-image:linear-gradient(to bottom,black,transparent 85%)}
+header{
+ position:sticky;top:0;z-index:40;padding:13px clamp(14px,3vw,34px)!important;
+ min-height:68px;background:rgba(8,13,27,.76)!important;
+ border-bottom:1px solid var(--line);backdrop-filter:blur(22px) saturate(160%);
+ box-shadow:0 8px 30px rgba(0,0,0,.12)
+}
+.brand,.drawer-brand{letter-spacing:.055em!important;font-weight:950!important}
+.brand{font-size:clamp(19px,2vw,24px)!important;text-shadow:0 0 24px rgba(104,232,255,.25)}
+.wallet{border:1px solid rgba(255,217,120,.25);background:linear-gradient(135deg,rgba(255,217,120,.16),rgba(255,255,255,.04));border-radius:999px;padding:9px 15px;box-shadow:0 5px 22px rgba(255,197,75,.08)}
+main{max-width:1440px!important;margin:0 auto!important;padding:clamp(14px,2.4vw,30px)!important}
+.screen{animation:znScreenIn .42s cubic-bezier(.2,.8,.2,1) both}
+@keyframes znScreenIn{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
+.zn-home-hero{
+ position:relative;isolation:isolate;overflow:hidden;
+ border:1px solid rgba(153,190,255,.2)!important;border-radius:32px!important;
+ padding:clamp(24px,4vw,54px)!important;min-height:320px;
+ background:
+  radial-gradient(ellipse at 78% 48%,rgba(66,111,255,.32),transparent 42%),
+  radial-gradient(ellipse at 100% 0%,rgba(104,232,255,.17),transparent 36%),
+  linear-gradient(120deg,#151f3d 0%,#111b36 48%,#182c50 100%)!important;
+ box-shadow:0 25px 80px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.12)!important
+}
+.zn-home-hero:before{content:"";position:absolute;inset:-40%;z-index:-1;opacity:.5;
+ background:conic-gradient(from 180deg at 70% 50%,transparent 0 30%,rgba(93,220,255,.12) 38%,transparent 48% 70%,rgba(163,120,255,.12) 80%,transparent 90%);
+ animation:znOrbit 28s linear infinite}
+.zn-home-hero:after{content:"";position:absolute;right:9%;top:12%;width:210px;height:210px;border-radius:50%;border:1px solid rgba(140,200,255,.14);box-shadow:0 0 0 22px rgba(140,200,255,.025),0 0 0 48px rgba(140,200,255,.02);z-index:-1}
+@keyframes znOrbit{to{transform:rotate(360deg)}}
+.zn-hero-copy{max-width:560px;position:relative;z-index:2}
+.zn-kicker,.zn-section-head>div>span{font-size:11px!important;letter-spacing:.19em!important;font-weight:900!important;color:#8cecff!important}
+.zn-hero-copy h1{font-size:clamp(36px,5.3vw,66px)!important;line-height:1.02!important;letter-spacing:-.045em!important;margin:13px 0 14px!important;text-wrap:balance;text-shadow:0 8px 36px rgba(0,0,0,.25)}
+.zn-hero-copy p{color:#c4d2ef!important;font-size:clamp(14px,1.35vw,17px)!important;max-width:410px;line-height:1.65}
+.zn-cta{border:0!important;border-radius:15px!important;padding:14px 20px!important;background:linear-gradient(110deg,#ffe49a,#ffbd68 58%,#ff9b86)!important;color:#18203a!important;font-weight:950!important;box-shadow:0 10px 30px rgba(255,190,105,.24),inset 0 1px 0 rgba(255,255,255,.8)!important;transition:transform .2s,box-shadow .2s!important}
+.zn-cta:hover{transform:translateY(-3px);box-shadow:0 16px 38px rgba(255,190,105,.34)!important}
+.zn-space-art{filter:drop-shadow(0 15px 25px rgba(0,0,0,.22))}
+.zn-earth{filter:drop-shadow(0 0 24px rgba(83,188,255,.45))}
+.zn-rocket{animation:znFloat 4.8s ease-in-out infinite}
+.zn-hero-person{animation:znFloat 5.8s ease-in-out infinite reverse}
+.zn-robot{animation:znFloat 4.2s ease-in-out infinite}
+@keyframes znFloat{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-13px) rotate(3deg)}}
+.zn-level-pill{border:1px solid rgba(255,255,255,.16)!important;background:rgba(8,16,36,.55)!important;backdrop-filter:blur(16px);border-radius:18px!important;box-shadow:0 12px 35px rgba(0,0,0,.2)}
+.zn-xp,.zn-mission-track{background:rgba(255,255,255,.12)!important;overflow:hidden}
+.zn-xp i,.zn-mission-track i{border-radius:99px;background:linear-gradient(90deg,#67e7ff,#8e9bff,#ff9ecb)!important;box-shadow:0 0 14px rgba(104,232,255,.45)}
+.zn-context-row{gap:14px!important;margin:18px 0 30px!important}
+.zn-context{border:1px solid var(--line)!important;background:rgba(18,28,52,.76)!important;border-radius:18px!important;padding:13px 16px!important;box-shadow:0 10px 30px rgba(0,0,0,.12)}
+.zn-context small{color:#8da5cd!important;letter-spacing:.13em;font-weight:850}
+.zn-context select{background:transparent!important;color:#fff!important;font-weight:800}
+.zn-section-head{margin:30px 0 15px!important;align-items:end}
+.zn-section-head h2{font-size:clamp(21px,2.5vw,29px)!important;letter-spacing:-.035em!important;margin-top:5px!important}
+.zn-section-head button{color:#a7eaff!important;font-weight:850}
+.zn-stat-grid{gap:14px!important}
+.zn-stat,.card,.panel,.subject-card,.lesson-card,.zn-mission,.zn-feature{
+ border:1px solid var(--line)!important;background:linear-gradient(145deg,rgba(26,39,70,.91),rgba(13,22,43,.9))!important;
+ border-radius:21px!important;box-shadow:0 13px 38px rgba(0,0,0,.16),inset 0 1px 0 rgba(255,255,255,.045)!important;
+}
+.zn-stat{padding:19px!important;position:relative;overflow:hidden}
+.zn-stat:after{content:"";position:absolute;width:90px;height:90px;right:-35px;top:-40px;border-radius:50%;background:rgba(104,232,255,.08);filter:blur(2px)}
+.zn-stat b{font-size:clamp(25px,3vw,34px)!important;letter-spacing:-.04em}
+.zn-stat small{color:#a9bad9!important}
+.zn-stat>span{filter:drop-shadow(0 5px 10px rgba(0,0,0,.25))}
+.zn-feature-grid{gap:14px!important}
+.zn-feature{min-height:155px!important;padding:20px!important;position:relative;overflow:hidden;text-align:left!important;transition:transform .22s,border-color .22s,box-shadow .22s!important}
+.zn-feature:after{content:"";position:absolute;width:125px;height:125px;border-radius:50%;right:-42px;bottom:-55px;background:rgba(104,232,255,.09);filter:blur(1px)}
+.zn-feature:hover{transform:translateY(-5px)!important;border-color:rgba(125,220,255,.42)!important;box-shadow:0 22px 48px rgba(0,0,0,.24),0 0 28px rgba(92,184,255,.09)!important}
+.zn-feature>span{font-size:34px!important;filter:drop-shadow(0 7px 12px rgba(0,0,0,.28))}
+.zn-feature b{font-size:18px!important;letter-spacing:-.02em}
+.zn-feature small{color:#aebddd!important}
+.zn-mission{padding:22px!important}
+.zn-mission-intro b{font-size:18px}
+.zn-mission-intro small{color:#aabbd9}
+button,.btn,.primary,.secondary,.drawer-link{transition:transform .18s ease,filter .18s ease,border-color .18s ease,box-shadow .18s ease}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid rgba(104,232,255,.75)!important;outline-offset:3px}
+button:active{transform:scale(.985)}
+.side-drawer{background:rgba(10,17,35,.97)!important;border-right:1px solid var(--line);backdrop-filter:blur(24px)}
+.drawer-link{border-radius:13px!important;color:#d9e5ff!important}
+.drawer-link:hover{background:rgba(104,232,255,.1)!important;color:#fff!important}
+.drawer-brand span{color:var(--cyan)}
+input,select,textarea{accent-color:#69dff5}
+.card, .zn-stat, .zn-feature, .zn-mission{color:var(--text)}
+/* Give every content screen the same premium surface language. */
+.screen .card,.screen .panel,.screen .subject-card,.screen .lesson-card{
+ border-color:var(--line)!important;border-radius:18px!important;
+ background:linear-gradient(145deg,rgba(26,39,70,.92),rgba(13,22,43,.92))!important;
+ box-shadow:0 12px 32px rgba(0,0,0,.14)!important
+}
+.screen button.primary,.screen button.secondary,.screen .primary,.screen .secondary{
+ border-radius:13px!important;font-weight:850!important
+}
+.screen button.primary,.screen .primary{box-shadow:0 8px 22px rgba(74,164,255,.16)}
+.screen button:hover{filter:brightness(1.08)}
+/* Desktop: intentional breathing room and centered reading width. */
+@media(min-width:1100px){
+ main{padding:30px 42px 54px!important}
+ .zn-home-hero{min-height:355px}
+ .zn-feature-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+@media(max-width:700px){
+ header{min-height:60px;padding:10px 13px!important}
+ main{padding:13px!important}
+ .zn-home-hero{border-radius:24px!important;padding:24px 20px!important;min-height:350px}
+ .zn-hero-copy h1{font-size:clamp(34px,10vw,46px)!important}
+ .zn-level-pill{max-width:100%}
+ .zn-context-row{gap:9px!important}
+ .zn-context{min-width:0}
+ .zn-feature-grid{gap:10px!important}
+ .zn-feature{min-height:138px!important;padding:15px!important}
+ .zn-feature b{font-size:16px!important}
+ .zn-stat{padding:15px!important}
+}
+@media(max-width:380px){
+ .zn-home-hero{padding:20px 16px!important}
+ .zn-feature{min-height:126px!important}
+ .zn-feature>span{font-size:29px!important}
+ .zn-section-head h2{font-size:20px!important}
+}
+@media(prefers-reduced-motion:reduce){
+ .zn-home-hero:before,.zn-rocket,.zn-hero-person,.zn-robot{animation:none!important}
+ .screen{animation:none!important}
+}
+
 </style></head><body>
 <header><div class="header-left"><button class="menu-open" onclick="toggleDrawer(true)">☰</button><div class="brand">🌟 ЗНАЙКА</div></div><div class="wallet">🪙 <b id="coins">100</b></div></header><div class="drawer-shade" onclick="toggleDrawer(false)"></div><aside class="side-drawer"><div class="drawer-brand">🌟 ЗНАНИЕ <span>3D</span></div><button class="drawer-link" onclick="drawerGo('home')"><i>🏠</i>Главная</button><button class="drawer-link" onclick="drawerGo('school')"><i>🏫</i>Школа</button><button class="drawer-link" onclick="drawerGo('classes')"><i>🎓</i>Классы</button><button class="drawer-link" onclick="drawerGo('olymp')"><i>🏆</i>Олимпиады</button><button class="drawer-link" onclick="drawerGo('exams')"><i>📝</i>Экзамены</button><button class="drawer-link" onclick="drawerGo('games')"><i>🎮</i>Игры</button><button class="drawer-link" onclick="drawerGo('errors')"><i>🧠</i>Работа над ошибками</button><button class="drawer-link" onclick="drawerGo('notebook')"><i>📒</i>Блокнот</button><button class="drawer-link" onclick="drawerGo('settings')"><i>⚙️</i>Настройки</button><button class="drawer-link" onclick="drawerGo('parent')"><i>👨‍👩‍👧</i>Родительский кабинет</button></aside>
 <main>
