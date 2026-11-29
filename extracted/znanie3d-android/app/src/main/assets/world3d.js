@@ -19,7 +19,7 @@
   tatlit:['📜','Сад татарской литературы','Халык иҗаты һәм язучылар']
  };
  function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
- function progressCount(){return Math.max(0,Number(window.done)||0);}
+ function progressCount(){return Math.max(0,Number(typeof done!=='undefined'?done:0)||0);}
  function render(){
   const root=document.getElementById('worldLocations');if(!root)return;
   const allowed=(typeof gradeSubjects!=='undefined'&&gradeSubjects[grade])||(typeof gradeSubjects!=='undefined'&&gradeSubjects[5])||[];
