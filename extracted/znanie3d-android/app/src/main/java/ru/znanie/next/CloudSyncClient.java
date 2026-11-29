@@ -4,6 +4,8 @@ import android.content.Context;
 import android.content.SharedPreferences;
 import android.os.Handler;
 import android.os.Looper;
+import androidx.security.crypto.EncryptedSharedPreferences;
+import androidx.security.crypto.MasterKey;
 import org.json.JSONArray;
 import org.json.JSONObject;
 import java.io.BufferedReader;
@@ -30,7 +32,12 @@ public final class CloudSyncClient {
 
     public interface Callback { void done(JSONObject data, String error); }
     private static SharedPreferences prefs(Context c) {
-        return c.getSharedPreferences("znayka_cloud", Context.MODE_PRIVATE);
+        try {
+            MasterKey masterKey = new MasterKey.Builder(c).setKeyScheme(MasterKey.KeyScheme.AES256_GCM).build();
+            return EncryptedSharedPreferences.create(c, "znayka_cloud_secure", masterKey,
+                EncryptedSharedPreferences.PrefKeyEncryptionScheme.AES256_SIV,
+                EncryptedSharedPreferences.PrefValueEncryptionScheme.AES256_GCM);
+        } catch (Exception e) { throw new IllegalStateException("Secure storage unavailable", e); }
     }
     private static String key(String role, String field) { return role + "_" + field; }
     public static boolean configured() { return BASE_URL != null && BASE_URL.startsWith("https://"); }
