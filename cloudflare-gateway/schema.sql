@@ -27,3 +27,15 @@ CREATE TABLE IF NOT EXISTS sync_events (
   UNIQUE(device_id,event_id)
 );
 CREATE INDEX IF NOT EXISTS sync_events_family_id_idx ON sync_events(family_id,id);
+CREATE TABLE IF NOT EXISTS chat_messages (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  family_id TEXT NOT NULL REFERENCES families(id),
+  sender_device_id TEXT NOT NULL REFERENCES devices(id),
+  sender_role TEXT NOT NULL CHECK (sender_role IN ('child','parent')),
+  message_id TEXT NOT NULL,
+  body TEXT NOT NULL CHECK (length(body) BETWEEN 1 AND 4000),
+  created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  read_at TEXT,
+  UNIQUE(sender_device_id, message_id)
+);
+CREATE INDEX IF NOT EXISTS chat_messages_family_id_idx ON chat_messages(family_id,id);
