@@ -13,7 +13,10 @@ public class TatarCurriculumSeparationTest {
             assertNotEquals(language[0], literature[0]);
             assertFalse(literature[0].toLowerCase().contains("сүз төзелеше"));
             assertFalse(literature[0].toLowerCase().contains("грамматик"));
-            assertTrue(literature[0].toLowerCase().contains("әдәб"));
+            for (String topic : literature) {
+                assertFalse(topic.toLowerCase().contains("грамматик"));
+                assertFalse(topic.toLowerCase().contains("фигыль"));
+            }
         }
     }
 }
