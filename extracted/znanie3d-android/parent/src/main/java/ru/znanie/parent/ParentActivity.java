@@ -346,14 +346,14 @@ public class ParentActivity extends Activity {
             card.removeViews(3, Math.max(0, card.getChildCount() - 3));
             appendEvents(card, events, error, true);
         } else {
-            if (content.getChildCount() < 3) return;
+            if (content.getChildCount() < 4) return;
             LinearLayout hero = (LinearLayout) content.getChildAt(0);
             if (hero.getChildCount() > 3) {
                 hero.removeViews(3, hero.getChildCount() - 3);
             }
             gap(hero, 8);
             hero.addView(text(latestSummary, 13, ACCENT, true));
-            LinearLayout latest = (LinearLayout) content.getChildAt(2);
+            LinearLayout latest = (LinearLayout) content.getChildAt(3);
             latest.removeViews(2, Math.max(0, latest.getChildCount() - 2));
             appendEvents(latest, events, error, false);
         }
