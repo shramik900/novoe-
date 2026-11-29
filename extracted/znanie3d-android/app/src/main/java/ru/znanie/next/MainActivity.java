@@ -548,7 +548,7 @@ public class MainActivity extends Activity {
                 for(int i=0;i<6;i++)c.drawCircle(cx+(float)Math.cos(phase+i)*55,cy+(float)Math.sin(phase+i)*24,3,paintColor(purple));
             }
         }
-        private int paintColor(int color){p.setStyle(android.graphics.Paint.Style.FILL);p.setColor(color);return color;}
+        private android.graphics.Paint paintColor(int color){p.setStyle(android.graphics.Paint.Style.FILL);p.setColor(color);return p;}
     }
 
     private void animateTicket(View view) {
