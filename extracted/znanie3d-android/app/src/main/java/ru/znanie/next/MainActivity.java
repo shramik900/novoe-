@@ -1,3 +1,13 @@
+    private void openLearningGame(String game) {
+        selectedLearningGame=game;
+        learningGameStep=0;
+        if ("math".equals(game)) {
+            startActivity(new android.content.Intent(this, AlgebraBalanceActivity.class));
+        } else {
+            render("learningGame");
+        }
+    }
+
     private void cards() {
         heading("Обучающие 3D-миры","Не только карточки с ответами: исследуй объекты, собирай, вращай и запускай учебные сценарии.");
         String[][] items={{"math","⚖","Весы и числа","Уравнения через равновесие"},{"language","🚂","Конструктор слов","Собирай слово из букв и частей"},{"science","⚗","Лаборатория открытий","Меняй состояние вещества"},{"biology","🧬","Древо жизни","Изучай уровни строения"},{"geography","🌍","Карта-пазл","Ищи объекты на карте"},{"history","⌛","Машина времени","Собирай события по порядку"},{"informatics","🤖","Робот-алгоритм","Прокладывай путь командами"}};
@@ -8,7 +18,7 @@
             LinearLayout info=column(); info.addView(label(item[2],15,TEXT,true)); space(info,4); info.addView(label(item[3],11,MUTED,false));
             c.addView(info,new LinearLayout.LayoutParams(0,-2,1));
             Button go=action("Открыть",GOLD); c.addView(go);
-            go.setOnClickListener(v->{selectedLearningGame=item[0];learningGameStep=0;render("learningGame");});
+            go.setOnClickListener(v->openLearningGame(item[0]));
         }
         LinearLayout note=card(); note.addView(label("КАК РАБОТАЕТ 3D",14,TEXT,true)); space(note,6);
         note.addView(label("Сцены имеют объёмную перспективу, свет, тени и анимацию; нажатия меняют состояние учебной модели. Полноценные вращаемые 3D-модели и озвученные уроки будут добавляться постепенно.",12,MUTED,false));
@@ -290,8 +300,8 @@
             info.addView(label(g[3],11,MUTED,false));
             c.addView(info,new LinearLayout.LayoutParams(0,-2,1));
             Button open=action("Играть →",GOLD); c.addView(open);
-            open.setOnClickListener(v->{selectedLearningGame=g[0];learningGameStep=0;render("learningGame");});
-            c.setOnClickListener(v->{selectedLearningGame=g[0];learningGameStep=0;render("learningGame");});
+            open.setOnClickListener(v->openLearningGame(g[0]));
+            c.setOnClickListener(v->openLearningGame(g[0]));
         }
         LinearLayout modes=card();
         modes.addView(label("ДВА РЕЖИМА ОБУЧЕНИЯ",14,TEXT,true)); space(modes,7);
