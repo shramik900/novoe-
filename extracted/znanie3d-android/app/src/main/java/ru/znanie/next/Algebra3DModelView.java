@@ -59,7 +59,8 @@ public final class Algebra3DModelView extends GLSurfaceView {
                                                 javax.microedition.khronos.egl.EGLConfig config) {
             GLES20.glClearColor(0.91f,0.95f,1f,1f);
             GLES20.glEnable(GLES20.GL_DEPTH_TEST);
-            GLES20.glEnable(GLES20.GL_CULL_FACE);
+            // Keep both triangle windings visible for the generated sphere mesh.
+            GLES20.glDisable(GLES20.GL_CULL_FACE);
             program=link(VERTEX,FRAGMENT);
             aPosition=GLES20.glGetAttribLocation(program,"aPosition");
             aNormal=GLES20.glGetAttribLocation(program,"aNormal");
