@@ -53,7 +53,7 @@ public final class LessonActivity extends Activity {
         mechanic = LessonMechanicsCatalog.resolve(grade, subject, topic);
         String s = subject.toLowerCase(java.util.Locale.ROOT);
         String t = topic.toLowerCase(java.util.Locale.ROOT);
-        algebraPractice = (s.contains("алгеб") && (t.contains("линейные уравнения") || t.contains("функц") || t.contains("график") || t.contains("координат")));
+        algebraPractice = ((s.contains("алгеб") || s.contains("математ")) && (t.contains("линейные уравнения") || t.contains("функц") || t.contains("график") || t.contains("координат")));
 
         getWindow().setStatusBarColor(Color.WHITE);
         getWindow().setNavigationBarColor(Color.WHITE);
