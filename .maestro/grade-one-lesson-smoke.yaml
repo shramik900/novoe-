@@ -14,3 +14,4 @@ appId: ru.znanie.next
 - assertVisible: "ПОПРОБУЙ САМ"
 - assertVisible: "ОТВЕТ И РАЗБОР"
 - assertVisible: "4 см > 3 см"
+- assertVisible: "3D-практика для этой темы готовится"
