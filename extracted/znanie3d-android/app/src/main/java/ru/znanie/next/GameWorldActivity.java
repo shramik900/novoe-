@@ -98,12 +98,27 @@ public final class GameWorldActivity extends Activity {
         Task t=task();prompt.setText("ЗАДАНИЕ "+(round+1)+"  •  "+t.prompt);
         score.setText("⭐ "+correct+"  •  Прогресс "+round+"/3");
         choices.removeAllViews();
-        for(String option:t.choices){
-            Button b=new Button(this);b.setText(option);b.setAllCaps(false);b.setTextSize(13);b.setTextColor(INK);b.setBackground(bg(Color.WHITE,15));
-            LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,dp(46));p.bottomMargin=dp(7);choices.addView(b,p);
-            b.setOnClickListener(v->check(option));
+        if(wordMode && round==0){
+            builtWord.setLength(0);
+            TextView assembled=text("Собрано: —",16,BLUE,true);assembled.setPadding(dp(8),dp(10),dp(8),dp(10));choices.addView(assembled);
+            LinearLayout tiles=new LinearLayout(this);tiles.setOrientation(LinearLayout.HORIZONTAL);choices.addView(tiles);
+            for(String part:t.choices){
+                Button tile=new Button(this);tile.setText(part);tile.setAllCaps(false);tile.setTextSize(13);tile.setTextColor(INK);tile.setBackground(bg(Color.WHITE,14));
+                LinearLayout.LayoutParams tp=new LinearLayout.LayoutParams(0,dp(50),1);tp.setMargins(dp(2),dp(5),dp(2),dp(5));tiles.addView(tile,tp);
+                tile.setOnClickListener(v->{builtWord.append(part);assembled.setText("Собрано: "+builtWord);tile.setEnabled(false);});
+            }
+            Button verify=new Button(this);verify.setText("Проверить слово");verify.setAllCaps(false);verify.setTextColor(Color.WHITE);verify.setBackground(bg(BLUE,14));
+            choices.addView(verify,new LinearLayout.LayoutParams(-1,dp(46)));verify.setOnClickListener(v->check(builtWord.toString()));
+            Button clear=new Button(this);clear.setText("Собрать заново");clear.setAllCaps(false);choices.addView(clear,new LinearLayout.LayoutParams(-1,dp(40)));
+            clear.setOnClickListener(v->showTask());
+        }else{
+            for(String option:t.choices){
+                Button b=new Button(this);b.setText(option);b.setAllCaps(false);b.setTextSize(13);b.setTextColor(INK);b.setBackground(bg(Color.WHITE,15));
+                LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,dp(46));p.bottomMargin=dp(7);choices.addView(b,p);
+                b.setOnClickListener(v->check(option));
+            }
         }
-        feedback.setText("Подумай и выбери ответ. После каждого шага будет объяснение.");
+        feedback.setText("Выполни действие и проверь результат. После каждого шага будет объяснение.");
     }
     private void check(String choice){
         Task t=task();boolean ok=t.answer.equalsIgnoreCase(choice.trim());
