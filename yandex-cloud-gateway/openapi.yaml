@@ -1,0 +1,27 @@
+openapi: 3.0.0
+info:
+  title: Znayka family sync API
+  version: 1.0.0
+paths:
+  /health:
+    get:
+      x-yc-apigateway-integration:
+        type: cloud_functions
+        function_id: ${FUNCTION_ID}
+        tag: $latest
+      responses:
+        '200': { description: OK }
+  /v1/{proxy+}:
+    x-yc-apigateway-any-method:
+      parameters:
+        - name: proxy
+          in: path
+          required: true
+          schema: { type: string }
+      x-yc-apigateway-integration:
+        type: cloud_functions
+        function_id: ${FUNCTION_ID}
+        tag: $latest
+        payload_format_version: '1.0'
+      responses:
+        '200': { description: API response }
