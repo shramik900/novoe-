@@ -15,6 +15,21 @@ public final class TatarProgramProfile {
         return "Родной татарский • обучение преимущественно на русском";
     }
 
+
+    public static String displaySubject(String subject, String variant) {
+        boolean literature = subject != null &&
+            (subject.toLowerCase(java.util.Locale.ROOT).contains("литератур") ||
+             subject.toLowerCase(java.util.Locale.ROOT).contains("чтение"));
+        if (literature) {
+            if (STATE_LANGUAGE.equals(variant)) return "Татарская литература • государственный курс";
+            if (NATIVE_TATAR.equals(variant)) return "Татарская литература • обучение на татарском";
+            return "Литературное чтение на родном татарском";
+        }
+        if (STATE_LANGUAGE.equals(variant)) return "Государственный татарский язык РТ";
+        if (NATIVE_TATAR.equals(variant)) return "Родной татарский язык • обучение на татарском";
+        return "Родной татарский язык • обучение на русском";
+    }
+
     public static String[] values() {
         return new String[]{NATIVE_RUSSIAN, STATE_LANGUAGE, NATIVE_TATAR};
     }
