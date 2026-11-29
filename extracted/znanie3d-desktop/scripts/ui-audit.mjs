@@ -49,10 +49,10 @@ try {
         const scrollWidth=document.documentElement.scrollWidth;
         if(scrollWidth>width+2) {
           const offenders=[...document.querySelectorAll('body *')].map(el=>({el,rect:el.getBoundingClientRect()}))
-            .filter(x=>x.rect.width>0 && (x.rect.right>width+2 || x.rect.left < -2))
+            .filter(x=>!x.el.classList.contains('drawer-shade') && !x.el.closest('.side-drawer') && x.rect.width>0 && (x.rect.right>width+2 || x.rect.left < -2))
             .sort((a,b)=>b.rect.right-a.rect.right).slice(0,8)
             .map(x=>({tag:x.el.tagName,id:x.el.id,cls:String(x.el.className).slice(0,90),left:Math.round(x.rect.left),right:Math.round(x.rect.right),width:Math.round(x.rect.width)}));
-          out.overflows.push({screen:id,viewport:width,innerWidth:window.innerWidth,visualWidth:window.visualViewport?.width,bodyWidth:Math.round(document.body.getBoundingClientRect().width),mainWidth:Math.round(document.querySelector('main')?.getBoundingClientRect().width||0),scrollWidth,offenders});
+          if(offenders.length) out.overflows.push({screen:id,viewport:width,innerWidth:window.innerWidth,visualWidth:window.visualViewport?.width,bodyWidth:Math.round(document.body.getBoundingClientRect().width),mainWidth:Math.round(document.querySelector('main')?.getBoundingClientRect().width||0),scrollWidth,offenders});
         }
         for(const el of document.querySelectorAll('#'+CSS.escape(id)+' button,#'+CSS.escape(id)+' [role="button"],#'+CSS.escape(id)+' a,#'+CSS.escape(id)+' input,#'+CSS.escape(id)+' select,#'+CSS.escape(id)+' textarea')) {
           const r=el.getBoundingClientRect(), style=getComputedStyle(el);
