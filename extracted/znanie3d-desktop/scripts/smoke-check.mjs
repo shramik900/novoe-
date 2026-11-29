@@ -23,9 +23,9 @@ assert(main.includes('contextIsolation: true') && main.includes('nodeIntegration
 assert(androidGradle.includes("id 'com.android.application'"), 'Android application plugin is missing');
 assert(androidManifest.includes('android:name=".MainActivity"'), 'Android launcher activity is missing');
 let scriptCount = 0;
-for (const match of html.matchAll(/<script\\b([^>]*)>([\\s\\S]*?)<\\/script\\s*>/gi)) {
+for (const match of html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script\s*>/gi)) {
   const attrs = match[1]; const code = match[2].trim();
-  if (!code || /\\bsrc\\s*=/.test(attrs) || /\\btype\\s*=\\s*["'](?:application\\/(?:ld\\+json|json)|importmap)["']/.test(attrs)) continue;
+  if (!code || /\bsrc\s*=/.test(attrs) || /\btype\s*=\s*["'](?:application\/(?:ld\+json|json)|importmap)["']/.test(attrs)) continue;
   new vm.Script(code, { filename: 'index.html:inline-script-' + (++scriptCount) + '.js' });
 }
 assert(scriptCount > 0, 'No inline JavaScript was syntax-checked');
