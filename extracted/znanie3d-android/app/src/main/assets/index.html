@@ -1435,7 +1435,7 @@ function finishLesson(){
  const fb=$('lessonFeedback');if(fb)fb.textContent='Урок отмечен как пройденный. Отлично! Переходи к следующей теме.';
 }
 
-function startQuiz(key,title){currentSubject=key;lastSubject=title;const bank=qsFor(key);if(!bank||!bank.length){alert('Для этого предмета пока нет заданий в банке выбранного класса.');return;}current=bank.slice();qi=0;sessionLimit=(key==='daily'?5:Number(get('sessionLimit',20))||20);show('quiz');renderQ();}
+function startQuiz(key,title){activeTicketMode='school';activeTicketCompetition=null;currentSubject=key;lastSubject=title;const bank=qsFor(key);if(!bank||!bank.length){alert('Для этого предмета пока нет заданий в банке выбранного класса.');return;}current=bank.slice();qi=0;sessionLimit=(key==='daily'?5:Number(get('sessionLimit',20))||20);show('quiz');renderQ();}
 function startDaily(){const daily=['math','rus','lit','eng','sci'];const key=daily[(grade+done)%daily.length];currentSubject=key;lastSubject='Урок дня · '+subjectMeta[key][0];const bank=qsFor(key);if(!bank.length){alert('Для урока дня пока нет заданий.');return;}current=bank.slice();qi=0;sessionLimit=5;show('quiz');renderQ();}
 // Интерактивные мини-испытания по шести предметам. Это отдельные учебные примеры,
 // они не подменяют основной банк вопросов и не выдаются за официальные олимпиадные задания.
