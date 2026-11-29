@@ -10,6 +10,7 @@ import android.opengl.Matrix;
 import android.os.Bundle;
 import android.content.SharedPreferences;
 import android.view.Gravity;
+import android.view.MotionEvent;
 import android.view.View;
 import android.widget.Button;
 import android.widget.LinearLayout;
@@ -25,6 +26,8 @@ public final class GameWorldActivity extends Activity {
     private String mode;
     private int round=0, correct=0, grade=1;
     private GLSurfaceView gl;
+    private WorldRenderer worldRenderer;
+    private float lastTouchX;
     private LinearLayout root, choices;
     private TextView prompt, feedback, score;
     private SharedPreferences prefs;
@@ -83,7 +86,12 @@ public final class GameWorldActivity extends Activity {
         TextView title=text(TITLES[idx],19,INK,true);title.setPadding(dp(12),0,0,0);top.addView(title,new LinearLayout.LayoutParams(0,dp(46),1));
         top.addView(text("КЛАСС "+grade,10,BLUE,true));root.addView(top);
         TextView subtitle=text(SUBS[idx],12,MUTED,false);subtitle.setPadding(dp(3),dp(6),dp(3),dp(6));root.addView(subtitle);
-        gl=new GLSurfaceView(this);gl.setEGLContextClientVersion(2);gl.setRenderer(new WorldRenderer(idx));gl.setRenderMode(GLSurfaceView.RENDERMODE_CONTINUOUSLY);
+        gl=new GLSurfaceView(this);gl.setEGLContextClientVersion(2);worldRenderer=new WorldRenderer(idx);gl.setRenderer(worldRenderer);gl.setRenderMode(GLSurfaceView.RENDERMODE_CONTINUOUSLY);
+        gl.setOnTouchListener((view,event)->{
+            if(event.getAction()==MotionEvent.ACTION_DOWN){lastTouchX=event.getX();return true;}
+            if(event.getAction()==MotionEvent.ACTION_MOVE){float x=event.getX();worldRenderer.userRotation+=(x-lastTouchX)*0.55f;lastTouchX=x;return true;}
+            return true;
+        });
         gl.setBackground(bg(0xffe9f1ff,22));LinearLayout.LayoutParams gp=new LinearLayout.LayoutParams(-1,dp(205));gp.topMargin=dp(8);root.addView(gl,gp);
         gap(root,8);
         score=text("⭐ "+correct+"  •  Уровень "+(round+1)+"/3",12,BLUE,true);root.addView(score);
@@ -143,7 +151,7 @@ public final class GameWorldActivity extends Activity {
     private static final class WorldRenderer implements GLSurfaceView.Renderer{
         private static final String VS="attribute vec3 p; attribute vec3 n; uniform mat4 mvp; uniform mat4 model; varying vec3 normal; void main(){normal=mat3(model)*n;gl_Position=mvp*vec4(p,1.0);}";
         private static final String FS="precision mediump float; uniform vec4 color; varying vec3 normal; void main(){float l=.38+.62*max(dot(normalize(normal),normalize(vec3(-.4,.8,.7))),0.0);gl_FragColor=vec4(color.rgb*l,1.0);}";
-        final int world;int program,ap,an,um,umm,uc;float[] proj=new float[16],view=new float[16],model=new float[16],mvp=new float[16];Mesh cube,sphere;long start;
+        final int world;volatile float userRotation=0f;int program,ap,an,um,umm,uc;float[] proj=new float[16],view=new float[16],model=new float[16],mvp=new float[16];Mesh cube,sphere;long start;
         WorldRenderer(int w){world=w;}
         @Override public void onSurfaceCreated(javax.microedition.khronos.opengles.GL10 g,javax.microedition.khronos.egl.EGLConfig c){
             GLES20.glClearColor(.91f,.95f,1f,1f);GLES20.glEnable(GLES20.GL_DEPTH_TEST);GLES20.glDisable(GLES20.GL_CULL_FACE);
@@ -155,19 +163,19 @@ public final class GameWorldActivity extends Activity {
             GLES20.glClear(GLES20.GL_COLOR_BUFFER_BIT|GLES20.GL_DEPTH_BUFFER_BIT);GLES20.glUseProgram(program);float t=(System.currentTimeMillis()-start)/1000f;
             // A softly animated, subject-specific 3D diorama. Each item is real shaded geometry.
             if(world==0){ // Word workshop: floating letter blocks
-                for(int i=0;i<5;i++){float a=t*24+i*72;draw(cube,(i-2)*.9f,(float)Math.sin(t+i)*.12f,0,.68f,.68f,.68f,0,1,0,a,.20f+.12f*i,.48f,.88f);}
+                for(int i=0;i<5;i++){float a=t*24+i*72;draw(cube,(i-2)*.9f,(float)Math.sin(t+i)*.12f,0,.68f,.68f,.68f,0,1,0,a+userRotation,.20f+.12f*i,.48f,.88f);}
                 draw(cube,0,-1.05f,0,4.7f,.18f,1.2f,0,0,0,0,.16f,.24f,.39f);
             }else if(world==1){ // Laboratory: flask body, neck, liquid and bubbles
-                draw(sphere,0,-.1f,0,1.15f,1.35f,.85f,0,0,1,(float)Math.sin(t*35)*3,.34f,.72f,.91f);
+                draw(sphere,0,-.1f,0,1.15f,1.35f,.85f,0,1,0,userRotation+(float)Math.sin(t*35)*3,.34f,.72f,.91f);
                 draw(cube,0,.92f,0,.42f,.9f,.42f,0,0,0,0,.62f,.78f,.91f);
                 for(int i=0;i<6;i++)draw(sphere,(float)Math.sin(t*1.2+i)*.42f,-.5f+(i%3)*.35f,0,.10f,.10f,.10f,0,0,0,0,.35f,.86f,.95f);
                 draw(cube,0,-1.08f,0,3.8f,.16f,1.1f,0,0,0,0,.17f,.25f,.39f);
             }else if(world==2){ // Biology: cell membrane and organelles
-                draw(sphere,0,0,0,1.65f,1.3f,1.05f,0,1,0,t*8,.32f,.76f,.62f);
+                draw(sphere,0,0,0,1.65f,1.3f,1.05f,0,1,0,t*8+userRotation,.32f,.76f,.62f);
                 draw(sphere,-.28f,.12f,.62f,.52f,.52f,.42f,0,1,0,t*16,.48f,.35f,.82f);
                 for(int i=0;i<5;i++){double a=i*6.283/5;draw(sphere,(float)Math.cos(a)*.85f,(float)Math.sin(a)*.55f,.15f,.20f,.30f,.20f,0,1,0,t*30,.98f,.65f,.30f);}
             }else if(world==3){ // Geography: globe with raised continent-like forms
-                draw(sphere,0,0,0,1.55f,1.55f,1.55f,0,1,0,t*13,.16f,.48f,.85f);
+                draw(sphere,0,0,0,1.55f,1.55f,1.55f,0,1,0,t*13+userRotation,.16f,.48f,.85f);
                 for(int i=0;i<8;i++){double a=i*6.283/8;draw(sphere,(float)Math.cos(a)*.95f,(float)Math.sin(a)*.62f,.95f,.35f,.24f,.13f,0,1,0,t*13,.23f,.65f,.40f);}
                 draw(cube,0,-1.4f,0,2.4f,.18f,.8f,0,0,0,0,.22f,.30f,.43f);
             }else if(world==4){ // History: hourglass and a rotating timeline
