@@ -29,6 +29,8 @@ public final class LessonContentCatalog {
 
     /** Returns topic-aware starter content; all entries remain editorial drafts pending teacher review. */
     public static Lesson get(int grade,String subject,String topic){
+        Lesson primary = PrimaryLessonPack.get(grade,subject,topic);
+        if(primary != null) return primary;
         String s=subject.toLowerCase(java.util.Locale.ROOT);
         String t=topic.toLowerCase(java.util.Locale.ROOT);
         if(s.contains("математ")||s.contains("алгебр")||s.contains("геометр")){
