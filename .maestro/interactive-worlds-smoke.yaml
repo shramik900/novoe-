@@ -25,7 +25,7 @@ appId: ru.znanie.next
 - tapOn: "Обучающие карточки 3D"
 - tapOn: "Играть: Карта-пазл"
 - assertVisible: "Глобус-экспедиция"
-- assertVisible: "Экватор"
+- assertVisible: "Экспедиция • найди экватор на карте"
 - back
 - tapOn: "☰"
 - tapOn: "Обучающие карточки 3D"
