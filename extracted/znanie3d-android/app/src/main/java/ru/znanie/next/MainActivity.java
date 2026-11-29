@@ -229,7 +229,10 @@ public class MainActivity extends Activity {
 
     @Override protected void onResume() {
         super.onResume();
-        if (web != null) web.onResume();
+        if (web != null) {
+            web.onResume();
+            web.evaluateJavascript("if(typeof resumeStudyTimer==='function')resumeStudyTimer();", null);
+        }
     }
 
     @Override protected void onDestroy() {
