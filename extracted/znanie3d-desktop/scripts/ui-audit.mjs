@@ -100,6 +100,43 @@ try {
           if(!document.querySelector('#question')?.textContent.trim()) out.screens.push('quiz next action did not keep question view');
         }
       } catch(e) { out.screens.push('quiz interaction: '+e.message); }
+      // Exercise the syllabus selector and ensure its class heading/topics stay in sync.
+      try {
+        const previousGrade=document.querySelector('#gradeSelect')?.value||'1';
+        window.renderCurriculum();
+        window.show('curriculum');
+        window.changeSyllabusGrade('5');
+        if(document.querySelector('#syllabusGrade')?.value!=='5') out.screens.push('syllabus grade selector did not update to grade 5');
+        if(!document.querySelector('#curriculumContent')?.textContent.includes('5 класс')) out.screens.push('syllabus heading did not refresh for grade 5');
+        if(!document.querySelector('#syllabusTopics .syllabus-topic')) out.screens.push('syllabus topics did not render');
+        window.changeSyllabusGrade('11');
+        if(document.querySelector('#syllabusGrade')?.value!=='11') out.screens.push('syllabus grade selector did not update to grade 11');
+        window.changeGrade(previousGrade);
+      } catch(e) { out.screens.push('syllabus interaction: '+e.message); }
+      // Exercise the full-screen draft: question preview, text persistence, eraser mode and cleanup on ticket exit.
+      try {
+        window.startQuiz('math','UI audit draft');
+        window.openQuestionDraft();
+        const qText=document.querySelector('#question')?.textContent||'';
+        if(document.querySelector('#draftQuestionPreview b')?.textContent!==qText) out.screens.push('draft does not show the current question');
+        const draft=document.querySelector('#questionDraft');
+        draft.value='audit scratch note';
+        window.saveQuestionDraft();
+        const key=window.questionDraftKey();
+        if(JSON.parse(localStorage.getItem(key)||'null')!=='audit scratch note') out.screens.push('draft text was not saved');
+        window.setQuestionInkMode('erase');
+        if(!document.querySelector('#inkEraserBtn')?.classList.contains('active')) out.screens.push('draft eraser mode did not activate');
+        window.minimizeQuestionDraft();
+        draft.value='';
+        window.renderQ();
+        window.openQuestionDraft();
+        if(draft.value!=='audit scratch note') out.screens.push('draft text did not restore after reopening');
+        const sessionPrefix=key.replace(/_[0-9]+$/,'_');
+        localStorage.setItem(sessionPrefix+'1',JSON.stringify('second question note'));
+        localStorage.setItem(sessionPrefix+'1_ink',JSON.stringify([{points:[[0.1,0.1]],mode:'pen'}]));
+        window.show('home');
+        if(Object.keys(localStorage).some(k=>k.startsWith(sessionPrefix))) out.screens.push('draft data remained after leaving the ticket');
+      } catch(e) { out.screens.push('draft interaction: '+e.message); }
       // Check generated lab controls too; these are built dynamically after the first page load.
       try {
         for(const key of ['math','rus','phys','chem','hist','info']) {
