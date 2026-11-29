@@ -34,7 +34,7 @@ jobs:
           gradle-version: '8.9'
 
       - name: Run lesson unit tests
-        run: gradle --no-daemon -p extracted/znanie3d-android :app:testDebugUnitTest
+        run: gradle --no-daemon -p extracted/znanie3d-android :app:testDebugUnitTest :parent:testDebugUnitTest
 
       - name: Build Android debug APK
         run: gradle --no-daemon -p extracted/znanie3d-android :app:assembleDebug :parent:assembleDebug -PznaykaGatewayUrl='${{ vars.ZNAYKA_GATEWAY_URL }}'
