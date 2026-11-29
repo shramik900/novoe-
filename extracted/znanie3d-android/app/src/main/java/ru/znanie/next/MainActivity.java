@@ -224,6 +224,7 @@ public class MainActivity extends Activity {
         else if("Информатика".equals(quizSubject)){question="Сколько бит содержит один байт?";options=new String[]{"4","8","16","32"};correct="8";}
         else if("Естествознание".equals(quizSubject)){question="При какой температуре вода замерзает при нормальном давлении?";options=new String[]{"0 °C","10 °C","50 °C","100 °C"};correct="0 °C";}
         else if("Логика и мышление".equals(quizSubject)){question="Продолжи последовательность: 2, 4, 8, 16, ...";options=new String[]{"18","24","32","64"};correct="32";}
+        final String correctAnswer=correct;
         heading("Тренировочный раунд",quizSubject+" • за правильный ответ начисляется 10 баллов.");
         LinearLayout c=card(); c.addView(label("ПОДГОТОВКА • "+quizSubject.toUpperCase(),10,GOLD,true)); space(c,12);
         c.addView(label(question,20,TEXT,true)); space(c,14);
@@ -231,7 +232,7 @@ public class MainActivity extends Activity {
             Button b=action(option,Color.rgb(41,58,96)); b.setTextColor(TEXT);
             LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,dp(48)); p.bottomMargin=dp(8); c.addView(b,p);
             b.setOnClickListener(v->{
-                if(correct.equals(option)) {points+=10;completed++;prefs.edit().putInt("points",points).putInt("completed",completed).apply();Toast.makeText(this,"Верно! +10 баллов",Toast.LENGTH_SHORT).show();}
+                if(correctAnswer.equals(option)) {points+=10;completed++;prefs.edit().putInt("points",points).putInt("completed",completed).apply();Toast.makeText(this,"Верно! +10 баллов",Toast.LENGTH_SHORT).show();}
                 else Toast.makeText(this,"Попробуй ещё раз. Правильный ответ: "+correct,Toast.LENGTH_SHORT).show();
                 render("progress");
             });
