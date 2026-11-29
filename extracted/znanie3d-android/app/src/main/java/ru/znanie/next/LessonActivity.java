@@ -111,14 +111,27 @@ public final class LessonActivity extends Activity {
         sceneHint.setPadding(dp(2), dp(3), 0, dp(7));
         content.addView(sceneHint);
 
-        LessonContentCatalog.Lesson lesson = LessonContentCatalog.get(grade, subject, topic);
-        addSection(content, "ЦЕЛЬ УРОКА", lesson.objective);
-        addSection(content, "ОБЪЯСНЕНИЕ", lesson.explanation);
-        addSection(content, "ГЛАВНАЯ МЫСЛЬ / ПРАВИЛО", lesson.keyIdea);
-        addSection(content, "РАЗОБРАННЫЙ ПРИМЕР", lesson.workedExample);
-        addSection(content, "ПОПРОБУЙ САМ", lesson.practice);
-        addSection(content, "ОТВЕТ И РАЗБОР", lesson.answer);
-        addSection(content, "ПРОВЕРЬ ПОНИМАНИЕ", lesson.check);
+        LessonContentCatalog.Lesson lesson;
+        if (subject.toLowerCase(java.util.Locale.ROOT).contains("татар")) {
+            String variant = getSharedPreferences("znayka_profile", MODE_PRIVATE)
+                    .getString(TatarProgramProfile.KEY, TatarProgramProfile.NATIVE_RUSSIAN);
+            lesson = TatarLessonCatalog.get(grade, subject, topic, variant);
+            addSection(content, "ВЫБРАННАЯ ПРОГРАММА", TatarProgramProfile.label(variant));
+        } else {
+            lesson = LessonContentCatalog.get(grade, subject, topic);
+        }
+        if (lesson != null) {
+            addSection(content, "ЦЕЛЬ УРОКА", lesson.objective);
+            addSection(content, "ОБЪЯСНЕНИЕ", lesson.explanation);
+            addSection(content, "ГЛАВНАЯ МЫСЛЬ / ПРАВИЛО", lesson.keyIdea);
+            addSection(content, "РАЗОБРАННЫЙ ПРИМЕР", lesson.workedExample);
+            addSection(content, "ПОПРОБУЙ САМ", lesson.practice);
+            addSection(content, "ОТВЕТ И РАЗБОР", lesson.answer);
+            addSection(content, "ПРОВЕРЬ ПОНИМАНИЕ", lesson.check);
+        } else {
+            addSection(content, "УРОК ЕЩЁ НЕ ОПУБЛИКОВАН",
+                    "Для этой темы и выбранной программы пока нет индивидуально написанного материала. Мы не подставляем общий текст вместо урока. Раздел будет открыт после подготовки и проверки учителем-предметником.");
+        }
 
         LinearLayout notice = new LinearLayout(this);
         notice.setOrientation(LinearLayout.VERTICAL);
