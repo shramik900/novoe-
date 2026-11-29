@@ -19,6 +19,7 @@ import android.webkit.WebChromeClient;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.webkit.WebResourceRequest;
 import android.widget.Toast;
 
 public class MainActivity extends Activity {
@@ -55,7 +56,15 @@ public class MainActivity extends Activity {
             if (ttsReady) textToSpeech.setLanguage(new Locale("ru", "RU"));
         });
         web.addJavascriptInterface(new TtsBridge(), "AndroidTTS");
-        web.setWebViewClient(new WebViewClient());
+        web.setWebViewClient(new WebViewClient() {
+            @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
+                return handleNavigation(request.getUrl().toString());
+            }
+
+            @Override public boolean shouldOverrideUrlLoading(WebView view, String url) {
+                return handleNavigation(url);
+            }
+        });
         web.setWebChromeClient(new WebChromeClient() {
             @Override public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> callback,
                     FileChooserParams params) {
@@ -72,10 +81,24 @@ public class MainActivity extends Activity {
 
             @Override public void onPermissionRequest(PermissionRequest request) {
                 runOnUiThread(() -> {
+                    // Only the bundled app may request media permissions, and only
+                    // camera/microphone capabilities used by its local preview.
+                    if (!request.getOrigin().toString().startsWith("file:///android_asset/")) {
+                        request.deny();
+                        return;
+                    }
                     boolean needsCamera = false, needsMic = false;
                     for (String resource : request.getResources()) {
                         if (PermissionRequest.RESOURCE_VIDEO_CAPTURE.equals(resource)) needsCamera = true;
-                        if (PermissionRequest.RESOURCE_AUDIO_CAPTURE.equals(resource)) needsMic = true;
+                        else if (PermissionRequest.RESOURCE_AUDIO_CAPTURE.equals(resource)) needsMic = true;
+                        else {
+                            request.deny();
+                            return;
+                        }
+                    }
+                    if (!needsCamera && !needsMic) {
+                        request.deny();
+                        return;
                     }
                     boolean cameraGranted = !needsCamera || Build.VERSION.SDK_INT < 23 ||
                             checkSelfPermission(Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED;
@@ -99,6 +122,27 @@ public class MainActivity extends Activity {
             }
         });
         web.loadUrl("file:///android_asset/index.html");
+    }
+
+
+    private boolean handleNavigation(String url) {
+        if (url == null) return true;
+        // Keep navigation inside the packaged application. External web links
+        // are opened by the system browser, never inside the WebView that owns
+        // the JavaScript bridge.
+        if (url.startsWith("file:///android_asset/") || "about:blank".equals(url) || url.startsWith("blob:")) {
+            return false;
+        }
+        Uri uri = Uri.parse(url);
+        String scheme = uri.getScheme();
+        if ("https".equalsIgnoreCase(scheme) || "http".equalsIgnoreCase(scheme)) {
+            try {
+                startActivity(new Intent(Intent.ACTION_VIEW, uri));
+            } catch (Exception e) {
+                Toast.makeText(this, "Не удалось открыть ссылку", Toast.LENGTH_SHORT).show();
+            }
+        }
+        return true;
     }
 
     @Override public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] results) {
@@ -166,8 +210,20 @@ public class MainActivity extends Activity {
     }
 
     @Override protected void onDestroy() {
+        if (fileCallback != null) {
+            fileCallback.onReceiveValue(null);
+            fileCallback = null;
+        }
+        if (pendingWebPermission != null) {
+            pendingWebPermission.deny();
+            pendingWebPermission = null;
+        }
         if (textToSpeech != null) { textToSpeech.stop(); textToSpeech.shutdown(); }
-        if (web != null) web.destroy();
+        if (web != null) {
+            web.stopLoading();
+            web.removeJavascriptInterface("AndroidTTS");
+            web.destroy();
+        }
         super.onDestroy();
     }
 
