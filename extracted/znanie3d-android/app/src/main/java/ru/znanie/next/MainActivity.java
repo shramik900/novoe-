@@ -126,6 +126,7 @@ public class MainActivity extends Activity {
         else if ("progress".equals(screen)) progress();
         else if ("profile".equals(screen)) profile();
         else if ("quiz".equals(screen)) quiz();
+        else if ("chemistryLab".equals(screen)) chemistryLab();
         else if ("teacherTasks".equals(screen)) teacherTasks();
         else if ("teacherClass".equals(screen)) teacherClass();
         else if ("premium".equals(screen)) premium();
@@ -235,7 +236,12 @@ public class MainActivity extends Activity {
             c.addView(label(subject,16,TEXT,true)); space(c,4);
             c.addView(label(count+" подготовленных заданий в локальной подборке",11,MUTED,false));
             Button open=action("Открыть тренажёр  →",GOLD); c.addView(open);
-            open.setOnClickListener(v->{nativeCardIndex=0;runNativeCards(subject);});
+            open.setOnClickListener(v->{nativeCardIndex=0;quizSubject=subject;runNativeCards(subject);});
+            if ("Химия".equals(subject)) {
+                Button lab=action("⚗  Виртуальная химическая лаборатория",Color.rgb(225,242,255));
+                lab.setTextColor(Color.rgb(42,112,166)); c.addView(lab);
+                lab.setOnClickListener(v->render("chemistryLab"));
+            }
         }
         LinearLayout info=card();
         info.addView(label("О содержании",14,TEXT,true)); space(info,5);
@@ -263,8 +269,8 @@ public class MainActivity extends Activity {
         if(deck.isEmpty()){Toast.makeText(this,"Для этого предмета материалы добавляются",Toast.LENGTH_SHORT).show();render("fgos");return;}
         if(nativeCardIndex>=deck.size()) {Toast.makeText(this,"Тренировка завершена!",Toast.LENGTH_LONG).show();render("progress");return;}
         NativeContent.Question q=deck.get(nativeCardIndex);
-        heading("Карточка "+(nativeCardIndex+1)+" из "+deck.size(),q.subject+" • "+points+" баллов");
-        LinearLayout c=card();
+        heading("Билет "+(nativeCardIndex+1)+" из "+deck.size(),q.subject+" • "+points+" баллов");
+        LinearLayout c=card(); animateTicket(c);
         c.addView(label("ВОПРОС",10,GOLD,true)); space(c,10);
         c.addView(label(q.question,19,TEXT,true)); space(c,12);
         TextView hint=label("💡 Подсказка: "+q.hint,12,CYAN,false);
@@ -434,9 +440,103 @@ public class MainActivity extends Activity {
         TextView i=label(icon,24,GOLD,true); i.setGravity(Gravity.CENTER); c.addView(i,new LinearLayout.LayoutParams(dp(48),dp(48)));
         LinearLayout info=column(); info.setPadding(dp(12),0,0,0); info.addView(label(name,16,TEXT,true)); space(info,4); info.addView(label(desc,11,MUTED,false));
         c.addView(info,new LinearLayout.LayoutParams(0,-2,1));
-        Button b=action("Начать",GOLD); b.setOnClickListener(v->render(target)); c.addView(b);
-        c.setOnClickListener(v->render(target));
+        Button b=action("Начать",GOLD); b.setOnClickListener(v->{quizSubject=name;render(target);}); c.addView(b);
+        c.setOnClickListener(v->{quizSubject=name;render(target);});
     }
+
+    private void animateTicket(View view) {
+        view.setAlpha(0f); view.setTranslationY(dp(18));
+        view.animate().alpha(1f).translationY(0f).setDuration(420)
+            .setInterpolator(new android.view.animation.DecelerateInterpolator()).start();
+    }
+
+    private void chemistryLab() {
+        heading("Виртуальная химическая лаборатория",
+            "Безопасная цифровая модель реакции: наблюдай за процессом и узнавай, что происходит.");
+        LinearLayout intro=card();
+        intro.setBackground(gradient(Color.rgb(231,244,255),Color.rgb(244,239,255),24));
+        intro.addView(label("⚗  ЛАБОРАТОРИЯ ЗНАЙКИ",11,Color.rgb(58,119,174),true));
+        space(intro,7);
+        intro.addView(label("Реакция с выделением газа",20,TEXT,true));
+        space(intro,5);
+        intro.addView(label("В модели показана реакция пищевой соды с уксусной кислотой. Пузырьки — это углекислый газ, а эффект вспышки является только анимацией.",12,MUTED,false));
+
+        LinearLayout experiment=card();
+        experiment.addView(label("ИНТЕРАКТИВНЫЙ ОПЫТ",10,GOLD,true)); space(experiment,8);
+        ReactionView reaction=new ReactionView(this);
+        reaction.setBackground(shape(Color.rgb(246,249,255),20,Color.rgb(226,233,246)));
+        experiment.addView(reaction,new LinearLayout.LayoutParams(-1,dp(230)));
+        space(experiment,10);
+        TextView status=label("Готово к запуску • виртуальная модель",12,CYAN,true);
+        experiment.addView(status); space(experiment,8);
+        Button run=action("▶  Запустить реакцию",GOLD); experiment.addView(run);
+        run.setOnClickListener(v->{
+            status.setText("Реакция идёт: образуются пузырьки CO₂…");
+            run.setEnabled(false); run.setText("Реакция выполняется…");
+            reaction.startReaction(()->{
+                status.setText("Опыт завершён! Выделился углекислый газ CO₂.");
+                run.setEnabled(true); run.setText("↻  Повторить опыт");
+            });
+        });
+
+        LinearLayout explain=card();
+        explain.addView(label("ЧТО ТЫ НАБЛЮДАЕШЬ?",15,TEXT,true)); space(explain,7);
+        explain.addView(label("1. Кислота реагирует с гидрокарбонатом натрия.\n\n2. Образуется углекислый газ — поэтому видны пузырьки и пена.\n\n3. Это учебная модель безопасного опыта, а не инструкция для опасных реакций.",13,MUTED,false));
+        Button back=action("← Вернуться к школьным предметам",PANEL2);
+        back.setTextColor(TEXT); page.addView(back); back.setOnClickListener(v->render("fgos"));
+    }
+
+    private static class ReactionView extends View {
+        private final android.graphics.Paint p=new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
+        private float progress=0f;
+        private android.animation.ValueAnimator animator;
+        ReactionView(Context context){super(context);}
+        void startReaction(Runnable done) {
+            if(animator!=null) animator.cancel();
+            progress=0f;
+            animator=android.animation.ValueAnimator.ofFloat(0f,1f);
+            animator.setDuration(3000);
+            animator.setInterpolator(new android.view.animation.LinearInterpolator());
+            animator.addUpdateListener(a->{progress=(Float)a.getAnimatedValue();invalidate();});
+            animator.addListener(new android.animation.AnimatorListenerAdapter(){
+                @Override public void onAnimationEnd(android.animation.Animator a){if(done!=null)done.run();}
+            });
+            animator.start();
+        }
+        @Override protected void onDraw(android.graphics.Canvas c) {
+            super.onDraw(c);
+            float w=getWidth(),h=getHeight(),x=w/2f,base=h*.82f;
+            p.setStyle(android.graphics.Paint.Style.STROKE);p.setStrokeWidth(5);p.setColor(Color.rgb(111,153,190));
+            android.graphics.Path glass=new android.graphics.Path();
+            glass.moveTo(x-w*.20f,h*.12f);glass.lineTo(x-w*.16f,base);
+            glass.quadTo(x,base+h*.04f,x+w*.16f,base);glass.lineTo(x+w*.20f,h*.12f);
+            c.drawPath(glass,p);
+            p.setStyle(android.graphics.Paint.Style.FILL);p.setColor(Color.rgb(119,202,225));
+            c.drawRoundRect(x-w*.155f,h*.48f,x+w*.155f,base-3,12,12,p);
+            p.setColor(Color.rgb(76,132,174));p.setTextSize(13);p.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
+            c.drawText("NaHCO₃ + CH₃COOH",w*.06f,h*.08f,p);
+            if(progress>0f) {
+                for(int i=0;i<18;i++) {
+                    float seed=i*37.7f;
+                    float rise=(progress*210f+seed*2f)%180f;
+                    float bx=x+(float)Math.sin(seed+progress*13f)*w*.12f;
+                    float by=base-18-rise;
+                    p.setColor(Color.argb(190,255,255,255));
+                    c.drawCircle(bx,by,3f+(i%4)*1.3f,p);
+                }
+                if(progress>.72f) {
+                    float burst=(progress-.72f)/.28f;
+                    p.setStyle(android.graphics.Paint.Style.STROKE);p.setStrokeWidth(3);
+                    p.setColor(Color.argb((int)(180*(1f-burst)),255,177,73));
+                    c.drawCircle(x,h*.28f,12+burst*45,p);
+                    p.setStyle(android.graphics.Paint.Style.FILL);
+                }
+            }
+            p.setColor(Color.rgb(99,119,150));p.setTextSize(11);
+            c.drawText(progress>=1f?"Модель завершена":"Нажми «Запустить реакцию»",w*.08f,h*.96f,p);
+        }
+    }
+
     private void quiz() {
         String question="Сколько будет 7 × 8?";
         String[] options={"54","56","64","48"}; String correct="56";
@@ -446,7 +546,14 @@ public class MainActivity extends Activity {
         else if("Логика и мышление".equals(quizSubject)){question="Продолжи последовательность: 2, 4, 8, 16, ...";options=new String[]{"18","24","32","64"};correct="32";}
         final String correctAnswer=correct;
         heading("Тренировочный раунд",quizSubject+" • за правильный ответ начисляется 10 баллов.");
-        LinearLayout c=card(); c.addView(label("ПОДГОТОВКА • "+quizSubject.toUpperCase(),10,GOLD,true)); space(c,12);
+        LinearLayout c=card(); animateTicket(c);
+        TextView motion=label("✦  БИЛЕТ • "+quizSubject.toUpperCase()+"     ● ● ●",11,GOLD,true);
+        motion.setPadding(dp(12),dp(10),dp(12),dp(10));
+        motion.setBackground(gradient(Color.rgb(235,242,255),Color.rgb(246,239,255),16));
+        c.addView(motion);
+        motion.animate().alpha(0.55f).setDuration(650).withEndAction(()->motion.animate().alpha(1f).setDuration(650).start()).start();
+        space(c,12);
+        c.addView(label("ПОДГОТОВКА • "+quizSubject.toUpperCase(),10,GOLD,true)); space(c,12);
         c.addView(label(question,20,TEXT,true)); space(c,14);
         for(String option:options) {
             Button b=action(option,Color.rgb(41,58,96)); b.setTextColor(TEXT);
