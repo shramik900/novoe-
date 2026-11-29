@@ -63,6 +63,7 @@ jobs:
             maestro test .maestro/chemistry-lab-smoke.yaml
             maestro test .maestro/interactive-worlds-smoke.yaml
             maestro test .maestro/curriculum-grade-smoke.yaml
+            maestro test .maestro/grade-one-lesson-smoke.yaml
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
