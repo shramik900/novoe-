@@ -24,7 +24,7 @@ public final class CloudSyncClient {
     private static final String BASE_URL = BuildConfig.CLOUD_GATEWAY_URL;
     private static final ExecutorService IO_POOL = Executors.newSingleThreadExecutor();
     private static final Handler MAIN = new Handler(Looper.getMainLooper());
-    private static Socket socket;
+    private static Socket socket;\n    private static volatile Runnable realtimeListener;
     private CloudSyncClient() {}
 
     public interface Callback { void done(JSONObject data, String error); }
@@ -61,7 +61,7 @@ public final class CloudSyncClient {
         String role = "parent".equals(appRole) ? "parent" : "child";
         SharedPreferences p = prefs(context);
         String token = p.getString(key(role, "token"), "");
-        if (!token.isEmpty()) { if ("parent".equals(role)) connectRealtime(context, token); return; }
+        if (!token.isEmpty()) { if ("parent".equals(role)) connectRealtime(context, token); if ("child".equals(role)) flushPending(context); return; }
         IO_POOL.execute(() -> {
             try {
                 String deviceId = p.getString(key(role, "device"), "");
@@ -73,7 +73,7 @@ public final class CloudSyncClient {
                 JSONObject result = request("POST", "/v1/devices/register", null, body);
                 String newToken = result.getString("deviceToken");
                 p.edit().putString(key(role, "token"), newToken).apply();
-                if ("parent".equals(role)) connectRealtime(context, newToken);
+                if ("parent".equals(role)) connectRealtime(context, newToken); else flushPending(context);
             } catch (Exception ignored) { }
         });
     }
@@ -86,20 +86,34 @@ public final class CloudSyncClient {
         catch (Exception e) { callback.done(null, e.getMessage()); }
     }
     public static void sendProgress(Context context, String student, int points, int lessons) {
+        try {
+            JSONObject event = new JSONObject()
+                .put("eventId", UUID.randomUUID().toString().replace("-", ""))
+                .put("type", "progress.snapshot")
+                .put("payload", new JSONObject().put("student", student).put("points", points).put("lessons", lessons));
+            SharedPreferences p = prefs(context);
+            JSONArray pending;
+            try { pending = new JSONArray(p.getString("pending_events", "[]")); } catch (Exception e) { pending = new JSONArray(); }
+            pending.put(event);
+            p.edit().putString("pending_events", pending.toString()).apply();
+            flushPending(context);
+        } catch (Exception ignored) { }
+    }
+    private static void flushPending(Context context) {
         if (!configured()) return;
         IO_POOL.execute(() -> {
             try {
-                String token = prefs(context).getString(key("child", "token"), "");
+                SharedPreferences p = prefs(context);
+                String token = p.getString(key("child", "token"), "");
                 if (token.isEmpty()) return;
-                JSONObject event = new JSONObject()
-                    .put("eventId", UUID.randomUUID().toString().replace("-", ""))
-                    .put("type", "progress.snapshot")
-                    .put("payload", new JSONObject().put("student", student).put("points", points).put("lessons", lessons));
-                JSONArray events = new JSONArray().put(event);
-                request("POST", "/v1/sync/events", token, new JSONObject().put("events", events));
+                JSONArray pending = new JSONArray(p.getString("pending_events", "[]"));
+                if (pending.length() == 0) return;
+                JSONObject response = request("POST", "/v1/sync/events", token, new JSONObject().put("events", pending));
+                if (response.optInt("accepted", -1) >= 0) p.edit().putString("pending_events", "[]").apply();
             } catch (Exception ignored) { }
         });
     }
+    public static void setRealtimeListener(Runnable listener) { realtimeListener = listener; }
     public static void loadEvents(Context context, Callback callback) {
         withToken(context, "parent", "/v1/sync/events?after=0", "GET", null, callback);
     }
@@ -120,7 +134,7 @@ public final class CloudSyncClient {
             IO.Options options = IO.Options.builder().setAuth(new JSONObject().put("token", token)).setReconnection(true).build();
             socket = IO.socket(BASE_URL, options);
             socket.on(Socket.EVENT_CONNECT, args -> {});
-            socket.on("sync:events", args -> MAIN.post(() -> {}));
+            socket.on("sync:events", args -> { Runnable listener = realtimeListener; if (listener != null) MAIN.post(listener); });
             socket.connect();
         } catch (Exception ignored) { }
     }
