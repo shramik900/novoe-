@@ -15,6 +15,10 @@ public final class TatarLessonCatalog {
         String t = topic.toLowerCase(java.util.Locale.ROOT);
         boolean state = TatarProgramProfile.STATE_LANGUAGE.equals(variant);
         boolean nativeTatar = TatarProgramProfile.NATIVE_TATAR.equals(variant);
+        if (grade == 2 && (state || TatarProgramProfile.NATIVE_RUSSIAN.equals(variant))) {
+            LessonContentCatalog.Lesson gradeTwo = TatarGradeTwoCatalog.get(subject, topic, variant);
+            if (gradeTwo != null) return gradeTwo;
+        }
         if (nativeTatar) {
             LessonContentCatalog.Lesson imported = TatarCourseCatalog.get(grade, subject, topic);
             if (imported != null) return imported;
