@@ -352,7 +352,8 @@ nav.main-nav button.active{color:#fff;background:linear-gradient(180deg,#304bba,
  <div class="level-row"><div class="level-icon unlocked">2</div><div><b>Лаборатория чисел</b><small>Логика и математика</small></div><button class="secondary" onclick="startQuiz('math','Лаборатория чисел')">Играть</button></div>
  <div class="level-row"><div class="level-icon locked">3</div><div><b>Лес открытий</b><small>Откроется после 5 ответов</small></div><span class="lock">🔒</span></div>
 </section>
-<section id="subjects" class="screen"><button class="back" onclick="show('home')">← Назад</button><div class="section-title">📚 Учебные миры</div><p class="muted">Предметы и задания для выбранного класса.</p><button class="secondary" onclick="show('curriculum')">📘 Темы моей программы</button> <button class="secondary" onclick="show('glossary')">📚 Словарь терминов</button><div id="subjectlist"></div></section>
+<section id="subjects" class="screen"><button class="back" onclick="show('home')">← Назад</button><div class="section-title">📚 Учебные миры</div><p class="muted">Предметы, полноценные уроки и задания для выбранного класса.</p><button class="secondary" onclick="show('curriculum')">📘 Темы моей программы</button> <button class="primary" onclick="show('lessons')">📖 Полноценные уроки: русский, татарский, татарская литература</button> <button class="secondary" onclick="show('glossary')">📚 Словарь терминов</button><div id="subjectlist"></div></section>
+<section id="lessons" class="screen"><button class="back" onclick="show('subjects')">← К предметам</button><div class="section-title">📖 Академия языков и литературы</div><p class="muted">Изучи объяснение, правило и примеры, затем выполни практику и проверку знаний для своего класса.</p><div id="lessonCatalog"></div><div id="lessonView"></div></section>
 <section id="rewards" class="screen"><button class="back" onclick="show('home')">← Назад</button><div class="section-title">🎁 Сундук исследователя</div><div class="card reward-chest"><div class="chest-emoji">🧰</div><h2>Твои достижения</h2><p class="muted">Монеты начисляются за правильные ответы. Продолжай учиться, чтобы открыть новые награды.</p><div class="statrow"><div class="stat"><b id="rewardCoins">100</b><small>монет</small></div><div class="stat"><b id="rewardAnswers">0</b><small>ответов</small></div><div class="stat"><b id="rewardLevel">1</b><small>уровень</small></div></div></div><div id="badges"></div><button class="primary shop-entry" onclick="show('shop')">🛍️ Открыть игровую лавку</button></section>
 <section id="shop" class="screen"><button class="back" onclick="show('rewards')">← К наградам</button><div class="section-title">🛍️ Лавка исследователя</div><div class="card shop-wallet"><h2>🪙 <span id="shopCoins">100</span> монет</h2><p class="muted">Покупай питомцев, костюмы и героев за игровые монеты. Реальных платежей нет.</p></div><div class="section-title">Коллекция предметов</div><div id="shopCatalog" class="shop-grid"></div><div class="card"><b>🎒 Моя коллекция</b><div id="shopInventory" class="shop-inventory"></div></div></section><section id="quiz" class="screen"><button class="back" onclick="show('subjects')">← Предметы</button><div class="card"><div class="muted" id="quizmeta">Тренировка</div><h2 id="question">Вопрос</h2><button class="secondary" type="button" onclick="speakCurrentQuestion()">🔊 Прочитать вопрос</button><button class="primary" type="button" onclick="startInteractiveLab()">🎮 Интерактивная лаборатория</button><div id="interactiveLab" style="display:none"></div><details class="scratchpad"><summary>✏️ Маленький черновик</summary><textarea id="questionDraft" rows="3" placeholder="Черновые вычисления, формулы или мысли…" oninput="saveQuestionDraft()"></textarea><div class="draft-actions"><small id="draftStatus" class="muted">Сохраняется автоматически</small><button class="secondary" type="button" onclick="clearQuestionDraft()">Очистить</button><button class="secondary" type="button" onclick="copyDraftToNotebook()">В тетрадь</button></div></details><div id="answers"></div><p id="feedback" class="muted"></p><button id="next" class="primary" style="display:none" onclick="nextQuestion()">Дальше →</button></div></section>
 <section id="olymp" class="screen"><button class="back" onclick="show('home')">← Назад</button><div class="section-title">🏆 Олимпиады · <span id="olympGrade">5</span> класс</div><p class="muted">Выбери олимпиаду. Внутри откроются только те предметы, которые проводятся в ней и доступны для выбранного класса.</p><div id="olympCatalog" class="olymp-catalog"></div><div id="olympSubjects"></div><div class="card"><h3>⚡ Блиц-турнир</h3><p class="muted">Пять быстрых вопросов на скорость и точность.</p><button class="secondary" onclick="startDaily()">Начать блиц</button></div><div class="card"><h3 id="examTitle">📝 Подготовка к экзаменам</h3><p id="examDescription" class="muted">Подбор тренировочного режима по классу.</p><button class="primary" onclick="startExam()">Начать подготовку</button></div></section>
@@ -872,7 +873,7 @@ function toggleDrawer(open){document.body.classList.toggle('drawer-open',!!open)
  $(id).classList.add('active');
  document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x.dataset.page===id));
  if(id==='shop')renderShop();if(id==='character')renderAvatar();if(id==='home')renderHomeSubjects();if(id==='classes'&&$('classPageSelect'))$('classPageSelect').value=String(grade);if(id==='errors')renderErrorList();if(id==='subjects')renderSubjects();if(id==='olymp')renderOlympiadCatalog();if(id==='glossary')renderGlossary('');if(id==='notebook')renderNotes();if(id==='parent')refresh();
- if(id==='curriculum')renderCurriculum();if(id==='world')renderWorld();if(id==='games')renderGameTickets();
+ if(id==='lessons')renderLessonCatalog();if(id==='curriculum')renderCurriculum();if(id==='world')renderWorld();if(id==='games')renderGameTickets();
 }
 function changeGrade(v){
  grade=Math.max(1,Math.min(11,parseInt(v,10)||5));put('grade',grade);
@@ -930,6 +931,72 @@ function questionDraftKey(){return 'questionDraft_'+grade+'_'+currentSubject+'_'
 function saveQuestionDraft(){const el=$('questionDraft');if(!el)return;put(questionDraftKey(),el.value);const status=$('draftStatus');if(status)status.textContent='Черновик сохранён';}
 function clearQuestionDraft(){if($('questionDraft'))$('questionDraft').value='';put(questionDraftKey(),'');if($('draftStatus'))$('draftStatus').textContent='Черновик очищен';}
 function copyDraftToNotebook(){const text=($('questionDraft')?.value||'').trim();if(!text){alert('Сначала напишите что-нибудь в черновике.');return;}notes.unshift('Черновик · '+lastSubject+' · '+(qi+1)+' вопрос: '+text);put('notes',notes);if($('draftStatus'))$('draftStatus').textContent='Добавлено в тетрадь';}
+
+// Полноценные тематические уроки: объяснение → правило → примеры → практика.
+const LANGUAGE_COURSES={
+ rus:{title:'Русский язык · правописание сложных слов',icon:'🔤',topics:[
+ ['Сложные слова и основы','Сложное слово образуется из двух или нескольких основ и называет единое понятие. Части могут соединяться гласными О или Е.','лесостепь, землетрясение, пароход','лесостепь',['лесостепь','землетрясение']],
+ ['Соединительные О и Е','В сложных словах часто используются соединительные О и Е. Выбор зависит от строения слова; проверяй написание по словарю.','пешеход, землекоп, водопровод','пешеход',['пешеход','водопровод']],
+ ['Слитное написание','Многие сложные существительные пишутся слитно, если образуют одно понятие.','пылесос, сенокос, чернозём','пылесос',['пылесос','чернозём']],
+ ['Дефис в сложных словах','Дефис пишется в повторяющихся и парных словах, а также в ряде сложных названий.','еле-еле, диван-кровать, северо-запад','диван-кровать',['диван-кровать']],
+ ['Пол- и полу-','Пол- обычно пишется слитно перед согласной, через дефис перед Л, гласной и прописной буквой. Полу- пишется слитно.','полчаса, пол-лимона, пол-яблока, полукруг','пол-лимона',['пол-лимона','пол-яблока']],
+ ['Сложные прилагательные','Через дефис пишутся многие сложные прилагательные с равноправными признаками или оттенками цвета: русско-татарский, тёмно-синий. Слитно: железнодорожный.','русско-татарский, тёмно-синий, железнодорожный','русско-татарский',['русско-татарский','тёмно-синий']],
+ ['Раздельное написание','Не всякое сочетание нескольких слов является сложным словом. Предлоги с существительными пишутся раздельно: в течение дня, бок о бок.','бок о бок, в течение недели','бок о бок',['бок о бок']],
+ ['Словарные случаи','Некоторые сложные слова требуют словарной проверки. Учитывай значение, состав слова и современную орфографическую норму.','общественно-политический, сельскохозяйственный','общественно-политический',['общественно-политический']],
+ ['Сложные слова в тексте','Определи части слова и смысловые отношения между ними, затем выбери слитное, дефисное или раздельное написание.','научно-исследовательский, машиностроение','научно-исследовательский',['научно-исследовательский']],
+ ['Итоговое повторение','Проверь способ образования, значение и словарную норму. Объясняй выбор написания, а не только запоминай образец.','пол-Европы, научно-технический','научно-технический',['научно-технический']],
+ ['Практикум старшей школы','В сложных терминах различай сложение основ, сложносокращённые слова и сочетания с зависимыми словами.','общественно-политический, веб-сайт','общественно-политический',['общественно-политический']]
+ ]},
+ tat:{title:'Татар теле · кушма сүзләр һәм орфография',icon:'🟢',topics:[
+ ['Кушма сүзләр белән танышу','Кушма сүзләр ике яки берничә тамырдан ясала һәм бер төшенчәне белдерә. Язылышын сүзнең төренә һәм орфографик нормага карап билгелибез.','аккош, карабодай, төнбоек','аккош',['аккош']],
+ ['Кушылып языла торган сүзләр','Бердәм төшенчәгә әйләнгән күп кенә кушма сүзләр кушылып языла.','ташбака, көнбагыш, гөлҗимеш','көнбагыш',['көнбагыш','ташбака']],
+ ['Парлы сүзләр','Парлы сүзләр ике компоненттан тора һәм еш кына сызыкча аша языла.','ата-ана, савыт-саба, дус-иш','ата-ана',['ата-ана','савыт-саба']],
+ ['Тезмә сүзләр','Тезмә сүзләр берничә сүздән тора; компонентлары аерым языла.','көн саен, авыл хуҗалыгы, туган тел','көн саен',['көн саен']],
+ ['Сызыкча аша язылу','Кабатлау һәм парлау юлы белән ясалган сүзләр сызыкча аша языла.','тиз-тиз, әти-әни, аз-маз','әти-әни',['әти-әни']],
+ ['Кушма сүзләрнең төрләре','Кушма сүз, парлы сүз һәм тезмә сүзләрнең төзелеше төрле. Тамырларны һәм мәгънәне чагыштыр.','кулъяулык, бала-чага, тимер юл','кулъяулык',['кулъяулык']],
+ ['Сүз ясагыч кушымчалар','Кушымчалар яңа сүз ясый яки сүз формасын үзгәртә. Тамыр белән кушымчаны аера бел.','эшче, белемле, дуслык','эшче',['эшче']],
+ ['Сингармонизм','Кушымчаның варианты еш кына сүзнең соңгы иҗегендәге сузык авазга бәйле.','китаплар, мәктәпләр, авылга','мәктәпләр',['мәктәпләр']],
+ ['Алынма сүзләр','Алынма сүзләрнең язылышы татар теленең орфографик нормаларына нигезләнә. Шикле очракта сүзлек белән тикшер.','мәгълүмат, җәмгыять, технология','җәмгыять',['җәмгыять']],
+ ['Текстта дөрес язу','Кушма, парлы һәм тезмә сүзләрне аер; сүзнең мәгънәсен контексттан аңла.','көнбагыш, әти-әни, авыл хуҗалыгы','авыл хуҗалыгы',['авыл хуҗалыгы']],
+ ['Йомгаклау','Дөрес язылыш өчен сүзнең төзелешен, мәгънәсен һәм орфографик норманы бергә исәпкә ал.','көнбагыш, әти-әни, туган тел','әти-әни',['әти-әни']]
+ ]},
+ tatlit:{title:'Татар әдәбияты · авторлар һәм әсәрләр',icon:'📚',topics:[
+ ['Халык авыз иҗаты','Татар халык авыз иҗатына әкиятләр, мәкальләр, табышмаклар, җырлар һәм бәетләр керә. Алар халыкның тормыш тәҗрибәсен һәм телен саклый.','Әкияттә уйдырма вакыйгалар, мәкальдә кыска үгет-нәсыйхәт була.','мәкаль',['мәкаль']],
+ ['Габдулла Тукай иҗаты','Габдулла Тукай — татар әдәбиятының күренекле шагыйре. Балалар әсәрләрендә белем, хезмәт, табигать һәм туган тел темалары мөһим.','«Су анасы», «Шүрәле», «Туган тел».','Шүрәле',['шүрәле','су анасы']],
+ ['Әдәбият һәм әхлак','Балалар әсәрләрендә дуслык, гаделлек, хезмәт сөючәнлек темалары ачыла. Геройның гамәленә тексттан дәлил табып бәя бир.','Геройның гамәле һәм сөйләме аның холкын ача.','герой',['герой']],
+ ['Муса Җәлил иҗаты','Муса Җәлилнең «Моабит дәфтәрләре» шигырьләре Ватанга тугрылык, рухи ныклык һәм батырлык турында сөйли.','«Кызыл ромашка», «Җырларым».','Моабит дәфтәрләре',['моабит дәфтәрләре']],
+ ['Әдәби жанрлар','Әдәби әсәрләр эпик, лирик һәм драматик төрләргә бүленә. Хикәядә вакыйга сөйләнә, шигырьдә хис-тойгы көчле, пьесада сәхнә хәрәкәте мөһим.','Хикәя, шигырь, пьеса.','шигырь',['шигырь']],
+ ['Шәүкәт Галиев','Шәүкәт Галиев балалар әдәбиятында юмор һәм тапкырлык белән таныла. Шигырьдәге көлке чараларын һәм Шәвәли образын өйрән.','«Шәвәли» образын тасвирла.','Шәвәли',['шәвәли']],
+ ['Фәнис Яруллин','Фәнис Яруллин әсәрләрендә рухи көч, максатчанлык һәм тормыш сынауларын җиңү темалары чагыла.','Персонажның гамәле һәм сөйләме характерны ача.','характер',['характер']],
+ ['Татар прозасы','Проза әсәрләрендә автор чорны, вакыйгаларны һәм геройлар язмышын сурәтли.','Сюжет, конфликт, композиция.','конфликт',['конфликт']],
+ ['Шигърияттә образ','Шигырьне анализлаганда лирик геройны, теманы, төп фикерне, чагыштыру һәм метафораларны билгелә.','Метафора — күчерелмә мәгънәдәге образлы әйтелмә.','метафора',['метафора']],
+ ['Әдәби анализ','Әсәрне анализлау автор позициясен, конфликтны, композицияне һәм тел-сурәтләү чараларын дәлилләп аңлатуны таләп итә.','Фикереңне әсәрдән мисал белән нигезлә.','автор позициясе',['автор позициясе']],
+ ['Йомгаклау','Әсәр турында җавапта авторны, жанрны, теманы, төп фикерне һәм геройларны ата; нәтиҗәңне текст белән дәлиллә.','Автор — әсәрне иҗат итүче; тема — күтәрелгән мәсьәлә.','тема',['тема']]
+ ]}
+};
+let activeLessonCourse='rus';
+function lessonDoneKey(k){return 'lessonDone_'+grade+'_'+k;}
+function renderLessonCatalog(){
+ const box=$('lessonCatalog'),view=$('lessonView');if(!box)return;view.innerHTML='';
+ box.innerHTML=Object.keys(LANGUAGE_COURSES).map(k=>{const c=LANGUAGE_COURSES[k],l=c.topics[grade-1],done=!!get(lessonDoneKey(k),false);return '<button class="olymp-card" style="text-align:left;background:linear-gradient(135deg,#304b82,#1b2850);margin:8px 0;width:100%" onclick="openLessonCourse(\\''+k+'\\')"><b>'+c.icon+' '+c.title+'</b><p class="muted">Класс '+grade+' · '+l[0]+'</p><small>'+(done?'✓ Урок завершён':'Объяснение · правило · примеры · практика')+'</small></button>';}).join('');
+}
+function openLessonCourse(k){
+ activeLessonCourse=k;const c=LANGUAGE_COURSES[k],l=c.topics[grade-1];
+ $('lessonView').innerHTML='<div class="card"><h2>'+c.icon+' '+l[0]+'</h2><p>'+l[1]+'</p><h3>📌 Примеры</h3><div class="curriculum-card">'+l[2]+'</div><h3>✍️ Практика</h3><p>Введи один правильный пример из урока.</p><input id="lessonAnswer" placeholder="Твой ответ" style="width:100%;padding:13px;border-radius:12px;border:1px solid #7185b8;background:#10172f;color:white"><button class="primary" onclick="checkLessonPractice()">Проверить</button><p id="lessonFeedback" class="muted"></p><h3>🎯 Проверка усвоения</h3><p>'+(k==='rus'?'Объясни, почему слово пишется слитно, через дефис или раздельно.':k==='tat'?'Кагыйдәне үз сүзләрең белән аңлат һәм тагын бер мисал китер.':'Авторны, жанрны һәм төп фикерне тексттан мисал белән аңлат.')+'</p><button class="secondary" onclick="finishLesson()">✓ Я изучил(а) урок</button><p class="muted">'+(get(lessonDoneKey(k),false)?'Урок уже отмечен как пройденный.':'Прогресс сохранится на этом устройстве и будет виден в локальном отчёте родителя.')+'</p></div>';
+}
+function checkLessonPractice(){
+ const l=LANGUAGE_COURSES[activeLessonCourse].topics[grade-1],v=($('lessonAnswer').value||'').trim().toLocaleLowerCase('ru').replace(/[.!?«»"]/g,'');
+ const ok=l[4].some(x=>x.toLocaleLowerCase('ru')===v);
+ $('lessonFeedback').textContent=ok?'Верно! Теперь объясни правило или понятие своими словами.':'Не совпало с образцом. Вернись к примерам и попробуй ещё раз.';
+ recordStudyAnswer({subject:LANGUAGE_COURSES[activeLessonCourse].title,question:l[0]+' · практика',answer:v},ok);
+ if(ok)speakText('Верно! Хорошая работа.');
+}
+function finishLesson(){
+ const k=activeLessonCourse;put(lessonDoneKey(k),true);
+ recordStudyAnswer({subject:LANGUAGE_COURSES[k].title,question:LANGUAGE_COURSES[k].topics[grade-1][0]+' · урок завершён'},true);
+ renderLessonCatalog();$('lessonFeedback').textContent='Урок отмечен как завершённый. Продолжай изучение и обязательно выполни практику.';
+}
+
 function startQuiz(key,title){currentSubject=key;lastSubject=title;const bank=qsFor(key);if(!bank||!bank.length){alert('Для этого предмета пока нет заданий в банке выбранного класса.');return;}current=bank.slice();qi=0;sessionLimit=(key==='daily'?5:Number(get('sessionLimit',20))||20);show('quiz');renderQ();}
 function startDaily(){const daily=['math','rus','lit','eng','sci'];const key=daily[(grade+done)%daily.length];currentSubject=key;lastSubject='Урок дня · '+subjectMeta[key][0];const bank=qsFor(key);if(!bank.length){alert('Для урока дня пока нет заданий.');return;}current=bank.slice();qi=0;sessionLimit=5;show('quiz');renderQ();}
 // Интерактивные мини-испытания по шести предметам. Это отдельные учебные примеры,
