@@ -978,7 +978,7 @@ let activeLessonCourse='rus';
 function lessonDoneKey(k){return 'lessonDone_'+grade+'_'+k;}
 function renderLessonCatalog(){
  const box=$('lessonCatalog'),view=$('lessonView');if(!box)return;view.innerHTML='';
- box.innerHTML=Object.keys(LANGUAGE_COURSES).map(k=>{const c=LANGUAGE_COURSES[k],l=c.topics[grade-1],done=!!get(lessonDoneKey(k),false);return '<button class="olymp-card" style="text-align:left;background:linear-gradient(135deg,#304b82,#1b2850);margin:8px 0;width:100%" onclick="openLessonCourse(\\''+k+'\\')"><b>'+c.icon+' '+c.title+'</b><p class="muted">Класс '+grade+' · '+l[0]+'</p><small>'+(done?'✓ Урок завершён':'Объяснение · правило · примеры · практика')+'</small></button>';}).join('');
+ box.innerHTML=Object.keys(LANGUAGE_COURSES).map(k=>{const c=LANGUAGE_COURSES[k],l=c.topics[grade-1],done=!!get(lessonDoneKey(k),false);return '<button class="olymp-card" style="text-align:left;background:linear-gradient(135deg,#304b82,#1b2850);margin:8px 0;width:100%" onclick="openLessonCourse(\''+k+'\')"><b>'+c.icon+' '+c.title+'</b><p class="muted">Класс '+grade+' · '+l[0]+'</p><small>'+(done?'✓ Урок завершён':'Объяснение · правило · примеры · практика')+'</small></button>';}).join('');
 }
 function openLessonCourse(k){
  activeLessonCourse=k;const c=LANGUAGE_COURSES[k],l=c.topics[grade-1];
