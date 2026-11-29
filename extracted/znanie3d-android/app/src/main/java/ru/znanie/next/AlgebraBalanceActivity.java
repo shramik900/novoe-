@@ -43,6 +43,9 @@ public class AlgebraBalanceActivity extends Activity {
         TextView intro=new TextView(this);
         intro.setText("Реши уравнение: перетащи −"+amount()+" сначала на одну чашу, затем на другую. Действие должно быть одинаковым!");
         intro.setTextColor(Color.rgb(91,108,137)); intro.setTextSize(14); intro.setPadding(0,dp(6),0,dp(8)); root.addView(intro);
+        Algebra3DModelView model3d=new Algebra3DModelView(this);
+        model3d.setContentDescription("Вращающаяся трёхмерная модель рычажных весов с чашами, шаром X и кубиками-грузами");
+        root.addView(model3d,new LinearLayout.LayoutParams(-1,dp(158)));
         board=new BalanceView();
         root.addView(board,new LinearLayout.LayoutParams(-1,0,1));
         status=new TextView(this); status.setText("Перетащи карточку −"+amount()+" на левую или правую чашу."); status.setTextColor(Color.rgb(45,91,150)); status.setTextSize(14); status.setPadding(dp(4),dp(10),dp(4),dp(8)); root.addView(status);
