@@ -43,6 +43,15 @@
         "AppImage",
         "deb"
       ]
-    }
+    },
+    "extraResources": [
+      {
+        "from": "../znanie3d-android/app/src/main/assets",
+        "to": "assets",
+        "filter": [
+          "**/*"
+        ]
+      }
+    ]
   }
 }
