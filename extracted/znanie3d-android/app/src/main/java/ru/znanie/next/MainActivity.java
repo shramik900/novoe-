@@ -258,7 +258,7 @@ public class MainActivity extends Activity {
         back.setOnClickListener(v->render("home"));
         LinearLayout info=card();
         info.addView(label("ПОДГОТОВКА БАНКА ЗАДАНИЙ",12,GOLD,true)); space(info,6);
-        info.addView(label("Пока в приложении нет достаточного проверенного набора заданий именно для 1 класса по этому предмету. Я не показываю вопросы старших классов вместо детской программы. Плитки появятся после наполнения и проверки.",12,MUTED,false));
+        info.addView(label("Пока нет достаточного проверенного набора заданий для полного каталога этого предмета. Мы не показываем случайные или непроверенные вопросы вместо готовых билетов. Плитки появятся после наполнения и проверки.",12,MUTED,false));
     }
     private void runNativeCards(String subject) {
         java.util.ArrayList<NativeContent.Question> deck=new java.util.ArrayList<>();
