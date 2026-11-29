@@ -77,7 +77,7 @@ try {
         link.click();
         const active=document.querySelector('.screen.active');
         if(!active || active.id!==match[1]) out.screens.push('drawer navigation failed: '+match[1]);
-        if(width<600 && document.body.classList.contains('drawer-open')) out.screens.push('drawer did not close after navigation');
+        if(viewportWidth<600 && document.body.classList.contains('drawer-open')) out.screens.push('drawer did not close after navigation');
       }
       if(document.body.classList.contains('parent-locked')) window.exitParentMode();
       for(const link of document.querySelectorAll('.main-nav [data-page]')) {
