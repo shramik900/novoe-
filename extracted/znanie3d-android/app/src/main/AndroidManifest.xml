@@ -46,6 +46,11 @@
             android:label="Знайка — графики функций"
             android:screenOrientation="unspecified" />
         <activity
+            android:name=".GeometryLabActivity"
+            android:exported="false"
+            android:label="Знайка — 3D-геометрия"
+            android:screenOrientation="unspecified" />
+        <activity
             android:name=".AlgebraBalanceActivity"
             android:exported="false"
             android:label="Знайка — Алгебраические весы"
