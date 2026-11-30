@@ -1,6 +1,13 @@
 package ru.znanie.parent;
 
 import android.app.Activity;
+import android.app.Notification;
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
+import android.app.PendingIntent;
+import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.os.Build;
 import android.app.AlertDialog;
 import android.graphics.Color;
 import android.graphics.Typeface;
@@ -91,6 +98,7 @@ public class ParentActivity extends Activity {
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
+        prepareNotifications();
         if (state != null) {
             selectedTab = ParentTabState.normalize(state.getInt(STATE_TAB, ParentTabState.HOME));
         }
@@ -569,11 +577,88 @@ public class ParentActivity extends Activity {
             }
             JSONArray events = data == null ? null : data.optJSONArray("events");
             int count = events == null ? 0 : events.length();
+            notifyNewLearningEvents(events);
             latestSummary = count == 0
                 ? "Пока нет учебных событий. Они появятся после занятий ребёнка."
                 : "Получено учебных событий: " + count;
             renderEventData(fullReport, events, null);
         });
+    }
+
+    private static final String PARENT_NOTIFICATION_CHANNEL = "znayka_learning_updates";
+    private static final int PARENT_NOTIFICATION_ID = 4102;
+
+    private void prepareNotifications() {
+        if (Build.VERSION.SDK_INT >= 26) {
+            NotificationChannel channel = new NotificationChannel(
+                PARENT_NOTIFICATION_CHANNEL,
+                "Учебные события ребёнка",
+                NotificationManager.IMPORTANCE_DEFAULT
+            );
+            channel.setDescription("Новые результаты, занятия и ошибки в Знайке");
+            NotificationManager manager = getSystemService(NotificationManager.class);
+            if (manager != null) manager.createNotificationChannel(channel);
+        }
+        if (Build.VERSION.SDK_INT >= 33 &&
+            checkSelfPermission("android.permission.POST_NOTIFICATIONS") != PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"}, 4103);
+        }
+    }
+
+    private void notifyNewLearningEvents(JSONArray events) {
+        if (events == null || events.length() == 0) return;
+        android.content.SharedPreferences state = getSharedPreferences("parent_notification_state", MODE_PRIVATE);
+        long previous = state.getLong("last_event_id", -1L);
+        long newest = previous;
+        JSONObject newestEvent = null;
+        for (int i = 0; i < events.length(); i++) {
+            JSONObject event = events.optJSONObject(i);
+            if (event == null) continue;
+            long id = event.optLong("id", -1L);
+            if (id > newest) {
+                newest = id;
+                newestEvent = event;
+            }
+        }
+        if (newest < 0L) return;
+        state.edit().putLong("last_event_id", newest).apply();
+        // The first successful load establishes a baseline; old history is not announced as new.
+        if (previous < 0L || newestEvent == null || newest <= previous) return;
+        if (Build.VERSION.SDK_INT >= 33 &&
+            checkSelfPermission("android.permission.POST_NOTIFICATIONS") != PackageManager.PERMISSION_GRANTED) return;
+
+        JSONObject payload = newestEvent.optJSONObject("payload");
+        String type = newestEvent.optString("event_type", newestEvent.optString("type", "learning.event"));
+        String message;
+        if (payload == null) {
+            message = "В Знайке появилось новое учебное событие.";
+        } else if ("progress.snapshot".equals(type)) {
+            message = payload.optString("student", "Ученик") + ": " +
+                payload.optInt("points", 0) + " баллов, уроков: " + payload.optInt("lessons", 0);
+        } else if ("learning.mistake".equals(type)) {
+            message = "Нужно повторить предмет: " + payload.optString("subject", "школьная тема");
+        } else {
+            message = "Поступило новое учебное событие в Знайке.";
+        }
+
+        Intent openApp = new Intent(this, ParentActivity.class);
+        PendingIntent pending = PendingIntent.getActivity(
+            this, 0, openApp,
+            PendingIntent.FLAG_UPDATE_CURRENT | (Build.VERSION.SDK_INT >= 23 ? PendingIntent.FLAG_IMMUTABLE : 0)
+        );
+        Notification.Builder builder = Build.VERSION.SDK_INT >= 26
+            ? new Notification.Builder(this, PARENT_NOTIFICATION_CHANNEL)
+            : new Notification.Builder(this);
+        Notification notification = builder
+            .setSmallIcon(android.R.drawable.ic_dialog_info)
+            .setContentTitle("Новый учебный результат")
+            .setContentText(message)
+            .setStyle(new Notification.BigTextStyle().bigText(message))
+            .setContentIntent(pending)
+            .setAutoCancel(true)
+            .build();
+        NotificationManager manager = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
+        if (manager != null) manager.notify(PARENT_NOTIFICATION_ID, notification);
     }
 
     private void renderEventData(boolean fullReport, JSONArray events, String error) {
