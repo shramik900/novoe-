@@ -17,11 +17,12 @@
    `npm install -g wrangler`
 3. Войди в свой аккаунт:
    `wrangler login`
-4. Из корня репозитория создай D1:
-   `wrangler d1 create znayka-gateway`
-5. Скопируй выданный `database_id` в `cloudflare-gateway/wrangler.toml`, вместо `REPLACE_WITH_D1_DATABASE_ID`.
+4. Если база ещё не создана, создай D1 с именем `znayka-family`:
+   `wrangler d1 create znayka-family`
+   Если ты уже создал эту базу в Cloudflare, повторно создавать её не нужно.
+5. Проверь, что `database_id` и `database_name` в `cloudflare-gateway/wrangler.toml` совпадают с базой в твоём аккаунте. В текущем файле имя базы — `znayka-family`.
 6. Создай таблицы:
-   `wrangler --config cloudflare-gateway/wrangler.toml d1 execute znayka-gateway --remote --file=cloudflare-gateway/schema.sql`
+   `wrangler --config cloudflare-gateway/wrangler.toml d1 execute znayka-family --remote --file=cloudflare-gateway/schema.sql`
    После добавления новых таблиц повторно выполни эту команду: все определения используют `CREATE TABLE IF NOT EXISTS`, поэтому существующие таблицы сохраняются.
 7. Опубликуй шлюз:
    `wrangler deploy --config cloudflare-gateway/wrangler.toml`
