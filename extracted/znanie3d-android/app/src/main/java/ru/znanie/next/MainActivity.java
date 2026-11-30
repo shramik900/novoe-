@@ -425,7 +425,15 @@ public class MainActivity extends Activity {
             c.addView(label(subject,16,TEXT,true)); space(c,4);
             c.addView(label(count+" подготовленных заданий в локальной подборке",11,MUTED,false));
             Button open=action("Открыть тренажёр  →",GOLD); open.setContentDescription("Открыть тренажёр: "+subject); c.addView(open);
-            open.setOnClickListener(v->{nativeCardIndex=0;nativeCardOriginScreen="fgos";quizSubject=subject;runNativeCards(subject);});
+            open.setOnClickListener(v->{
+                if (subject.toLowerCase(java.util.Locale.ROOT).contains("татар")) {
+                    Intent trainer = new Intent(this, TatarTrainerActivity.class);
+                    trainer.putExtra("subject", subject);
+                    startActivity(trainer);
+                } else {
+                    nativeCardIndex=0;nativeCardOriginScreen="fgos";quizSubject=subject;runNativeCards(subject);
+                }
+            });
             if ("Химия".equals(subject)) {
                 Button lab=action("⚗  Виртуальная химическая лаборатория",Color.rgb(225,242,255));
                 lab.setTextColor(Color.rgb(42,112,166)); c.addView(lab);
@@ -595,6 +603,9 @@ public class MainActivity extends Activity {
     }
 
     private void runNativeCards(String subject) {
+        // Replace the previous screen contents: trainer cards must open as a
+        // distinct screen, not be appended after the entire subject catalogue.
+        page.removeAllViews();
         java.util.ArrayList<NativeContent.Question> deck=new java.util.ArrayList<>();
         for(NativeContent.Question q:NativeContent.FGOS) if(subject==null || q.subject.equals(subject)) deck.add(q);
         if(deck.isEmpty()) {
