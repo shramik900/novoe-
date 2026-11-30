@@ -128,6 +128,19 @@ public final class CloudSyncClient {
         }
     }
 
+    public static void askTutor(Context context, String question, int grade, String subject, String topic, Callback callback) {
+        try {
+            JSONObject payload = new JSONObject()
+                .put("question", question == null ? "" : question)
+                .put("grade", Math.max(1, Math.min(11, grade)))
+                .put("subject", subject == null ? "Школьный предмет" : subject)
+                .put("topic", topic == null ? "" : topic);
+            withToken(context, "child", "/v1/tutor/ask", "POST", payload, callback);
+        } catch (Exception e) {
+            callback.done(null, e.getMessage());
+        }
+    }
+
     public static void sendProgress(Context context, String student, int points, int lessons) {
         try {
             JSONObject payload = new JSONObject().put("student", student).put("points", points).put("lessons", lessons);
