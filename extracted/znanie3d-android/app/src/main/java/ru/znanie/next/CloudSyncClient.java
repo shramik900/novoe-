@@ -242,7 +242,7 @@ public final class CloudSyncClient {
             .setConstraints(constraints)
             .build();
         WorkManager.getInstance(context.getApplicationContext())
-            .enqueueUniqueWork("znayka-cloud-outbox", ExistingWorkPolicy.KEEP, work);
+            .enqueueUniqueWork("znayka-cloud-outbox", ExistingWorkPolicy.APPEND_OR_REPLACE, work);
     }
 
     private static void schedulePeriodicSync(Context context) {
