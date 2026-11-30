@@ -45,7 +45,7 @@ appId: ru.znanie.next
     element: "Татар теле • тулысынча татарча укыту"
     direction: DOWN
     timeout: 10000
-- tapOn: "Темаларны ачарга"
+- tapOn: "Темаларны ачарга: Татар теле • тулысынча татарча укыту"
 - assertVisible: "Авазлар һәм хәрефләр"
 - tapOn: "Авазлар һәм хәрефләр"
 - assertVisible: "ДӘРЕСНЕҢ МАКСАТЫ"

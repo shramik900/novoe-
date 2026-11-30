@@ -85,6 +85,7 @@ public final class SchoolProgramActivity extends Activity {
                     : topics.length+" тематических разделов • уроки • примеры • практика",12,MUTED,false));
             Button open=new Button(this);open.setText(fullyTatar ? "Темаларны ачарга  →" : "Открыть темы  →");open.setContentDescription(fullyTatar ? "Темаларны ачарга" : "Открыть темы");open.setImportantForAccessibility(android.view.View.IMPORTANT_FOR_ACCESSIBILITY_YES);open.setAllCaps(false);
             open.setTextColor(Color.WHITE);open.setBackground(shape(BLUE,13));
+            if (fullyTatar) open.setContentDescription("Темаларны ачарга: " + displaySubject);
             LinearLayout.LayoutParams bp=new LinearLayout.LayoutParams(-1,dp(44));bp.topMargin=dp(10);card.addView(open,bp);
             open.setOnClickListener(v->showTopics(subject,displaySubject,topics));
         }

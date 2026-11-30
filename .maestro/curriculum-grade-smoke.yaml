@@ -48,4 +48,8 @@ appId: ru.znanie.next
 - assertVisible: "Класс 7 • темы и уроки только этого класса"
 - back
 - assertVisible: "✦  ЗНАЙКА"
-- assertVisible: "7 класс"
+# Verify the selected grade remains saved after leaving and reopening the curriculum.
+- tapOn: "☰"
+- tapOn: "Школьная программа"
+- assertVisible: "Класс 7 • темы и уроки только этого класса"
+- back
