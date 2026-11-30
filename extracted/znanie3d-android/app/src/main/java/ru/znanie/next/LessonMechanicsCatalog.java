@@ -46,8 +46,8 @@ public final class LessonMechanicsCatalog {
         }
         if (s.contains("литератур") &&
                 (t.contains("сюжет") || t.contains("компози") || t.contains("геро") ||
-                 t.contains("тема") || t.contains("идея") || t.contains("жанр") ||
-                 t.contains("әсәр") || t.contains("әкият") || t.contains("хикәя"))) {
+                 t.contains("последователь") || t.contains("эзлеклел") ||
+                 t.contains("әкият") || t.contains("хикәя"))) {
             return new Profile("literature", 0,
                     "Книжная лаборатория • композиция произведения",
                     "Восстанови последовательность композиции: экспозиция, завязка, развитие действия, кульминация и развязка. Затем примени эту схему к изучаемому произведению.");
