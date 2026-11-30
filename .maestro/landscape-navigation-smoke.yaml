@@ -3,12 +3,14 @@ appId: ru.znanie.next
 - launchApp:
     clearState: true
 - setOrientation: LANDSCAPE_LEFT
-# In landscape on a phone the app switches to the wide navigation rail.
+# The wide rail is a separate ScrollView at the left edge. Swipe inside that rail,
+# not in the page ScrollView (the default scrollUntilVisible gesture hits the page).
 - assertVisible: "Главная"
-- scrollUntilVisible:
-    element: "Настройки"
-    direction: DOWN
-    timeout: 10000
+- swipe:
+    start: 10%, 85%
+    end: 10%, 15%
+    duration: 650
+- assertVisible: "Настройки"
 - tapOn: "Настройки"
 - assertVisible: "Настройки и профиль"
 - assertVisible: "Сейчас выбран: 1 класс"
