@@ -455,7 +455,7 @@ public class MainActivity extends Activity {
     }
 
     private void cards() {
-        heading("Игры и обучающие 3D-миры","Выбирай учебные игры и отправляй бота за ресурсами.");
+        heading("Обучающие 3D-миры","Выбирай учебные игры и отправляй бота за ресурсами.");
         LinearLayout farmer = card();
         farmer.setOrientation(LinearLayout.HORIZONTAL);
         farmer.setGravity(Gravity.CENTER_VERTICAL);
@@ -575,6 +575,8 @@ public class MainActivity extends Activity {
         if(deck.isEmpty()) {
             heading("Материалы готовятся", subject + " • для этого предмета пока нет опубликованных карточек в локальной подборке.");
             LinearLayout empty = card();
+            empty.addView(label("Материалы готовятся", 17, TEXT, true));
+            space(empty, 5);
             empty.addView(label("Здесь пока нет заданий", 16, TEXT, true));
             space(empty, 7);
             empty.addView(label("Ты остаёшься в текущем разделе. Когда проверенные материалы будут добавлены, они появятся здесь.", 12, MUTED, false));
