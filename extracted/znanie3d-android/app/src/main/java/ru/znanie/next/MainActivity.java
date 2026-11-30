@@ -1544,9 +1544,25 @@ public class MainActivity extends Activity {
                     return;
                 }
                 answer.setText(data.optString("answer", "Помощник не вернул ответ."));
+                speakAnswer.setVisibility(View.VISIBLE);
             });
         });
         c.addView(answer);
+        Button speakAnswer = action("🔊  Озвучить ответ", CYAN);
+        speakAnswer.setVisibility(View.GONE);
+        c.addView(speakAnswer);
+        speakAnswer.setOnClickListener(v -> {
+            String spokenAnswer = answer.getText().toString().trim();
+            if (spokenAnswer.isEmpty()) return;
+            speakAnswer.setEnabled(false);
+            speakAnswer.setText("⏳  Готовим голос…");
+            String voice = prefs.getString("voice_profile", "warm_female");
+            VoicePlayback.speak(this, spokenAnswer, voice, "ru", error -> {
+                speakAnswer.setEnabled(true);
+                speakAnswer.setText("🔊  Озвучить ответ");
+                if (error != null) Toast.makeText(this, error, Toast.LENGTH_LONG).show();
+            });
+        });
         LinearLayout info = card();
         info.addView(label("КАК РАБОТАЕТ ПОМОЩНИК", 13, TEXT, true)); space(info, 6);
         info.addView(label("Вопрос отправляется по защищённому HTTPS на Cloudflare Worker. Ключ модели не хранится в APK. Для ответа требуется включённая Workers AI модель; без неё приложение честно покажет, что сервис не настроен.", 12, MUTED, false));
