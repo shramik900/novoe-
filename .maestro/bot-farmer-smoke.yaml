@@ -12,12 +12,20 @@ appId: ru.znanie.next
     direction: DOWN
     timeout: 10000
 - assertVisible: "Лаборатория"
+- scrollUntilVisible:
+    element: "КАРТА ТОЧЕК ДОБЫЧИ"
+    direction: UP
+    timeout: 10000
 - assertVisible: "КАРТА ТОЧЕК ДОБЫЧИ"
+- scrollUntilVisible:
+    element: "УЛУЧШЕНИЯ БОТА"
+    direction: DOWN
+    timeout: 10000
+- assertVisible: "УЛУЧШЕНИЯ БОТА"
 - scrollUntilVisible:
     element: "ПРАВИЛА ОФЛАЙН-ДОБЫЧИ"
     direction: DOWN
     timeout: 10000
-- assertVisible: "УЛУЧШЕНИЯ БОТА"
 - assertVisible: "8 ч"
 - scrollUntilVisible:
     element: "Забрать добычу  ✓"
