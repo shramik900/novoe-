@@ -20,7 +20,7 @@ export default {
     try {
       if (path === "/health" && req.method === "GET") {
         await env.DB.prepare("SELECT 1").first();
-        return json({ok:true,service:"znayka-cloud-gateway",provider:"cloudflare-d1"});
+        return json({ok:true,service:"znayka-cloud-gateway",provider:"cloudflare-d1",voiceProvider:"google-cloud-tts",voiceConfigured:Boolean(env.GOOGLE_TTS_SERVICE_ACCOUNT_JSON)});
       }
       if (path === "/v1/devices/register" && req.method === "POST") {
         const {deviceId,role} = await body(req);
