@@ -297,6 +297,7 @@ public class ParentActivity extends Activity {
                 saved.optBoolean("allowGames", true),
                 saved.optBoolean("allowOlympiads", true)
             };
+            int dailyLimit = saved.optInt("dailyLimitMinutes", 0);
             learning.setChecked(values[0]);
             games.setChecked(values[1]);
             olympiads.setChecked(values[2]);
@@ -316,7 +317,7 @@ public class ParentActivity extends Activity {
                         .put("allowLearning", nextLearning)
                         .put("allowGames", nextGames)
                         .put("allowOlympiads", nextOlympiads)
-                        .put("dailyLimitMinutes", saved.optInt("dailyLimitMinutes", 0));
+                        .put("dailyLimitMinutes", dailyLimit);
                     CloudSyncClient.saveFamilySettings(this, update, (result, saveError) -> {
                         button.setEnabled(true);
                         if (saveError != null) {
@@ -329,9 +330,6 @@ public class ParentActivity extends Activity {
                         values[0] = nextLearning;
                         values[1] = nextGames;
                         values[2] = nextOlympiads;
-                        saved.put("allowLearning", nextLearning);
-                        saved.put("allowGames", nextGames);
-                        saved.put("allowOlympiads", nextOlympiads);
                         status.setText("Изменения сохранены и синхронизированы.");
                     });
                 } catch (Exception exception) {
