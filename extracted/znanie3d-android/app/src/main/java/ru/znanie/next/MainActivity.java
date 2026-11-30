@@ -2,6 +2,8 @@ package ru.znanie.next;
 
 import android.app.Activity;
 import android.app.AlertDialog;
+import android.app.ActivityManager;
+import android.content.pm.ConfigurationInfo;
 import android.widget.PopupWindow;
 import android.content.Context;
 import android.content.Intent;
@@ -454,6 +456,16 @@ public class MainActivity extends Activity {
         }
     }
 
+    private boolean supportsOpenGles3() {
+        try {
+            ActivityManager manager = (ActivityManager) getSystemService(Context.ACTIVITY_SERVICE);
+            ConfigurationInfo info = manager == null ? null : manager.getDeviceConfigurationInfo();
+            return info != null && info.reqGlEsVersion >= 0x00030000;
+        } catch (Exception ignored) {
+            return false;
+        }
+    }
+
     private void cards() {
         heading("Обучающие 3D-миры","Выбирай учебные игры и отправляй бота за ресурсами.");
         LinearLayout worldCard = card();
@@ -462,7 +474,13 @@ public class MainActivity extends Activity {
         worldCard.addView(label("Центральный город, интерактивные планеты и два режима камеры. Это первый технический прототип.", 13, TEXT, false));
         Button worldOpen = action("Открыть большой 3D-мир  →", GOLD);
         worldCard.addView(worldOpen);
-        worldOpen.setOnClickListener(v -> startActivity(new Intent(this, World3DActivity.class)));
+        worldOpen.setOnClickListener(v -> {
+            if (!supportsOpenGles3()) {
+                Toast.makeText(this, "Для большого 3D-мира требуется поддержка OpenGL ES 3.0. Остальные разделы приложения доступны.", Toast.LENGTH_LONG).show();
+                return;
+            }
+            startActivity(new Intent(this, World3DActivity.class));
+        });
         LinearLayout farmer = card();
         farmer.setOrientation(LinearLayout.HORIZONTAL);
         farmer.setGravity(Gravity.CENTER_VERTICAL);
