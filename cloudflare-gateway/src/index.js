@@ -33,7 +33,47 @@ export default {
       if (path.startsWith("/v1/")) {
         const device = await auth(req,env);
         if (!device) return json({error:"missing_or_invalid_device_token"},401);
-        if (path !== "/v1/pair/create" && path !== "/v1/pair/join" && path !== "/v1/tutor/ask" && !device.family_id) return json({error:"device_not_paired"},409);
+        if (path !== "/v1/pair/create" && path !== "/v1/pair/join" && path !== "/v1/tutor/ask" && path !== "/v1/voice/synthesize" && !device.family_id) return json({error:"device_not_paired"},409);
+        if (path === "/v1/voice/synthesize" && req.method === "POST") {
+          const input = await body(req);
+          const text = String(input.text || "").trim();
+          const voice = String(input.voice || "warm_female");
+          const language = String(input.language || "ru");
+          const voices = {
+            warm_female: "21m00Tcm4TlvDq8ikWAM",
+            bright_female: "MF3mGyEYCl7XYWbV9V6O",
+            calm_male: "ErXwobaYiN019PkySvjV",
+            friendly_male: "TxGEqnHWrfWFTfGW9XjX"
+          };
+          if (text.length < 2 || text.length > 4000 || !voices[voice]) return json({error:"invalid_voice_request"},400);
+          if (language !== "ru") return json({error:"tatar_voice_not_ready",message:"Татарская озвучка ещё не подключена: для неё готовится отдельный голос с проверкой носителем языка."},422);
+          if (!env.ELEVENLABS_API_KEY) return json({error:"voice_provider_not_configured",message:"Облачная озвучка пока не подключена. Добавь секрет ELEVENLABS_API_KEY в Cloudflare Worker → Settings → Variables and Secrets."},503);
+          const upstream = await fetch("https://api.elevenlabs.io/v1/text-to-speech/" + voices[voice] + "?output_format=mp3_44100_128", {
+            method: "POST",
+            headers: {
+              "xi-api-key": env.ELEVENLABS_API_KEY,
+              "content-type": "application/json",
+              "accept": "audio/mpeg"
+            },
+            body: JSON.stringify({
+              text,
+              model_id: "eleven_multilingual_v2",
+              voice_settings: { stability: 0.48, similarity_boost: 0.78, style: 0.3, use_speaker_boost: true }
+            })
+          });
+          if (!upstream.ok) {
+            const detail = await upstream.text();
+            return json({error:"voice_provider_error",message:"Сервис озвучки вернул ошибку (" + upstream.status + "). Проверь ключ и доступность голоса.",providerDetail:detail.slice(0,300)},502);
+          }
+          return new Response(upstream.body, {
+            status: 200,
+            headers: {
+              "content-type": "audio/mpeg",
+              "cache-control": "no-store",
+              "access-control-allow-origin": "*"
+            }
+          });
+        }
         if (path === "/v1/tutor/ask" && req.method === "POST") {
           const input = await body(req);
           const question = String(input.question || "").trim();
