@@ -88,20 +88,28 @@ jobs:
             timeout --signal=INT --kill-after=15s 120s adb install extracted/znanie3d-android/app/build/outputs/apk/debug/app-debug.apk
             timeout --signal=INT --kill-after=15s 120s adb install extracted/znanie3d-android/parent/build/outputs/apk/debug/parent-debug.apk
             rm -f /tmp/znayka-maestro-failed
+            adb shell pm clear ru.znanie.next >/dev/null
             echo 'Running Maestro flow: .maestro/child-smoke.yaml'
             timeout --signal=INT --kill-after=20s 240s maestro test .maestro/child-smoke.yaml || touch /tmp/znayka-maestro-failed
+            adb shell pm clear ru.znanie.parent >/dev/null
             echo 'Running Maestro flow: .maestro/parent-smoke.yaml'
             timeout --signal=INT --kill-after=20s 240s maestro test .maestro/parent-smoke.yaml || touch /tmp/znayka-maestro-failed
+            adb shell pm clear ru.znanie.next >/dev/null
             echo 'Running Maestro flow: .maestro/chemistry-lab-smoke.yaml'
             timeout --signal=INT --kill-after=20s 240s maestro test .maestro/chemistry-lab-smoke.yaml || touch /tmp/znayka-maestro-failed
+            adb shell pm clear ru.znanie.next >/dev/null
             echo 'Running Maestro flow: .maestro/interactive-worlds-smoke.yaml'
             timeout --signal=INT --kill-after=20s 240s maestro test .maestro/interactive-worlds-smoke.yaml || touch /tmp/znayka-maestro-failed
+            adb shell pm clear ru.znanie.next >/dev/null
             echo 'Running Maestro flow: .maestro/curriculum-grade-smoke.yaml'
             timeout --signal=INT --kill-after=20s 240s maestro test .maestro/curriculum-grade-smoke.yaml || touch /tmp/znayka-maestro-failed
+            adb shell pm clear ru.znanie.next >/dev/null
             echo 'Running Maestro flow: .maestro/grade-one-lesson-smoke.yaml'
             timeout --signal=INT --kill-after=20s 240s maestro test .maestro/grade-one-lesson-smoke.yaml || touch /tmp/znayka-maestro-failed
+            adb shell pm clear ru.znanie.next >/dev/null
             echo 'Running Maestro flow: .maestro/tatar-program-first-run-smoke.yaml'
             timeout --signal=INT --kill-after=20s 240s maestro test .maestro/tatar-program-first-run-smoke.yaml || touch /tmp/znayka-maestro-failed
+            adb shell pm clear ru.znanie.next >/dev/null
             echo 'Running Maestro flow: .maestro/geometry-lab-smoke.yaml'
             timeout --signal=INT --kill-after=20s 240s maestro test .maestro/geometry-lab-smoke.yaml || touch /tmp/znayka-maestro-failed
             if [ -f /tmp/znayka-maestro-failed ]; then echo 'One or more Maestro smoke flows failed.'; exit 1; fi
