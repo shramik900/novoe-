@@ -14,8 +14,20 @@ appId: ru.znanie.next
 - assertVisible: "ОБЪЯСНЕНИЕ"
 # The explanation is rendered as one complete paragraph TextView, so assert the
 # full visible paragraph instead of a fragment that is not a standalone UI node.
+- scrollUntilVisible:
+    element: "Точка показывает место. Отрезок — часть прямой с двумя концами. Луч начинается в одной точке и продолжается бесконечно в одном направлении. У треугольника три стороны, у четырёхугольника четыре."
+    direction: DOWN
+    timeout: 10000
 - assertVisible: "Точка показывает место. Отрезок — часть прямой с двумя концами. Луч начинается в одной точке и продолжается бесконечно в одном направлении. У треугольника три стороны, у четырёхугольника четыре."
 - assertVisible: "ПОПРОБУЙ САМ"
+- scrollUntilVisible:
+    element: "ОТВЕТ И РАЗБОР"
+    direction: DOWN
+    timeout: 10000
 - assertVisible: "ОТВЕТ И РАЗБОР"
 - assertVisible: "Луч имеет одну начальную точку и продолжается в одну сторону; отрезок — 4 см; 4 см > 3 см; фигуры — треугольник и четырёхугольник."
+- scrollUntilVisible:
+    element: "3D-практика для этой темы готовится"
+    direction: DOWN
+    timeout: 10000
 - assertVisible: "3D-практика для этой темы готовится"
