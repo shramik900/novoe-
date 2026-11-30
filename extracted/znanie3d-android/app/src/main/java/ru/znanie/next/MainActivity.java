@@ -1740,14 +1740,15 @@ public class MainActivity extends Activity {
             startActivity(new Intent(this, AlgebraBalanceActivity.class));
             return;
         }
+        if (subject.contains("Физика")) {
+            startActivity(new Intent(this, PhysicsLabActivity.class));
+            return;
+        }
         String game = "language";
-        if (subject.contains("Физика")) game = "physics";
-        else if (subject.contains("Хим") || subject.contains("Биолог")) game = "science";
-        else if (subject.contains("Истор")) game = "history";
+        if (subject.contains("Хим") || subject.contains("Биолог") || subject.contains("Эколог")) game = "science";
+        else if (subject.contains("Истор") || subject.contains("Краевед")) game = "history";
         else if (subject.contains("Географ")) game = "geography";
         else if (subject.contains("Информ") || subject.contains("Робот") || subject.contains("Технолог")) game = "informatics";
-        else if (subject.contains("Краевед")) game = "history";
-        else if (subject.contains("Литератур") || subject.contains("Англий") || subject.contains("Татар")) game = "language";
         Intent world = new Intent(this, GameWorldActivity.class);
         world.putExtra("game", game);
         world.putExtra("lesson_subject", subject);
