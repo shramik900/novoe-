@@ -55,10 +55,7 @@ public final class LessonActivity extends Activity {
         String s = subject.toLowerCase(java.util.Locale.ROOT);
         String t = topic.toLowerCase(java.util.Locale.ROOT);
         algebraPractice = ((s.contains("алгеб") || s.contains("математ")) && (t.contains("линейные уравнения") || t.contains("функц") || t.contains("график") || t.contains("координат")));
-        geometryPractice = (s.contains("геометр") || s.contains("математ")) &&
-                (t.contains("многогран") || t.contains("параллелепипед") || t.contains("призм") ||
-                 t.contains("пирамид") || t.contains("объём тел") || t.contains("объем тел") ||
-                 t.contains("сфер") || t.contains("цилиндр") || t.contains("конус"));
+        geometryPractice = LessonMechanicsCatalog.supportsSolidGeometryPractice(subject, topic);
 
         getWindow().setStatusBarColor(Color.WHITE);
         getWindow().setNavigationBarColor(Color.WHITE);
