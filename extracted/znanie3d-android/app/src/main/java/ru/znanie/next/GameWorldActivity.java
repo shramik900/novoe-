@@ -294,7 +294,48 @@ public final class GameWorldActivity extends Activity {
         -.5f,-.5f,-.5f,0,-1,0,.5f,-.5f,-.5f,0,-1,0,.5f,-.5f,.5f,0,-1,0,-.5f,-.5f,-.5f,0,-1,0,.5f,-.5f,.5f,0,-1,0,-.5f,-.5f,.5f,0,-1,0};return new Mesh(a);}
         static Mesh sphere(int s,int k){java.util.ArrayList<Float> o=new java.util.ArrayList<>();for(int i=0;i<k;i++){double p0=-Math.PI/2+Math.PI*i/k,p1=-Math.PI/2+Math.PI*(i+1)/k;for(int j=0;j<s;j++){double t0=2*Math.PI*j/s,t1=2*Math.PI*(j+1)/s;vertex(o,p0,t0);vertex(o,p1,t0);vertex(o,p1,t1);vertex(o,p0,t0);vertex(o,p1,t1);vertex(o,p0,t1);}}float[] a=new float[o.size()];for(int i=0;i<a.length;i++)a[i]=o.get(i);return new Mesh(a);}
         static void vertex(java.util.ArrayList<Float> o,double p,double t){float x=(float)(Math.cos(p)*Math.cos(t)),y=(float)Math.sin(p),z=(float)(Math.cos(p)*Math.sin(t));o.add(x);o.add(y);o.add(z);o.add(x);o.add(y);o.add(z);}
-        static int shader(int type,String src){int s=GLES20.glCreateShader(type);GLES20.glShaderSource(s,src);GLES20.glCompileShader(s);int[] ok=new int[1];GLES20.glGetShaderiv(s,GLES20.GL_COMPILE_STATUS,ok,0);if(ok[0]==0)throw new RuntimeException(GLES20.glGetShaderInfoLog(s));return s;}
-        static int link(String v,String f){int p=GLES20.glCreateProgram();GLES20.glAttachShader(p,shader(GLES20.GL_VERTEX_SHADER,v));GLES20.glAttachShader(p,shader(GLES20.GL_FRAGMENT_SHADER,f));GLES20.glLinkProgram(p);int[] ok=new int[1];GLES20.glGetProgramiv(p,GLES20.GL_LINK_STATUS,ok,0);if(ok[0]==0)throw new RuntimeException(GLES20.glGetProgramInfoLog(p));return p;}
+        static int shader(int type,String src){
+            int s=GLES20.glCreateShader(type);
+            if(s==0 || !GLES20.glIsShader(s)) throw new RuntimeException("OpenGL could not create shader (type="+type+")");
+            GLES20.glShaderSource(s,src);
+            GLES20.glCompileShader(s);
+            int[] ok=new int[1];
+            GLES20.glGetShaderiv(s,GLES20.GL_COMPILE_STATUS,ok,0);
+            if(ok[0]==0){
+                String info=GLES20.glGetShaderInfoLog(s);
+                GLES20.glDeleteShader(s);
+                throw new RuntimeException("3D shader compile failed: "+info);
+            }
+            return s;
+        }
+        static int link(String vertexSource,String fragmentSource){
+            int vertex=shader(GLES20.GL_VERTEX_SHADER,vertexSource);
+            int fragment=shader(GLES20.GL_FRAGMENT_SHADER,fragmentSource);
+            int p=GLES20.glCreateProgram();
+            if(p==0 || !GLES20.glIsProgram(p)){
+                GLES20.glDeleteShader(vertex);
+                GLES20.glDeleteShader(fragment);
+                throw new RuntimeException("OpenGL could not create a valid 3D program");
+            }
+            GLES20.glAttachShader(p,vertex);
+            GLES20.glAttachShader(p,fragment);
+            GLES20.glLinkProgram(p);
+            if(!GLES20.glIsProgram(p)){
+                GLES20.glDeleteProgram(p);
+                throw new RuntimeException("OpenGL 3D program became invalid before link status check");
+            }
+            int[] ok=new int[1];
+            GLES20.glGetProgramiv(p,GLES20.GL_LINK_STATUS,ok,0);
+            String info=GLES20.glGetProgramInfoLog(p);
+            GLES20.glDetachShader(p,vertex);
+            GLES20.glDetachShader(p,fragment);
+            GLES20.glDeleteShader(vertex);
+            GLES20.glDeleteShader(fragment);
+            if(ok[0]==0){
+                GLES20.glDeleteProgram(p);
+                throw new RuntimeException("3D shader link failed: "+info);
+            }
+            return p;
+        }
     }
 }
