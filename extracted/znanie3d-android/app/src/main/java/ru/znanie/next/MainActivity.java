@@ -109,6 +109,11 @@ public class MainActivity extends Activity {
         if (route != null) render(route);
     }
 
+    private boolean launchedFromWorld() {
+        Uri data = getIntent() == null ? null : getIntent().getData();
+        return data != null && "znayka".equals(data.getScheme()) && "open".equals(data.getHost());
+    }
+
     private String routeFromDeepLink(Intent intent) {
         if (intent == null || intent.getData() == null) return null;
         Uri data = intent.getData();
@@ -125,6 +130,17 @@ public class MainActivity extends Activity {
             case "progress": return "progress";
             case "profile": return "profile";
             case "settings": return "profile";
+            case "botFarmer": return "botFarmer";
+            case "physicsLab": return "physicsLab";
+            case "chemistryLab": return "chemistryLab";
+            case "homework": return "homework";
+            case "notebook": return "notebook";
+            case "tutor": return "tutor";
+            case "premium": return "premium";
+            case "teacherTasks": return "teacherTasks";
+            case "familyChat": return "familyChat";
+            case "cards": return "cards";
+            case "school": return "programs";
             case "math":
             case "science":
             case "language":
@@ -245,10 +261,22 @@ public class MainActivity extends Activity {
         // underlying dashboard with an empty screen. Back returns to this exact screen.
         if ("botFarmer".equals(screen)) {
             startActivity(new Intent(this, BotFarmerActivity.class));
+            if (launchedFromWorld()) finish();
             return;
         }
         if ("programs".equals(screen) || "fgos".equals(screen)) {
             startActivity(new Intent(this, SchoolProgramActivity.class));
+            if (launchedFromWorld()) finish();
+            return;
+        }
+        if ("physicsLab".equals(screen)) {
+            startActivity(new Intent(this, PhysicsLabActivity.class));
+            if (launchedFromWorld()) finish();
+            return;
+        }
+        if ("familyChat".equals(screen)) {
+            startActivity(new Intent(this, FamilyChatActivity.class));
+            if (launchedFromWorld()) finish();
             return;
         }
         if (!restoringNavigation && !screen.equals(current)) {
