@@ -1,6 +1,6 @@
 const GOOGLE_VOICES = Object.freeze({
   lesson_aoede: "ru-RU-Chirp3-HD-Aoede",
-  return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
+  adventure_kore: "ru-RU-Chirp3-HD-Kore"
 });
 
 function resolveGoogleVoice(profile) {
@@ -8,9 +8,9 @@ function resolveGoogleVoice(profile) {
 }
 
 function base64UrlBytes(bytes) {
-  const clean = String(pem || "").replace(/-----BEGIN PRIVATE KEY-----|-----END PRIVATE KEY-----|\s/g, "");
+  let binary = "";
   for (const byte of bytes) binary += String.fromCharCode(byte);
-  return btoa(binary).replace(/\\+/g, "-").replace(/\\//g, "_").replace(/=+$/g, "");
+  return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
 }
 
 function base64UrlText(value) {
@@ -18,7 +18,7 @@ function base64UrlText(value) {
 }
 
 function pemToBytes(pem) {
-  const clean = String(pem || "").replace(/-----BEGIN PRIVATE KEY-----|-----END PRIVATE KEY-----|\\s/g, "");
+  const clean = String(pem || "").replace(/-----BEGIN PRIVATE KEY-----|-----END PRIVATE KEY-----|\s/g, "");
   const binary = atob(clean);
   return Uint8Array.from(binary, c => c.charCodeAt(0));
 }
