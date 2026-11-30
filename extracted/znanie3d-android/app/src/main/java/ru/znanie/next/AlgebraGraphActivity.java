@@ -20,6 +20,7 @@ public final class AlgebraGraphActivity extends Activity {
     private float pointX=1f,pointY=0f;
     private TextView status,formula;
     private GraphView graph;
+    private LessonScene3DView scene3d;
     private int dp(float v){return (int)(v*getResources().getDisplayMetrics().density+.5f);}
     @Override public void onCreate(Bundle state){
         super.onCreate(state);
@@ -29,6 +30,8 @@ public final class AlgebraGraphActivity extends Activity {
         TextView title=new TextView(this);title.setText("График функции");title.setTextSize(24);title.setTextColor(0xff24334f);title.setTypeface(null,Typeface.BOLD);root.addView(title);
         TextView intro=new TextView(this);intro.setText("Измени коэффициенты k и b в формуле y = kx + b. Перетащи точку на прямую и проверь координаты.");intro.setTextSize(14);intro.setTextColor(0xff5b6c89);root.addView(intro);
         formula=new TextView(this);formula.setTextSize(19);formula.setTextColor(0xff315a9a);formula.setGravity(Gravity.CENTER);root.addView(formula,new LinearLayout.LayoutParams(-1,dp(42)));
+        TextView sceneLabel=new TextView(this);sceneLabel.setText("ОБЪЁМНАЯ 3D-МОДЕЛЬ ГРАФИКА");sceneLabel.setTextSize(10);sceneLabel.setTextColor(0xff5876df);sceneLabel.setTypeface(null,Typeface.BOLD);root.addView(sceneLabel);
+        scene3d=new LessonScene3DView(this,"Алгебра","График функции");root.addView(scene3d,new LinearLayout.LayoutParams(-1,dp(142)));
         graph=new GraphView();root.addView(graph,new LinearLayout.LayoutParams(-1,0,1));
         status=new TextView(this);status.setTextSize(14);status.setTextColor(0xff315a9a);status.setPadding(0,dp(8),0,dp(8));root.addView(status);
         addSlider(root,"Наклон k",0,6,4,true);
@@ -37,6 +40,8 @@ public final class AlgebraGraphActivity extends Activity {
         verify.setOnClickListener(v->{if(AlgebraGraphMath.isOnGraph(pointX,pointY,k,b)){status.setText("Верно! Точка лежит на графике функции.");verify.setText("Задание выполнено ✓");}else status.setText("Пока неверно. При x="+fmt(pointX)+" значение функции y="+fmt(k*pointX+b)+".");});
         refresh();setContentView(root);
     }
+    @Override protected void onPause(){if(scene3d!=null)scene3d.onPause();super.onPause();}
+    @Override protected void onResume(){super.onResume();if(scene3d!=null)scene3d.onResume();}
     private void addSlider(LinearLayout root,String label,int min,int max,int progress,boolean slope){
         TextView t=new TextView(this);t.setText(label);t.setTextColor(0xff24334f);root.addView(t);
         SeekBar bar=new SeekBar(this);bar.setMax(max-min);bar.setProgress(progress-min);root.addView(bar);
