@@ -126,8 +126,10 @@ public class ParentActivity extends Activity {
         header.setPadding(dp(20), dp(14), dp(20), dp(12));
         root.addView(header, new LinearLayout.LayoutParams(-1, -2));
         TextView brand = text("ЗНАЙКА • РОДИТЕЛЯМ", 12, ACCENT, true);
-        // Keep the visible brand text as the accessibility label for Maestro and screen readers.
+        // Expose the exact visible brand to accessibility services and UI automation.
+        brand.setContentDescription("ЗНАЙКА • РОДИТЕЛЯМ");
         brand.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_YES);
+        brand.setFocusable(true);
         header.addView(brand);
         gap(header, 5);
         header.addView(text(tabTitle(selectedTab), 25, TEXT, true));
