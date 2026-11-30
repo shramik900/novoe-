@@ -206,13 +206,13 @@ func _build_ui() -> void:
 
     var title := Label.new()
     title.text = "ЗНАЙКА  •  ЦЕНТРАЛЬНЫЙ ГОРОД"
-    title.position = Vector2(18, 14)
+    title.position = Vector2(18, 72)
     title.add_theme_font_size_override("font_size", 22)
     title.add_theme_color_override("font_color", Color(0.96, 0.98, 1.0))
     root.add_child(title)
 
     destination_label = Label.new()
-    destination_label.position = Vector2(18, 48)
+    destination_label.position = Vector2(18, 104)
     destination_label.add_theme_font_size_override("font_size", 15)
     destination_label.add_theme_color_override("font_color", Color(0.72, 0.88, 1.0))
     root.add_child(destination_label)
@@ -222,8 +222,8 @@ func _build_ui() -> void:
     camera_buttons.anchor_right = 1.0
     camera_buttons.offset_left = -228
     camera_buttons.offset_right = -12
-    camera_buttons.offset_top = 12
-    camera_buttons.offset_bottom = 62
+    camera_buttons.offset_top = 70
+    camera_buttons.offset_bottom = 120
     camera_buttons.add_child(_make_button("Карта", Vector2(100, 46), func(): _set_camera_mode("isometric")))
     camera_buttons.add_child(_make_button("3-е лицо", Vector2(108, 46), func(): _set_camera_mode("third_person")))
     root.add_child(camera_buttons)

@@ -18,6 +18,7 @@ flows=(
   "tatar-program-first-run-smoke.yaml|ru.znanie.next"
   "geometry-lab-smoke.yaml|ru.znanie.next"
   "bot-farmer-smoke.yaml|ru.znanie.next"
+  "world3d-smoke.yaml|ru.znanie.next"
 )
 
 for entry in "${flows[@]}"; do
