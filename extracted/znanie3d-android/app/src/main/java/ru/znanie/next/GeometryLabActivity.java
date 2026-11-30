@@ -39,7 +39,9 @@ public final class GeometryLabActivity extends Activity {
         root.setBackgroundColor(Color.rgb(246,249,255));
 
         TextView heading = new TextView(this);
-        heading.setText("✧  3D-лаборатория геометрии");
+        heading.setText("3D-лаборатория геометрии");
+        heading.setContentDescription("3D-лаборатория геометрии");
+        heading.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_YES);
         heading.setTextColor(Color.rgb(31,48,78));
         heading.setTextSize(22);
         heading.setTypeface(null, android.graphics.Typeface.BOLD);
