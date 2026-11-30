@@ -29,8 +29,6 @@ appId: ru.znanie.next
     timeout: 10000
 - assertVisible: "ОТВЕТ И РАЗБОР"
 - assertVisible: "Луч имеет одну начальную точку и продолжается в одну сторону; отрезок — 4 см; 4 см > 3 см; фигуры — треугольник и четырёхугольник."
-- scrollUntilVisible:
-    element: "3D-практика для этой темы готовится"
-    direction: DOWN
-    timeout: 10000
-- assertVisible: "3D-практика для этой темы готовится"
+# No disabled practice CTA is shown for a lesson without a matching interactive mechanic.
+- assertNotVisible: "3D-практика для этой темы готовится"
+- assertNotVisible: "Открыть 3D-практику"
