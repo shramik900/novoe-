@@ -146,7 +146,8 @@ public final class ZnaykaHero3DView extends GLSurfaceView {
             colorLocation = GLES20.glGetUniformLocation(program, "uColor");
             cube = makeCube();
             sphere = makeSphere(24, 16);
-            cone = makeCone(24);\n            planetRing = makeTorus(32, 8, 1.0f, 0.055f);
+            cone = makeCone(24);
+            planetRing = makeTorus(32, 8, 1.0f, 0.055f);
             started = System.currentTimeMillis();
         }
 
