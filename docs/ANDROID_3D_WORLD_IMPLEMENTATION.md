@@ -84,3 +84,17 @@ GitHub Actions run 852 failed: 4/9 Maestro flows passed. Known failing flows fro
 - Bot-Farmer test asserted the third node while it was below the visible scroll area.
 
 The related UI/test corrections are being made on the working branch before the Godot runtime is introduced.
+
+
+## Prototype implementation committed for Android validation
+
+The current working-branch prototype now includes:
+- Godot Android AAR dependency pinned to `4.7.2.stable`;
+- a dedicated `World3DActivity` hosted by `GodotActivity`, leaving `MainActivity` and native app navigation intact;
+- a procedural 3D central city with Academy, Laboratory, Arena, Spaceport, and four selectable subject planets;
+- isometric and third-person camera modes, touch movement controls, destination selection, and local camera/position restore for this spike;
+- OpenGL ES 3 capability gating before launch, while the rest of the app retains its existing OpenGL ES 2 baseline;
+- a native accessible screen title and Android Back handling;
+- a dedicated Maestro smoke flow registered in the existing smoke runner.
+
+**Validation status:** source is committed to the QA branch, but the Godot APK build, emulator run, and real-device behavior are not yet confirmed. The prototype is not a release-ready final world. The native Android app remains the source of truth for wallet, XP, grade, curriculum, parent controls, and cloud sync.
