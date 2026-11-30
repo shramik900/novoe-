@@ -56,3 +56,25 @@
 ## Локальная сборка APK
 После публикации шлюза можно собрать Android APK, передав адрес:
 `./gradlew :app:assembleDebug -PznaykaGatewayUrl=https://<worker-url>`
+
+
+## Branded voice playback (Russian)
+
+The Android lesson player does **not** use Android TextToSpeech. It requests MP3 audio from
+`POST /v1/voice/synthesize`; the app only plays the returned audio. The Worker proxies the
+request to ElevenLabs so the provider credential is never shipped inside the APK.
+
+Configure the Worker secret:
+
+```sh
+npx wrangler secret put ELEVENLABS_API_KEY
+```
+
+Paste the ElevenLabs API key when prompted, then deploy the Worker. The Android settings screen
+contains four selectable voice profiles and a preview button. The selected profile is saved on
+the device and used for lesson narration. The Worker currently supports Russian narration only.
+Tatar narration intentionally returns a clear "not ready" response until a native-speaker-checked
+Tatar voice/recording is connected; it is never silently replaced with Russian speech.
+
+Voice profile IDs are mapped in `src/index.js`. If an account does not have access to one of the
+preset voice IDs, replace that ID with a voice ID available in the configured ElevenLabs account.
