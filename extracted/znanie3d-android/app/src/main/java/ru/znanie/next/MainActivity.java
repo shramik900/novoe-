@@ -139,6 +139,8 @@ public class MainActivity extends Activity {
             case "premium": return "premium";
             case "teacherTasks": return "teacherTasks";
             case "familyChat": return "familyChat";
+            case "learn": return "learn";
+            case "subjects": return "learn";
             case "cards": return "cards";
             case "school": return "programs";
             case "math":
