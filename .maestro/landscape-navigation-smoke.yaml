@@ -2,7 +2,7 @@ appId: ru.znanie.next
 ---
 - launchApp:
     clearState: true
-- setOrientation: LANDSCAPE
+- setOrientation: LANDSCAPE_LEFT
 # In landscape on a phone the app switches to the wide navigation rail.
 - assertVisible: "Главная"
 - scrollUntilVisible:
