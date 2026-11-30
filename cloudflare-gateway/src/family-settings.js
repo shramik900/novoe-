@@ -2,7 +2,7 @@ const defaults = {
   allowLearning: true,
   allowGames: true,
   allowOlympiads: true,
-  dailyLimitMinutes: 0
+  dailyLimitMinutes: 210
 };
 
 export function normalizeFamilySettings(row) {
