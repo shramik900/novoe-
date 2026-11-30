@@ -49,3 +49,4 @@ appId: ru.znanie.next
 - assertVisible: "Класс 7 • темы и уроки только этого класса"
 - back
 - assertVisible: "✦  ЗНАЙКА"
+- assertVisible: "7 класс"
