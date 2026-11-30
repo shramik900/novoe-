@@ -96,6 +96,7 @@ final class BotFarmerEconomy {
 
     static boolean buySpeed(Context context) {
         SharedPreferences p = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+        collect(context, System.currentTimeMillis());
         int level = p.getInt(SPEED, 0), balance = p.getInt("points", 0);
         int cost = speedUpgradeCost(level);
         if (level >= 5 || balance < cost) return false;
@@ -105,6 +106,7 @@ final class BotFarmerEconomy {
 
     static boolean buyCap(Context context) {
         SharedPreferences p = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+        collect(context, System.currentTimeMillis());
         int cap = p.getInt(CAP, 8), balance = p.getInt("points", 0);
         int cost = capUpgradeCost(cap);
         if (cap >= MAX_CAP_HOURS || balance < cost) return false;
@@ -114,6 +116,7 @@ final class BotFarmerEconomy {
 
     static boolean buySlot(Context context) {
         SharedPreferences p = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+        collect(context, System.currentTimeMillis());
         int slots = p.getInt(SLOTS, 1), balance = p.getInt("points", 0);
         int cost = slotUpgradeCost(slots);
         if (slots >= 3 || balance < cost) return false;

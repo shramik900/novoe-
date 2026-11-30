@@ -21,6 +21,11 @@
             </intent-filter>
         </activity>
         <activity
+            android:name=".BotFarmerActivity"
+            android:exported="false"
+            android:label="Знайка — Бот-фармер"
+            android:screenOrientation="unspecified" />
+        <activity
             android:name=".FamilyChatActivity"
             android:exported="false"
             android:label="Знайка — чат с родителем"

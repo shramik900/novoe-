@@ -105,7 +105,10 @@ public class MainActivity extends Activity {
         policyRefreshActive = true;
         // Keep the dashboard grade in sync when returning from the separate curriculum screen.
         selectedGrade = Math.max(1, Math.min(11, prefs.getInt("selected_grade", prefs.getInt("grade", 1))));
+        points = prefs.getInt("points", 0);
+        completed = prefs.getInt("completed", 0);
         if (heroScene != null) heroScene.onResume();
+        if ("home".equals(current) && page != null) render("home");
         refreshParentAccessPolicy();
         policyHandler.removeCallbacks(policyRefreshTicker);
         policyHandler.postDelayed(policyRefreshTicker, 30000L);
