@@ -90,8 +90,11 @@ public class MainActivity extends Activity {
         w.setStatusBarColor(Color.rgb(247, 249, 253));
         w.setNavigationBarColor(Color.rgb(255, 255, 255));
         if (Build.VERSION.SDK_INT >= 23) w.getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);
+        // Keep first launch unobstructed; the learner can choose this in Settings/Profile.
+        if (!prefs.contains(TatarProgramProfile.KEY)) {
+            prefs.edit().putString(TatarProgramProfile.KEY, TatarProgramProfile.NATIVE_RUSSIAN).apply();
+        }
         render("home");
-        if (!prefs.contains(TatarProgramProfile.KEY)) showTatarProgramSetup();
     }
 
     @Override protected void onResume() {
@@ -135,20 +138,6 @@ public class MainActivity extends Activity {
                 (("fgos".equals(current) || "programs".equals(current) || "homework".equals(current) || "learn".equals(current)) && !parentAllowLearning);
             if (currentBlocked) render("home");
         });
-    }
-
-    private void showTatarProgramSetup() {
-        new AlertDialog.Builder(this)
-            .setTitle("Выбери программу татарского языка")
-            // AlertDialog cannot display a message and a choice list together reliably;
-            // setMessage hid the three options on the learner setup screen.
-            .setItems(TatarProgramProfile.labels(), (dialog, which) -> {
-                String value = TatarProgramProfile.values()[which];
-                prefs.edit().putString(TatarProgramProfile.KEY, value).apply();
-                Toast.makeText(this, "Программа сохранена", Toast.LENGTH_SHORT).show();
-            })
-            .setCancelable(false)
-            .show();
     }
 
     private void chooseTatarProgram() {
