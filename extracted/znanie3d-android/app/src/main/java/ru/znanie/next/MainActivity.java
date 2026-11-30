@@ -1480,6 +1480,7 @@ public class MainActivity extends Activity {
         gradeCard.addView(label("Выбор класса должен определять программу, предметы, задания и доступные олимпиады во всех разделах.",12,MUTED,false)); space(gradeCard,10);
         Button changeGrade=action("Изменить класс",CYAN); gradeCard.addView(changeGrade);
         changeGrade.setOnClickListener(v -> chooseGrade());
+        page.addView(gradeCard); space(page,10);
         LinearLayout roleCard=card();
         roleCard.addView(label("ТИП ПРОФИЛЯ",10,GOLD,true)); space(roleCard,8);
         roleCard.addView(label("Выбери рабочее пространство",13,MUTED,false)); space(roleCard,12);
@@ -1494,11 +1495,13 @@ public class MainActivity extends Activity {
         roleCard.addView(roleRow);
         studentMode.setOnClickListener(v->{role="student";prefs.edit().putString("role",role).apply();render("home");});
         teacherMode.setOnClickListener(v->{role="teacher";prefs.edit().putString("role",role).apply();CloudSyncClient.ensureRegistered(this, role);render("home");});
+        page.addView(roleCard); space(page,10);
         LinearLayout c=card(); c.addView(label("ИМЯ",10,GOLD,true)); space(c,8);
         EditText name=new EditText(this); name.setSingleLine(true); name.setTextColor(TEXT); name.setHintTextColor(MUTED); name.setHint("Как тебя называть?");
         name.setText(student); name.setPadding(dp(13),dp(12),dp(13),dp(12)); name.setBackground(shape(BG,14,Color.rgb(67,88,133))); c.addView(name);
         space(c,10); Button save=action("Сохранить профиль",GOLD); c.addView(save);
         save.setOnClickListener(v->{String n=name.getText().toString().trim(); if(!n.isEmpty()){student=n;prefs.edit().putString("student",student).apply();Toast.makeText(this,"Профиль сохранён",Toast.LENGTH_SHORT).show();render("profile");}});
+        page.addView(c); space(page,10);
         LinearLayout tatarProgram = card();
         tatarProgram.addView(label("ЯЗЫК ИЗУЧЕНИЯ ТАТАРСКОГО",10,GOLD,true));
         space(tatarProgram,7);
@@ -1510,6 +1513,7 @@ public class MainActivity extends Activity {
         Button changeTatarProgram = action("Выбрать язык обучения",CYAN);
         tatarProgram.addView(changeTatarProgram);
         changeTatarProgram.setOnClickListener(v -> chooseTatarProgram());
+        page.addView(tatarProgram); space(page,10);
         if ("student".equals(role)) {
             LinearLayout pair=card(); pair.addView(label("СВЯЗЬ С РОДИТЕЛЕМ",15,TEXT,true)); space(pair,6);
             pair.addView(label("Создай одноразовый код и введи его в родительском кабинете на другом телефоне.",12,MUTED,false)); space(pair,10);
@@ -1518,13 +1522,16 @@ public class MainActivity extends Activity {
                 if(error!=null){Toast.makeText(this,error,Toast.LENGTH_LONG).show();return;}
                 String code=data.optString("code",""); new android.app.AlertDialog.Builder(this).setTitle("Код для родителя").setMessage(code+"\\nДействует 10 минут. Передай его родителю.").setPositiveButton("Готово",null).show();
             }));
+            page.addView(pair); space(page,10);
         }
         LinearLayout premiumCard=card(); premiumCard.addView(label("ЗНАЙКА PREMIUM ДЛЯ УЧЕНИКА",15,TEXT,true)); space(premiumCard,6);
         premiumCard.addView(label("Персональный план, ежедневные цели, серия занятий и расширенная статистика.",12,MUTED,false)); space(premiumCard,10);
         Button openPremium=action("Открыть Premium  ✦",GOLD); premiumCard.addView(openPremium); openPremium.setOnClickListener(v->render("premium"));
+        page.addView(premiumCard); space(page,10);
         LinearLayout about=card(); about.addView(label("ЗНАЙКА PREMIUM",17,TEXT,true)); space(about,6);
         about.addView(label("Нативное Android-приложение • Режим: "+("teacher".equals(role)?"Учитель":"Ученик")+" • Локальное сохранение • Интернет-поиск",12,MUTED,false));
         space(about,10); about.addView(label("Версия 2.0 • Предварительная сборка",11,CYAN,true));
+        page.addView(about);
     }
 
     private void premium() {
