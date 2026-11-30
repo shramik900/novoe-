@@ -46,6 +46,7 @@ public final class GameMechanicsPanel {
         if("biology".equals(mode))return biology(a,round,completed);
         if("geography".equals(mode))return geography(a,round,completed);
         if("history".equals(mode))return history(a,round,completed);
+        if("literature".equals(mode))return literature(a,round,completed);
         return robot(a,round,completed);
     }
     private static View science(Activity a,int round,Runnable done){
@@ -147,6 +148,42 @@ public final class GameMechanicsPanel {
         refresh[0].run();Button verify=button(a,"Проверить хронологию");root.addView(verify);verify.setOnClickListener(v->{boolean ok=true;for(int i=0;i<items.length;i++)if(!items[i].equals(correct[round%3][i]))ok=false;if(ok)done.run();else android.widget.Toast.makeText(a,"Сравни даты и переставь события ещё раз",android.widget.Toast.LENGTH_SHORT).show();});
         return root;
     }
+    /** A text-independent literature mechanic: learners reconstruct the five plot stages. */
+    private static View literature(Activity a,int round,Runnable done){
+        LinearLayout root=column(a);
+        root.addView(label(a,"Расположи элементы композиции от знакомства с героями до завершения истории. Механика подходит к разбору разных произведений и не подменяет текст произведения.",12,INK,true));
+        final String[] items={"Кульминация","Развитие действия","Развязка","Экспозиция","Завязка"};
+        final String[] correct={"Экспозиция","Завязка","Развитие действия","Кульминация","Развязка"};
+        LinearLayout list=column(a);root.addView(list);
+        final Runnable[] refresh=new Runnable[1];
+        refresh[0]=()->{
+            list.removeAllViews();
+            for(int i=0;i<items.length;i++){
+                final int ix=i;
+                LinearLayout row=new LinearLayout(a);row.setGravity(Gravity.CENTER_VERTICAL);
+                row.setPadding(dp(a,6),dp(a,3),dp(a,6),dp(a,3));row.setBackgroundColor(0xfff1f5ff);
+                TextView name=label(a,(i+1)+". "+items[i],13,INK,true);
+                row.addView(name,new LinearLayout.LayoutParams(0,dp(a,48),1));
+                Button up=button(a,"↑");up.setTextSize(12);row.addView(up,new LinearLayout.LayoutParams(dp(a,48),dp(a,42)));
+                Button down=button(a,"↓");down.setTextSize(12);row.addView(down,new LinearLayout.LayoutParams(dp(a,48),dp(a,42)));
+                up.setEnabled(ix>0);down.setEnabled(ix<items.length-1);
+                up.setOnClickListener(v->{swap(items,ix,ix-1);refresh[0].run();});
+                down.setOnClickListener(v->{swap(items,ix,ix+1);refresh[0].run();});
+                list.addView(row);
+            }
+        };
+        refresh[0].run();
+        TextView feedback=label(a,"Подсказка: экспозиция знакомит с героями и обстоятельствами.",12,MUTED,false);
+        root.addView(feedback);
+        Button verify=button(a,"Проверить композицию");root.addView(verify);
+        verify.setOnClickListener(v->{
+            boolean ok=true;for(int i=0;i<correct.length;i++)if(!correct[i].equals(items[i]))ok=false;
+            if(ok){feedback.setText("Верно! Ты восстановил(а) последовательность композиции.");verify.setEnabled(false);done.run();}
+            else feedback.setText("Пока не так. Вспомни: сначала знакомство, затем событие, развитие, кульминация и завершение.");
+        });
+        return root;
+    }
+
     private static void swap(String[] a,int i,int j){String t=a[i];a[i]=a[j];a[j]=t;}
     private static View robot(Activity a,int round,Runnable done){
         LinearLayout root=column(a);root.addView(label(a,round==0?"Составь команды, чтобы довести робота до зелёной клетки.":round==1?"Обойди препятствие и доберись до финиша.":"Построй программу из повторяющихся шагов и доберись до цели.",12,INK,true));
