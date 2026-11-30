@@ -149,7 +149,7 @@ public final class GeometryLabActivity extends Activity {
     @Override protected void onResume() { super.onResume(); if(scene!=null) scene.onResume(); }
     @Override protected void onPause() { if(scene!=null) scene.onPause(); super.onPause(); }
 
-    private static final class ShapeView extends GLSurfaceView {
+    private final class ShapeView extends GLSurfaceView {
         private final ShapeRenderer renderer;
         private float lastX,lastY;
         ShapeView() {
