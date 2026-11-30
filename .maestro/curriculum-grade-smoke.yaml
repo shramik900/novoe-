@@ -85,6 +85,10 @@ appId: ru.znanie.next
 - assertVisible: "Класс 11 • темы и уроки только этого класса"
 - back
 - tapOn: "☰"
+- scrollUntilVisible:
+    element: "Профиль и настройки"
+    direction: DOWN
+    timeout: 10000
 - tapOn: "Профиль и настройки"
 - assertVisible: "Сейчас выбран: 11 класс"
 - tapOn: "Изменить класс"
