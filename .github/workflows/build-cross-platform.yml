@@ -20,6 +20,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Run Cloudflare gateway unit tests
+        working-directory: cloudflare-gateway
+        run: node --test tests/*.test.js
       - uses: actions/setup-node@v4
         with:
           node-version: 22
