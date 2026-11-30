@@ -17,18 +17,15 @@ appId: ru.znanie.next
 - assertVisible: "Татарский язык"
 - assertVisible: "0 подготовленных заданий в локальной подборке"
 - tapOn: "Открыть тренажёр: Татарский язык"
-- scrollUntilVisible:
-    element: "Здесь пока нет заданий"
-    direction: DOWN
-    timeout: 10000
-- assertVisible: "Материалы готовятся"
-- assertVisible: "Здесь пока нет заданий"
-- scrollUntilVisible:
-    element: "Вернуться в раздел"
-    direction: DOWN
-    timeout: 10000
-- assertVisible: "Вернуться в раздел"
-- tapOn: "Вернуться в раздел"
+- assertVisible: "Тренажёр татарского языка"
+- assertVisible: "Әлифба: авазлар һәм хәрефләр"
+- tapOn: "Открыть урок: Әлифба: авазлар һәм хәрефләр"
+- assertVisible: "ОБЪЯСНЕНИЕ"
+- assertVisible: "ПОПРОБУЙ САМ"
+- assertVisible: "МАТЕРИАЛ ПРОХОДИТ ПРОВЕРКУ"
+- back
+- assertVisible: "Тренажёр татарского языка"
+- back
 - assertVisible: "Школьные предметы · подборка"
 - tapOn: "Профиль"
 - scrollUntilVisible:
