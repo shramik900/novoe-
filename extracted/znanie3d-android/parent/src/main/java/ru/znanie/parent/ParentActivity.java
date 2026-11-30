@@ -126,10 +126,11 @@ public class ParentActivity extends Activity {
         header.setPadding(dp(20), dp(14), dp(20), dp(12));
         root.addView(header, new LinearLayout.LayoutParams(-1, -2));
         TextView brand = text("ЗНАЙКА • РОДИТЕЛЯМ", 12, ACCENT, true);
-        // Expose the exact visible brand to accessibility services and UI automation.
-        // Keep the visible TextView text exposed to Android UI automation and screen readers.
+        // Expose the brand consistently to Android accessibility and UI automation.
+        brand.setContentDescription("ЗНАЙКА • РОДИТЕЛЯМ");
         brand.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_YES);
-        brand.setFocusable(true);
+        brand.setFocusable(false);
+        brand.setMinHeight(dp(24));
         header.addView(brand);
         gap(header, 5);
         header.addView(text(tabTitle(selectedTab), 25, TEXT, true));
