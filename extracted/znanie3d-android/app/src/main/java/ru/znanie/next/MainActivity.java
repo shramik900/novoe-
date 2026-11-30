@@ -142,7 +142,6 @@ public class MainActivity extends Activity {
             case "learn": return "learn";
             case "subjects": return "learn";
             case "cards": return "cards";
-            case "school": return "programs";
             case "math":
             case "science":
             case "language":
