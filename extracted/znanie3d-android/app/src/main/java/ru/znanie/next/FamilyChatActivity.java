@@ -67,7 +67,8 @@ public class FamilyChatActivity extends Activity {
         root.setPadding(dp(16), dp(12), dp(16), dp(12));
         setContentView(root);
 
-        TextView title = label("✉  Чат с родителем", 22, TEXT, true);
+        TextView title = label("Чат с родителем", 22, TEXT, true);
+        title.setContentDescription("Чат с родителем");
         root.addView(title, new LinearLayout.LayoutParams(-1, dp(52)));
         root.addView(label("Личные сообщения внутри семейной пары Знайки", 12, MUTED, false));
 
