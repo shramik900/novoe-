@@ -437,7 +437,7 @@ public class MainActivity extends Activity {
             startActivity(new Intent(this, GeometryLabActivity.class));
         } else if ("language".equals(game) || "science".equals(game) ||
                    "biology".equals(game) || "geography".equals(game) ||
-                   "history".equals(game) || "informatics".equals(game) || "physics".equals(game) || "literature".equals(game)) {
+                   "history".equals(game) || "informatics".equals(game) || "physics".equals(game) || "literature".equals(game) || "chemistry".equals(game)) {
             Intent intent=new Intent(this, GameWorldActivity.class);
             intent.putExtra("game","physics".equals(game)?"science":game);
             startActivity(intent);
@@ -448,7 +448,7 @@ public class MainActivity extends Activity {
 
     private void cards() {
         heading("Обучающие 3D-миры","Не только карточки с ответами: исследуй объекты, собирай, вращай и запускай учебные сценарии.");
-        String[][] items={{"math","⚖","Весы и числа","Уравнения через равновесие"},{"language","🚂","Конструктор слов","Собирай слово из букв и частей"},{"science","⚗","Лаборатория открытий","Меняй состояние вещества"},{"biology","🧬","Древо жизни","Изучай уровни строения"},{"geography","🌍","Карта-пазл","Ищи объекты на карте"},{"history","⌛","Машина времени","Собирай события по порядку"},{"informatics","🤖","Робот-алгоритм","Прокладывай путь командами"},{"literature","📖","Книжная лаборатория","Восстанавливай композицию произведения"},{"physics","⚡","Физическая лаборатория","Меняй параметры и проводи виртуальные опыты"},{"geometry","◇","3D-геометрия","Исследуй объёмные фигуры и их свойства"}};
+        String[][] items={{"math","⚖","Весы и числа","Уравнения через равновесие"},{"language","🚂","Конструктор слов","Собирай слово из букв и частей"},{"science","⚗","Лаборатория открытий","Меняй состояние вещества"},{"chemistry","⚛","Атомная лаборатория","Собирай протоны и электроны"},{"biology","🧬","Древо жизни","Изучай уровни строения"},{"geography","🌍","Карта-пазл","Ищи объекты на карте"},{"history","⌛","Машина времени","Собирай события по порядку"},{"informatics","🤖","Робот-алгоритм","Прокладывай путь командами"},{"literature","📖","Книжная лаборатория","Восстанавливай композицию произведения"},{"physics","⚡","Физическая лаборатория","Меняй параметры и проводи виртуальные опыты"},{"geometry","◇","3D-геометрия","Исследуй объёмные фигуры и их свойства"}};
         for(String[] item:items) {
             LinearLayout c=card(); c.setOrientation(LinearLayout.HORIZONTAL); c.setGravity(Gravity.CENTER_VERTICAL);
             TextView art=label(item[1],30,GOLD,true); art.setGravity(Gravity.CENTER);
@@ -853,7 +853,8 @@ public class MainActivity extends Activity {
             {"math","∑","Математика и логика","Алгебраические весы • математическая RPG"},
             {"language","АБ","Русский и татарский языки","Конструктор слов • ремонт орфограмм"},
             {"literature","📖","Литература","Истории с выбором и поиском подсказок"},
-            {"science","⚗","Окружающий мир и химия","Виртуальная лаборатория • открытия"},
+            {"science","⚗","Окружающий мир","Виртуальная лаборатория • открытия"},
+            {"chemistry","⚛","Химия","Собирай атом и изучай электронную оболочку"},
             {"biology","🧬","Биология","3D-строение организма • древо жизни"},
             {"geography","🌍","География","Интерактивная карта и поиск объектов"},
             {"history","⌛","История","Машина времени • лента событий"},
