@@ -1745,8 +1745,9 @@ public class MainActivity extends Activity {
         else if (subject.contains("Хим") || subject.contains("Биолог")) game = "science";
         else if (subject.contains("Истор")) game = "history";
         else if (subject.contains("Географ")) game = "geography";
-        else if (subject.contains("Информ") || subject.contains("Робот")) game = "informatics";
-        else if (subject.contains("Литератур")) game = "literature";
+        else if (subject.contains("Информ") || subject.contains("Робот") || subject.contains("Технолог")) game = "informatics";
+        else if (subject.contains("Краевед")) game = "history";
+        else if (subject.contains("Литератур") || subject.contains("Англий") || subject.contains("Татар")) game = "language";
         Intent world = new Intent(this, GameWorldActivity.class);
         world.putExtra("game", game);
         world.putExtra("lesson_subject", subject);
