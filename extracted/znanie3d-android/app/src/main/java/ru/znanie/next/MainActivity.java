@@ -730,7 +730,11 @@ public class MainActivity extends Activity {
         favoriteAll.setOnClickListener(v -> render("learn"));
         page.addView(favoriteHeader);
         space(page, 8);
-        LinearLayout favorite = card();
+        // This card is nested in the home content; do not use card(), which auto-attaches to page.
+        LinearLayout favorite = column();
+        favorite.setPadding(dp(17), dp(16), dp(17), dp(16));
+        favorite.setBackground(shape(PANEL, 22, Color.rgb(231,236,246)));
+        favorite.setElevation(dp(3));
         favorite.setOrientation(LinearLayout.HORIZONTAL);
         favorite.setGravity(Gravity.CENTER_VERTICAL);
         TextView planet = label("🌍", 34, Color.WHITE, true);
