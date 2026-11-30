@@ -31,4 +31,4 @@ appId: ru.znanie.next
     element: "Забрать добычу  ✓"
     direction: UP
     timeout: 10000
-- assertVisible: "Забрать добычу"
+- assertVisible: "Забрать добычу  ✓"
