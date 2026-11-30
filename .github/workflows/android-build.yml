@@ -80,26 +80,21 @@ jobs:
             timeout --signal=INT --kill-after=15s 120s adb install extracted/znanie3d-android/app/build/outputs/apk/debug/app-debug.apk
             timeout --signal=INT --kill-after=15s 120s adb install extracted/znanie3d-android/parent/build/outputs/apk/debug/parent-debug.apk
 
-            # Bound every Maestro flow. A stuck selector, app screen, or driver now fails
-            # visibly instead of blocking the APK publication steps indefinitely.
-            run_maestro() {
-              echo "::group::Maestro flow: $1"
-              if timeout --signal=INT --kill-after=20s 240s maestro test "$1"; then
-                result=0
-              else
-                result=$?
-              fi
-              echo "::endgroup::"
-              return "$result"
-            }
-            run_maestro .maestro/child-smoke.yaml
-            run_maestro .maestro/parent-smoke.yaml
-            run_maestro .maestro/chemistry-lab-smoke.yaml
-            run_maestro .maestro/interactive-worlds-smoke.yaml
-            run_maestro .maestro/curriculum-grade-smoke.yaml
-            run_maestro .maestro/grade-one-lesson-smoke.yaml
-            run_maestro .maestro/tatar-program-first-run-smoke.yaml
-            run_maestro .maestro/geometry-lab-smoke.yaml
+            # Run each Maestro flow with a hard timeout. Avoid shell functions here:
+            # android-emulator-runner executes this script through /bin/sh.
+            for flow in \
+              .maestro/child-smoke.yaml \
+              .maestro/parent-smoke.yaml \
+              .maestro/chemistry-lab-smoke.yaml \
+              .maestro/interactive-worlds-smoke.yaml \
+              .maestro/curriculum-grade-smoke.yaml \
+              .maestro/grade-one-lesson-smoke.yaml \
+              .maestro/tatar-program-first-run-smoke.yaml \
+              .maestro/geometry-lab-smoke.yaml
+            do
+              echo "Running Maestro flow: $flow"
+              timeout --signal=INT --kill-after=20s 240s maestro test "$flow"
+            done
 
       # Always publish whatever APKs were successfully built, even if a UI smoke test fails.
       - name: Upload child APK
