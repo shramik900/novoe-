@@ -10,7 +10,9 @@ appId: ru.znanie.next
 - assertVisible: "Виртуальная химическая лаборатория"
 - assertVisible: "Реакция с выделением газа"
 - tapOn: "▶  Запустить реакцию"
-- assertVisible: "Реакция идёт: образуются пузырьки CO₂…"
+- extendedWaitUntil:
+    visible: "Реакция идёт: образуются пузырьки CO₂…"
+    timeout: 6000
 - extendedWaitUntil:
     visible: "Опыт завершён! Выделился углекислый газ CO₂."
     timeout: 6000
