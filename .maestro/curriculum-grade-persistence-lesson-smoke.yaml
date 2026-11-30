@@ -13,6 +13,10 @@ appId: ru.znanie.next
 - tapOn: "11 класс"
 - assertVisible: "✦  ЗНАЙКА"
 - tapOn: "☰"
+- scrollUntilVisible:
+    element: "Профиль и настройки"
+    direction: DOWN
+    timeout: 10000
 - tapOn: "Профиль и настройки"
 - assertVisible: "Сейчас выбран: 11 класс"
 - tapOn: "Изменить класс"
