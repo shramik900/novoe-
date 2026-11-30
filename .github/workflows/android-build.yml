@@ -80,24 +80,30 @@ jobs:
             timeout --signal=INT --kill-after=15s 120s adb install extracted/znanie3d-android/app/build/outputs/apk/debug/app-debug.apk
             timeout --signal=INT --kill-after=15s 120s adb install extracted/znanie3d-android/parent/build/outputs/apk/debug/parent-debug.apk
 
-            # Invoke Maestro flows explicitly: no shell loop, continuation list, or function
-            # for the emulator runner's /bin/sh -c wrapper to parse.
+            # Run every smoke flow even if one fails, then fail the job with a combined result.
+            # Keep each command explicit for POSIX /bin/sh compatibility.
+            failed=0
             echo 'Running Maestro flow: .maestro/child-smoke.yaml'
-            timeout --signal=INT --kill-after=20s 240s maestro test .maestro/child-smoke.yaml
+            timeout --signal=INT --kill-after=20s 240s maestro test .maestro/child-smoke.yaml || failed=1
             echo 'Running Maestro flow: .maestro/parent-smoke.yaml'
-            timeout --signal=INT --kill-after=20s 240s maestro test .maestro/parent-smoke.yaml
+            timeout --signal=INT --kill-after=20s 240s maestro test .maestro/parent-smoke.yaml || failed=1
             echo 'Running Maestro flow: .maestro/chemistry-lab-smoke.yaml'
-            timeout --signal=INT --kill-after=20s 240s maestro test .maestro/chemistry-lab-smoke.yaml
+            timeout --signal=INT --kill-after=20s 240s maestro test .maestro/chemistry-lab-smoke.yaml || failed=1
             echo 'Running Maestro flow: .maestro/interactive-worlds-smoke.yaml'
-            timeout --signal=INT --kill-after=20s 240s maestro test .maestro/interactive-worlds-smoke.yaml
+            timeout --signal=INT --kill-after=20s 240s maestro test .maestro/interactive-worlds-smoke.yaml || failed=1
             echo 'Running Maestro flow: .maestro/curriculum-grade-smoke.yaml'
-            timeout --signal=INT --kill-after=20s 240s maestro test .maestro/curriculum-grade-smoke.yaml
+            timeout --signal=INT --kill-after=20s 240s maestro test .maestro/curriculum-grade-smoke.yaml || failed=1
             echo 'Running Maestro flow: .maestro/grade-one-lesson-smoke.yaml'
-            timeout --signal=INT --kill-after=20s 240s maestro test .maestro/grade-one-lesson-smoke.yaml
+            timeout --signal=INT --kill-after=20s 240s maestro test .maestro/grade-one-lesson-smoke.yaml || failed=1
             echo 'Running Maestro flow: .maestro/tatar-program-first-run-smoke.yaml'
-            timeout --signal=INT --kill-after=20s 240s maestro test .maestro/tatar-program-first-run-smoke.yaml
+            timeout --signal=INT --kill-after=20s 240s maestro test .maestro/tatar-program-first-run-smoke.yaml || failed=1
             echo 'Running Maestro flow: .maestro/geometry-lab-smoke.yaml'
-            timeout --signal=INT --kill-after=20s 240s maestro test .maestro/geometry-lab-smoke.yaml
+            timeout --signal=INT --kill-after=20s 240s maestro test .maestro/geometry-lab-smoke.yaml || failed=1
+            if [ "$failed" -ne 0 ]; then
+              echo "One or more Maestro smoke flows failed."
+              exit 1
+            fi
+
 
       # Always publish whatever APKs were successfully built, even if a UI smoke test fails.
       - name: Upload child APK
