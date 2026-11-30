@@ -570,7 +570,15 @@ public class ParentActivity extends Activity {
             : "Cloudflare Gateway ещё не настроен в сборке. Подключение будет доступно после задания адреса сервера.",
             13, MUTED, false));
         gap(settings, 14);
-        settings.addView(text("Дополнительные настройки расписания, лимитов занятий и уведомлений будут подключены после готовности серверного API.", 13, MUTED, false));
+        settings.addView(text("Дополнительные настройки расписания и лимитов занятий будут подключены после готовности серверного API.", 13, MUTED, false));
+        gap(settings, 14);
+        settings.addView(text("УВЕДОМЛЕНИЯ", 11, ACCENT, true));
+        gap(settings, 5);
+        settings.addView(text("Разрешение Android запрашивается только после вашего нажатия, а не при открытии приложения.", 13, MUTED, false));
+        gap(settings, 8);
+        Button notifications = button("Разрешить уведомления");
+        settings.addView(notifications);
+        notifications.setOnClickListener(v -> requestNotificationPermission());
     }
 
     private void renderUnavailable(String name, String description) {
@@ -636,9 +644,14 @@ public class ParentActivity extends Activity {
             NotificationManager manager = getSystemService(NotificationManager.class);
             if (manager != null) manager.createNotificationChannel(channel);
         }
+    }
+
+    private void requestNotificationPermission() {
         if (Build.VERSION.SDK_INT >= 33 &&
             checkSelfPermission("android.permission.POST_NOTIFICATIONS") != PackageManager.PERMISSION_GRANTED) {
             requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"}, 4103);
+        } else {
+            Toast.makeText(this, "Уведомления уже разрешены.", Toast.LENGTH_SHORT).show();
         }
     }
 
