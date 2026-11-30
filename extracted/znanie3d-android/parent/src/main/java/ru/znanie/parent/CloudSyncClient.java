@@ -6,6 +6,12 @@ import android.os.Handler;
 import android.os.Looper;
 import androidx.security.crypto.EncryptedSharedPreferences;
 import androidx.security.crypto.MasterKey;
+import okhttp3.MediaType;
+import okhttp3.OkHttpClient;
+import okhttp3.Request;
+import okhttp3.RequestBody;
+import okhttp3.Response;
+import java.util.concurrent.TimeUnit;
 import org.json.JSONArray;
 import org.json.JSONObject;
 import java.io.BufferedReader;
@@ -23,6 +29,13 @@ public final class CloudSyncClient {
     // Set -PznaykaGatewayUrl=https://YOUR-WORKER.workers.dev when building.
     private static final String BASE_URL = BuildConfig.CLOUD_GATEWAY_URL;
     private static final ExecutorService IO_POOL = Executors.newSingleThreadExecutor();
+    private static final MediaType JSON = MediaType.get("application/json; charset=utf-8");
+    private static final OkHttpClient HTTP = new OkHttpClient.Builder()
+        .connectTimeout(10, TimeUnit.SECONDS)
+        .readTimeout(15, TimeUnit.SECONDS)
+        .writeTimeout(15, TimeUnit.SECONDS)
+        .retryOnConnectionFailure(true)
+        .build();
     private static final Handler MAIN = new Handler(Looper.getMainLooper());
     private static volatile Runnable realtimeListener;
     private static volatile boolean pollInFlight;
@@ -85,25 +98,20 @@ public final class CloudSyncClient {
     public static boolean configured() { return BASE_URL != null && BASE_URL.startsWith("https://"); }
 
     private static JSONObject request(String method, String path, String token, JSONObject body) throws Exception {
-        HttpURLConnection conn = (HttpURLConnection) new URL(BASE_URL + path).openConnection();
-        conn.setRequestMethod(method);
-        conn.setConnectTimeout(10000); conn.setReadTimeout(15000);
-        conn.setRequestProperty("Accept", "application/json");
-        if (token != null && !token.isEmpty()) conn.setRequestProperty("Authorization", "Bearer " + token);
-        if (body != null) {
-            conn.setDoOutput(true); conn.setRequestProperty("Content-Type", "application/json; charset=utf-8");
-            try (OutputStream os = conn.getOutputStream()) { os.write(body.toString().getBytes(StandardCharsets.UTF_8)); }
+        Request.Builder builder = new Request.Builder()
+            .url(BASE_URL + path)
+            .header("Accept", "application/json");
+        if (token != null && !token.isEmpty()) builder.header("Authorization", "Bearer " + token);
+        RequestBody requestBody = body == null ? null : RequestBody.create(body.toString(), JSON);
+        builder.method(method, requestBody);
+        try (Response response = HTTP.newCall(builder.build()).execute()) {
+            String responseText = response.body() == null ? "" : response.body().string();
+            JSONObject result = responseText.isEmpty() ? new JSONObject() : new JSONObject(responseText);
+            if (!response.isSuccessful()) {
+                throw new Exception(result.optString("error", "HTTP " + response.code()));
+            }
+            return result;
         }
-        int status = conn.getResponseCode();
-        java.io.InputStream stream = status >= 200 && status < 300 ? conn.getInputStream() : conn.getErrorStream();
-        StringBuilder text = new StringBuilder();
-        if (stream != null) try (BufferedReader br = new BufferedReader(new InputStreamReader(stream, StandardCharsets.UTF_8))) {
-            String line; while ((line = br.readLine()) != null) text.append(line);
-        }
-        conn.disconnect();
-        JSONObject result = text.length() == 0 ? new JSONObject() : new JSONObject(text.toString());
-        if (status < 200 || status >= 300) throw new Exception(result.optString("error", "HTTP " + status));
-        return result;
     }
 
     public static void ensureRegistered(Context context, String appRole) {
