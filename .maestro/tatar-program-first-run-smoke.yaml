@@ -25,8 +25,24 @@ appId: ru.znanie.next
 - assertVisible: "Татарский вариант — полностью на татарском"
 - tapOn: "Татарский вариант — полностью на татарском"
 - assertVisible: "Обучение полностью на татарском языке"
-- tapOn: "Выбрать язык обучения"
-- assertVisible: "Язык изучения татарского"
-- assertVisible: "Татарский вариант — полностью на татарском"
-- tapOn: "Русский вариант — объяснения и обучение на русском"
-- assertVisible: "Объяснения и обучение на русском языке"
+- tapOn: "Отмена"
+# Verify the selected language changes real lesson content, not only the profile label.
+- tapOn: "☰"
+- scrollUntilVisible:
+    element: "Школьная программа"
+    direction: DOWN
+    timeout: 10000
+- tapOn: "Школьная программа"
+- assertVisible: "Класс 1 • темы и уроки только этого класса"
+- scrollUntilVisible:
+    element: "Татарский язык • обучение полностью на татарском"
+    direction: DOWN
+    timeout: 10000
+- tapOn: "Открыть темы"
+- assertVisible: "Авазлар һәм хәрефләр"
+- tapOn: "Авазлар һәм хәрефләр"
+- scrollUntilVisible:
+    element: "Авазны әйтәбез һәм ишетәбез, хәрефне күрәбез һәм язабыз. Татар телендә сузык һәм тартык авазлар бар. Сузыклар калын һәм нечкә була."
+    direction: DOWN
+    timeout: 10000
+- assertVisible: "Авазны әйтәбез һәм ишетәбез, хәрефне күрәбез һәм язабыз. Татар телендә сузык һәм тартык авазлар бар. Сузыклар калын һәм нечкә була."
