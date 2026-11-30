@@ -771,7 +771,95 @@ public class MainActivity extends Activity {
         c.setOnClickListener(v -> startActivity(new Intent(this, BotFarmerActivity.class)));
     }
 
+    /**
+     * Immersive 3D home: the rendered world is the primary surface, not a grid of subject tiles.
+     * Native controls remain as lightweight floating navigation so existing learning flows work.
+     */
     private void home() {
+        boolean landscape = getResources().getConfiguration().orientation
+                == android.content.res.Configuration.ORIENTATION_LANDSCAPE;
+        FrameLayout world = new FrameLayout(this);
+        world.setBackground(gradient(Color.rgb(38, 104, 173), Color.rgb(94, 89, 190), 24));
+        heroScene = new ZnaykaHero3DView(this);
+        heroScene.setContentDescription("Интерактивный трёхмерный город Знайки. Вращай одним пальцем, приближай двумя пальцами.");
+        world.addView(heroScene, new FrameLayout.LayoutParams(-1, -1));
+
+        LinearLayout topHud = column();
+        topHud.setPadding(dp(15), dp(12), dp(15), dp(12));
+        topHud.setBackground(shape(Color.argb(205, 18, 35, 69), 19, Color.argb(90, 220, 235, 255)));
+        LinearLayout topRow = row();
+        LinearLayout greeting = column();
+        greeting.addView(label("ПРИВЕТ, " + student.toUpperCase(java.util.Locale.ROOT), 11,
+                Color.rgb(191, 226, 255), true));
+        space(greeting, 3);
+        greeting.addView(label("Город знаний ждёт тебя", 20, Color.WHITE, true));
+        topRow.addView(greeting, new LinearLayout.LayoutParams(0, -2, 1));
+        Button grade = action(selectedGrade + " КЛАСС  ▾", Color.rgb(255, 218, 125));
+        grade.setTextSize(11);
+        topRow.addView(grade, new LinearLayout.LayoutParams(-2, dp(42)));
+        grade.setOnClickListener(v -> chooseGrade());
+        topHud.addView(topRow);
+        space(topHud, 6);
+        topHud.addView(label("★ " + points + " баллов     •     " + completed + " уроков пройдено",
+                11, Color.rgb(232, 241, 255), true));
+        FrameLayout.LayoutParams topParams = new FrameLayout.LayoutParams(-1, -2,
+                Gravity.TOP | Gravity.CENTER_HORIZONTAL);
+        topParams.setMargins(dp(10), dp(10), dp(10), 0);
+        world.addView(topHud, topParams);
+
+        LinearLayout bottomHud = column();
+        bottomHud.setPadding(dp(12), dp(10), dp(12), dp(10));
+        bottomHud.setBackground(shape(Color.argb(215, 18, 35, 69), 22,
+                Color.argb(100, 220, 235, 255)));
+        TextView instruction = label("ВРАЩАЙ ГОРОД ПАЛЬЦЕМ  •  ПРИБЛИЖАЙ ДВУМЯ",
+                9, Color.rgb(199, 222, 255), true);
+        instruction.setGravity(Gravity.CENTER);
+        bottomHud.addView(instruction);
+        space(bottomHud, 8);
+        LinearLayout portals = row();
+        portals.setGravity(Gravity.CENTER);
+        addWorldPortal(portals, "⌂", "Школа", () -> render("programs"));
+        addWorldPortal(portals, "✦", "Предметы", () -> render("learn"));
+        addWorldPortal(portals, "◎", "Планеты 3D", () -> {
+            if (!supportsOpenGles3()) {
+                Toast.makeText(this, "Для большого 3D-мира нужна поддержка OpenGL ES 3.0.", Toast.LENGTH_LONG).show();
+            } else {
+                startActivity(new Intent(this, World3DActivity.class));
+            }
+        });
+        addWorldPortal(portals, "◔", "Прогресс", () -> render("progress"));
+        bottomHud.addView(portals);
+        FrameLayout.LayoutParams bottomParams = new FrameLayout.LayoutParams(-1, -2,
+                Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL);
+        bottomParams.setMargins(dp(10), 0, dp(10), dp(10));
+        world.addView(bottomHud, bottomParams);
+
+        int worldHeight = landscape ? 0 : 0;
+        // The parent ScrollView owns vertical scrolling; use a broad world viewport in both orientations.
+        worldHeight = landscape ? dp(292) : dp(510);
+        page.addView(world, new LinearLayout.LayoutParams(-1, worldHeight));
+    }
+
+    private void addWorldPortal(LinearLayout row, String icon, String title, Runnable action) {
+        LinearLayout portal = column();
+        portal.setGravity(Gravity.CENTER);
+        portal.setPadding(dp(4), dp(3), dp(4), dp(3));
+        TextView symbol = label(icon, 22, Color.WHITE, true);
+        symbol.setGravity(Gravity.CENTER);
+        symbol.setBackground(gradient(Color.rgb(52, 141, 232), Color.rgb(103, 91, 220), 30));
+        portal.addView(symbol, new LinearLayout.LayoutParams(dp(42), dp(42)));
+        space(portal, 4);
+        TextView caption = label(title, 9, Color.WHITE, true);
+        caption.setGravity(Gravity.CENTER);
+        portal.addView(caption);
+        portal.setContentDescription(title);
+        portal.setClickable(true);
+        portal.setFocusable(true);
+        portal.setOnClickListener(v -> action.run());
+        row.addView(portal, new LinearLayout.LayoutParams(0, -2, 1));
+    }
+
+    private void homeLegacy() {
         // Home screen redesign based on the user's selected Знайка reference.
         LinearLayout welcome = column();
         welcome.setPadding(dp(18), dp(18), dp(18), dp(18));
