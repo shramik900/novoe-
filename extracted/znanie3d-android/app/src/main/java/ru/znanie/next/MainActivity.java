@@ -424,7 +424,7 @@ public class MainActivity extends Activity {
             c.addView(label("ФГОС • ПРЕДМЕТ",10,CYAN,true)); space(c,5);
             c.addView(label(subject,16,TEXT,true)); space(c,4);
             c.addView(label(count+" подготовленных заданий в локальной подборке",11,MUTED,false));
-            Button open=action("Открыть тренажёр  →",GOLD); c.addView(open);
+            Button open=action("Открыть тренажёр  →",GOLD); open.setContentDescription("Открыть тренажёр: "+subject); c.addView(open);
             open.setOnClickListener(v->{nativeCardIndex=0;nativeCardOriginScreen="fgos";quizSubject=subject;runNativeCards(subject);});
             if ("Химия".equals(subject)) {
                 Button lab=action("⚗  Виртуальная химическая лаборатория",Color.rgb(225,242,255));
