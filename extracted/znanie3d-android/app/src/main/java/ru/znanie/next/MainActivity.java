@@ -788,7 +788,12 @@ public class MainActivity extends Activity {
 
     private void renderGradePicker() {
         LinearLayout section = column();
-        LinearLayout selected = card();
+        // Build this card inside the grade-picker section; card() auto-attaches
+        // views to the global page and would give this view two parents.
+        LinearLayout selected = column();
+        selected.setPadding(dp(17), dp(16), dp(17), dp(16));
+        selected.setBackground(shape(PANEL, 22, Color.rgb(231,236,246)));
+        selected.setElevation(dp(3));
         selected.setOrientation(LinearLayout.HORIZONTAL);
         selected.setGravity(Gravity.CENTER_VERTICAL);
         TextView cap = label("🎓", 25, Color.rgb(92,72,205), true);
