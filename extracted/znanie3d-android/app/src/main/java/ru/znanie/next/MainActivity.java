@@ -43,6 +43,8 @@ public class MainActivity extends Activity {
     private LinearLayout root;
     private LinearLayout page;
     private String current = "home";
+    private final java.util.ArrayDeque<String> navigationHistory = new java.util.ArrayDeque<>();
+    private boolean restoringNavigation;
     private SharedPreferences prefs;
     private int points;
     private int completed;
@@ -195,6 +197,10 @@ public class MainActivity extends Activity {
         if ("programs".equals(screen)) {
             startActivity(new Intent(this, SchoolProgramActivity.class));
             return;
+        }
+        if (!restoringNavigation && !screen.equals(current)) {
+            if ("home".equals(screen)) navigationHistory.clear();
+            else navigationHistory.push(current);
         }
         // Stop the previous OpenGL surface before replacing the dashboard view tree.
         // This avoids a detached 3D renderer continuing to consume battery on other screens.
@@ -1579,6 +1585,13 @@ public class MainActivity extends Activity {
         } catch(Exception e){return false;}
     }
     @Override public void onBackPressed() {
+        if (!navigationHistory.isEmpty()) {
+            String previous = navigationHistory.pop();
+            restoringNavigation = true;
+            render(previous);
+            restoringNavigation = false;
+            return;
+        }
         if(!"home".equals(current)) { render("home"); return; }
         new AlertDialog.Builder(this)
             .setTitle("Выйти из Знайки?")
