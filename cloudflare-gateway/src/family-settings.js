@@ -13,7 +13,7 @@ export function normalizeFamilySettings(row) {
     allowLearning: bool(row.allow_learning, defaults.allowLearning),
     allowGames: bool(row.allow_games, defaults.allowGames),
     allowOlympiads: bool(row.allow_olympiads, defaults.allowOlympiads),
-    dailyLimitMinutes: Number.isInteger(limit) && limit >= 0 && limit <= 300 ? limit : defaults.dailyLimitMinutes
+    dailyLimitMinutes: Number.isInteger(limit) && limit >= 0 && limit <= 1440 ? limit : defaults.dailyLimitMinutes
   };
 }
 
@@ -22,7 +22,7 @@ export function validateFamilySettingsInput(value) {
   const keys = ["allowLearning", "allowGames", "allowOlympiads"];
   if (keys.some(key => typeof value[key] !== "boolean")) return null;
   const limit = value.dailyLimitMinutes;
-  if (!Number.isInteger(limit) || limit < 0 || limit > 300) return null;
+  if (!Number.isInteger(limit) || limit < 0 || limit > 1440) return null;
   return {
     allowLearning: value.allowLearning,
     allowGames: value.allowGames,
