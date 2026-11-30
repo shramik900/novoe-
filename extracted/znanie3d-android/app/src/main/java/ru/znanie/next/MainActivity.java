@@ -422,35 +422,11 @@ public class MainActivity extends Activity {
         }
     }
     private void fgos() {
-        heading("Школьные предметы · подборка","Небольшая локальная подборка заданий по разным предметам. Возраст и класс уточняются для каждого курса отдельно.");
-        String[] subjects={"Татарский язык","Татарская литература","Математика","Русский язык","ОБЗР","ИЗО","Музыка","Технология","Экология","Химия","Информатика","Физика","География","Биология"};
-        for(String subject:subjects) {
-            int count=0;
-            for(NativeContent.Question q:NativeContent.FGOS) if(q.subject.equals(subject)) count++;
-            LinearLayout c=card();
-            c.addView(label("ФГОС • ПРЕДМЕТ",10,CYAN,true)); space(c,5);
-            c.addView(label(subject,16,TEXT,true)); space(c,4);
-            c.addView(label(count+" подготовленных заданий в локальной подборке",11,MUTED,false));
-            Button open=action("Открыть тренажёр  →",GOLD); open.setContentDescription("Открыть тренажёр: "+subject); c.addView(open);
-            open.setOnClickListener(v->{
-                if (subject.toLowerCase(java.util.Locale.ROOT).contains("татар")) {
-                    Intent trainer = new Intent(this, TatarTrainerActivity.class);
-                    trainer.putExtra("subject", subject);
-                    startActivity(trainer);
-                } else {
-                    nativeCardIndex=0;nativeCardOriginScreen="fgos";quizSubject=subject;runNativeCards(subject);
-                }
-            });
-            if ("Химия".equals(subject)) {
-                Button lab=action("⚗  Виртуальная химическая лаборатория",Color.rgb(225,242,255));
-                lab.setTextColor(Color.rgb(42,112,166)); c.addView(lab);
-                lab.setOnClickListener(v->render("chemistryLab"));
-            }
-        }
-        LinearLayout info=card();
-        info.addView(label("О содержании",14,TEXT,true)); space(info,5);
-        info.addView(label("Это начальная нативная подборка из проверяемых уникальных вопросов, а не обещание 1000 уникальных билетов. Содержание можно расширять по классам и темам.",12,MUTED,false));
+        // School subjects always open the grade-aware curriculum first.
+        // Questions are reached only after the learner selects a topic and its lesson.
+        startActivity(new Intent(this, SchoolProgramActivity.class));
     }
+
     private void openLearningGame(String game) {
         if (!parentAllowGames) {
             Toast.makeText(this, "Обучающие игры временно ограничены родителем.", Toast.LENGTH_LONG).show();
@@ -1658,44 +1634,102 @@ public class MainActivity extends Activity {
         info.addView(label("В этой сборке Premium-функции доступны в демонстрационном режиме. Оплата, подписка и серверная синхронизация пока не подключены.",12,MUTED,false));
     }
     private void olympiads() {
-        heading("Олимпиады и конкурсы","Выбирай соревнование и готовься по предметам. Сроки и правила участия уточняй у организатора.");
-        LinearLayout everest = column();
-        everest.setPadding(dp(18), dp(18), dp(18), dp(18));
-        everest.setBackground(gradient(Color.rgb(25, 100, 190), Color.rgb(91, 67, 176), 22));
-        everest.setElevation(dp(4));
-        everest.addView(label("🏆  ГЛАВНАЯ ОЛИМПИАДА", 10, Color.rgb(255, 222, 125), true));
-        space(everest, 7);
-        everest.addView(label("Эверест", 24, Color.WHITE, true));
-        space(everest, 5);
-        everest.addView(label("1–11 классы • все основные школьные предметы • тренировка и личный прогресс", 12, Color.rgb(235, 242, 255), false));
-        space(everest, 12);
-        Button everestTrain = action("Выбрать предмет и тренироваться  →", Color.rgb(255, 195, 55));
-        everest.addView(everestTrain);
-        everestTrain.setOnClickListener(v -> {
-            nativeCardIndex = 0;
-            nativeCardOriginScreen = "olympiads";
-            render("cards");
-        });
-        page.addView(everest, new LinearLayout.LayoutParams(-1, -2));
-        space(page, 12);
-        page.addView(label("ВСЕ ОЛИМПИАДЫ И КОНКУРСЫ", 13, TEXT, true));
-        space(page, 8);
-        for(String[] item:NativeContent.OLYMPIADS) {
-            if (item[0].toLowerCase(java.util.Locale.ROOT).contains("эверест")) continue;
-            LinearLayout c=card();
-            c.addView(label("ОЛИМПИАДНЫЙ КАТАЛОГ",10,GOLD,true)); space(c,6);
-            c.addView(label(item[0],17,TEXT,true)); space(c,4);
-            c.addView(label(item[1],12,MUTED,false)); space(c,10);
-            Button train=action("Тренироваться  →",GOLD); c.addView(train);
-            train.setOnClickListener(v->{nativeCardIndex=0;nativeCardOriginScreen="olympiads";runNativeCards(null);});
+        heading("Олимпиады и конкурсы", "Сначала выбери соревнование. Затем увидишь только его предметы и сможешь перейти к тематической 3D-подготовке.");
+        olympiadCard("🏔", "Эверест", "1–11 классы • школьные предметы • тренировочный маршрут",
+                new String[]{"Математика","Русский язык","Литература","История","География","Биология","Физика","Химия","Информатика","Татарский язык","Татарская литература","Английский язык"}, 1, 11, true);
+        for (String[] item : NativeContent.OLYMPIADS) {
+            String name = item[0];
+            if (name.toLowerCase(java.util.Locale.ROOT).contains("эверест")) continue;
+            String[] subjects = olympiadSubjects(name);
+            int min = olympiadMinGrade(name), max = olympiadMaxGrade(name);
+            olympiadCard("🏆", name, item[1], subjects, min, max, false);
         }
-        LinearLayout prep=card();
-        prep.addView(label("ПОДГОТОВКА ПО ПРЕДМЕТАМ",15,TEXT,true)); space(prep,7);
-        prep.addView(label("Математика • русский язык • физика • химия • биология • информатика • история • география • английский • татарский язык",12,MUTED,false));
-        space(prep,10);
-        Button subjects=action("Открыть тренажёры",CYAN); prep.addView(subjects); subjects.setOnClickListener(v->render("cards"));
-        LinearLayout note=card(); note.addView(label("ВАЖНО",14,TEXT,true)); space(note,6);
-        note.addView(label("Встроенные вопросы — тренировочные материалы, а не официальные варианты и не подтверждение регистрации. Не называем организации партнёрами и не обещаем участие без проверки правил и сроков.",12,MUTED,false));
+        LinearLayout note = card();
+        note.addView(label("ВАЖНО", 14, TEXT, true)); space(note, 6);
+        note.addView(label("Это встроенная тренировочная подготовка. Официальные даты, перечень направлений и условия участия нужно сверять с сайтом организатора. Приложение не заявляет о партнёрстве и не регистрирует участника автоматически.", 12, MUTED, false));
+    }
+
+    private void olympiadCard(String icon, String name, String description, String[] subjects, int minGrade, int maxGrade, boolean featured) {
+        LinearLayout c = card();
+        if (featured) c.setBackground(gradient(Color.rgb(25, 100, 190), Color.rgb(91, 67, 176), 22));
+        c.addView(label(icon + "  " + (featured ? "ГЛАВНАЯ ТРЕНИРОВОЧНАЯ ОЛИМПИАДА" : "ОЛИМПИАДА / КОНКУРС"),
+                10, featured ? Color.rgb(255, 222, 125) : GOLD, true));
+        space(c, 6);
+        c.addView(label(name, 19, featured ? Color.WHITE : TEXT, true)); space(c, 4);
+        c.addView(label(description, 12, featured ? Color.rgb(235,242,255) : MUTED, false));
+        space(c, 8);
+        c.addView(label("Доступные предметы: " + subjects.length, 11, featured ? Color.WHITE : CYAN, true));
+        Button choose = action("Выбрать предмет  →", featured ? Color.rgb(255,195,55) : GOLD);
+        c.addView(choose);
+        choose.setOnClickListener(v -> {
+            if (selectedGrade < minGrade || selectedGrade > maxGrade) {
+                new AlertDialog.Builder(this).setTitle(name)
+                    .setMessage("Для выбранного класса " + selectedGrade + " нет направления в указанном диапазоне " + minGrade + "–" + maxGrade + ". Измени класс в настройках.")
+                    .setPositiveButton("Понятно", null).show();
+                return;
+            }
+            showOlympiadSubjects(name, subjects);
+        });
+    }
+
+    private String[] olympiadSubjects(String name) {
+        String n = name.toLowerCase(java.util.Locale.ROOT);
+        if (n.contains("всош")) return new String[]{"Математика","Русский язык","Физика","Химия","Информатика","История","География","Биология","Литература","Английский язык"};
+        if (n.contains("кфу")) return new String[]{"Математика","Русский язык","Физика","Химия","Биология","История","География","Информатика","Татарский язык","Татарская литература"};
+        if (n.contains("иннополис")) return new String[]{"Информатика","Математика","Робототехника"};
+        if (n.contains("звезда")) return new String[]{"Физика","Математика","Информатика","Химия","Технология"};
+        if (n.contains("эйлера")) return new String[]{"Математика"};
+        if (n.contains("будущее химии")) return new String[]{"Химия","Экология"};
+        if (n.contains("татарский язык")) return new String[]{"Татарский язык","Татарская литература","История Татарстана"};
+        if (n.contains("заинска")) return new String[]{"История родного края","География","Краеведение"};
+        if (n.contains("региональные") || n.contains("роц")) return new String[]{"Татарский язык","История Татарстана","География","Биология","Химия"};
+        return new String[]{"Математика","Русский язык","История","География"};
+    }
+
+    private int olympiadMinGrade(String name) {
+        String n = name.toLowerCase(java.util.Locale.ROOT);
+        if (n.contains("эйлера")) return 7;
+        if (n.contains("будущее химии")) return 8;
+        if (n.contains("татарский язык") || n.contains("региональные") || n.contains("роц")) return 4;
+        if (n.contains("заинска")) return 1;
+        if (n.contains("всош")) return 4;
+        if (n.contains("иннополис")) return 7;
+        if (n.contains("звезда")) return 6;
+        return 5;
+    }
+
+    private int olympiadMaxGrade(String name) {
+        String n = name.toLowerCase(java.util.Locale.ROOT);
+        if (n.contains("эйлера")) return 8;
+        if (n.contains("заинска")) return 8;
+        return 11;
+    }
+
+    private void showOlympiadSubjects(String olympiad, String[] subjects) {
+        new AlertDialog.Builder(this).setTitle(olympiad + " • предметы")
+            .setItems(subjects, (dialog, which) -> openOlympiadTraining(subjects[which]))
+            .setNegativeButton("Назад", null).show();
+    }
+
+    private void openOlympiadTraining(String subject) {
+        quizSubject = subject;
+        if ("Математика".equals(subject) || "Алгебра".equals(subject)) {
+            startActivity(new Intent(this, AlgebraBalanceActivity.class));
+            return;
+        }
+        String game = "language";
+        if (subject.contains("Физика")) game = "physics";
+        else if (subject.contains("Хим") || subject.contains("Биолог")) game = "science";
+        else if (subject.contains("Истор")) game = "history";
+        else if (subject.contains("Географ")) game = "geography";
+        else if (subject.contains("Информ") || subject.contains("Робот")) game = "informatics";
+        else if (subject.contains("Литератур")) game = "literature";
+        Intent world = new Intent(this, GameWorldActivity.class);
+        world.putExtra("game", game);
+        world.putExtra("lesson_subject", subject);
+        world.putExtra("lesson_grade", selectedGrade);
+        world.putExtra("training_origin", "olympiad");
+        startActivity(world);
     }
 
     private void programs() {
