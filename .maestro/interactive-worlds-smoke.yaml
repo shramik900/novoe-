@@ -14,7 +14,7 @@ appId: ru.znanie.next
     timeout: 10000
 - tapOn: "Играть: Конструктор слов"
 - assertVisible: "Конструктор слов"
-- assertVisible: "Собери слово"
+- assertVisible: "ЗАДАНИЕ 1  •  Собери слово из частей: СНЕ + ГО"
 - back
 - tapOn: "☰"
 - tapOn: "Обучающие карточки 3D"
@@ -25,7 +25,7 @@ appId: ru.znanie.next
     timeout: 10000
 - tapOn: "Играть: Лаборатория открытий"
 - assertVisible: "Лаборатория открытий"
-- assertVisible: "Физический опыт 1/3"
+- assertVisible: "Физический опыт 1/3 • маятник"
 - back
 - tapOn: "☰"
 - tapOn: "Обучающие карточки 3D"
@@ -36,7 +36,7 @@ appId: ru.znanie.next
     timeout: 10000
 - tapOn: "Играть: Древо жизни"
 - assertVisible: "Древо жизни"
-- assertVisible: "Собери клетку"
+- assertVisible: "Собери клетку • перетащи органоиды на места"
 - back
 - tapOn: "☰"
 - tapOn: "Обучающие карточки 3D"
@@ -58,7 +58,7 @@ appId: ru.znanie.next
     timeout: 10000
 - tapOn: "Играть: Машина времени"
 - assertVisible: "Машина времени"
-- assertVisible: "Историческая шкала"
+- assertVisible: "Историческая шкала • расставь события"
 - back
 - tapOn: "☰"
 - tapOn: "Обучающие карточки 3D"
@@ -69,4 +69,4 @@ appId: ru.znanie.next
     timeout: 10000
 - tapOn: "Играть: Робот-алгоритм"
 - assertVisible: "Робот-алгоритм"
-- assertVisible: "Робот"
+- assertVisible: "Робот • запрограммируй маршрут к цели"
