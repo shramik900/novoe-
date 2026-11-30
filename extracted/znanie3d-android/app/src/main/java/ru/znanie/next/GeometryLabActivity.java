@@ -145,6 +145,8 @@ public final class GeometryLabActivity extends Activity {
         String[] names={"КУБ  •  6 квадратных граней","ТЕТРАЭДР  •  4 треугольные грани",
                 "ТРИУГОЛЬНАЯ ПРИЗМА  •  5 граней","ЧЕТЫРЁХУГОЛЬНАЯ ПИРАМИДА  •  5 граней"};
         title.setText(names[shape]);
+        title.setContentDescription(names[shape].split("  •")[0]);
+        title.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_YES);
         question.setText(String.format(Locale.getDefault(),
                 "Сколько у этой фигуры %s?", factName()));
         scoreView.setText("Верно: "+score+" из "+answered);
