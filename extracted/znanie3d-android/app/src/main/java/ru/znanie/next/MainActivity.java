@@ -311,6 +311,7 @@ public class MainActivity extends Activity {
             {"▤","Школьные предметы","fgos","fgos"},
             {"🎮","Обучающие карточки 3D","cards",""},
             {"⚛","Физическая лаборатория","physicsLab",""},
+            {"⚗","Химическая лаборатория","chemistryLab",""},
             {"▦","Предметы и тренажёры","learn",""},
             {"🏆","Олимпиады","olympiads","olymps"},
             {"📐","Школьная программа","programs",""},
@@ -327,7 +328,7 @@ public class MainActivity extends Activity {
         for(String[] item:items) {
             if (!parentAllowLearning && ("fgos".equals(item[2]) || "learn".equals(item[2]) || "programs".equals(item[2]) || "homework".equals(item[2]))) continue;
             if (!parentAllowGames && "cards".equals(item[2])) continue;
-            if (!parentAllowLearning && "physicsLab".equals(item[2])) continue;
+            if (!parentAllowLearning && ("physicsLab".equals(item[2]) || "chemistryLab".equals(item[2]))) continue;
             if (!parentAllowOlympiads && "olympiads".equals(item[2])) continue;
             if ("parent".equals(item[2]) && !"parent".equals(role) && !"student".equals(role)) continue;
             if ("teacherTasks".equals(item[2]) && !"teacher".equals(role)) continue;
