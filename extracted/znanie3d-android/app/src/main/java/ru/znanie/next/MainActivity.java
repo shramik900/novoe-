@@ -14,6 +14,8 @@ import android.net.NetworkCapabilities;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
@@ -56,6 +58,16 @@ public class MainActivity extends Activity {
     private boolean parentAllowLearning = true;
     private boolean parentAllowGames = true;
     private boolean parentAllowOlympiads = true;
+    private final Handler policyHandler = new Handler(Looper.getMainLooper());
+    private boolean policyRefreshActive;
+    private boolean policyRequestInFlight;
+    private final Runnable policyRefreshTicker = new Runnable() {
+        @Override public void run() {
+            if (!policyRefreshActive) return;
+            refreshParentAccessPolicy();
+            policyHandler.postDelayed(this, 30000L);
+        }
+    };
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
@@ -81,12 +93,24 @@ public class MainActivity extends Activity {
 
     @Override protected void onResume() {
         super.onResume();
+        policyRefreshActive = true;
         refreshParentAccessPolicy();
+        policyHandler.removeCallbacks(policyRefreshTicker);
+        policyHandler.postDelayed(policyRefreshTicker, 30000L);
+    }
+
+    @Override protected void onPause() {
+        policyRefreshActive = false;
+        policyHandler.removeCallbacks(policyRefreshTicker);
+        super.onPause();
     }
 
     private void refreshParentAccessPolicy() {
+        if (!policyRefreshActive || policyRequestInFlight) return;
+        policyRequestInFlight = true;
         CloudSyncClient.loadFamilySettings(this, (data, error) -> {
-            if (isFinishing() || error != null || data == null) return;
+            policyRequestInFlight = false;
+            if (!policyRefreshActive || isFinishing() || error != null || data == null) return;
             JSONObject settings = data.optJSONObject("settings");
             if (settings == null) return;
             parentAllowLearning = settings.optBoolean("allowLearning", true);
