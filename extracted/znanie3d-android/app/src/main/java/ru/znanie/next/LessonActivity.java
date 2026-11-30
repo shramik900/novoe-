@@ -20,6 +20,7 @@ public final class LessonActivity extends Activity {
     private String subject, topic;
     private LessonMechanicsCatalog.Profile mechanic;
     private boolean algebraPractice;
+    private boolean geometryPractice;
     private LessonScene3DView sceneView;
 
     private int dp(float value) {
@@ -54,6 +55,10 @@ public final class LessonActivity extends Activity {
         String s = subject.toLowerCase(java.util.Locale.ROOT);
         String t = topic.toLowerCase(java.util.Locale.ROOT);
         algebraPractice = ((s.contains("алгеб") || s.contains("математ")) && (t.contains("линейные уравнения") || t.contains("функц") || t.contains("график") || t.contains("координат")));
+        geometryPractice = (s.contains("геометр") || s.contains("математ")) &&
+                (t.contains("многогран") || t.contains("параллелепипед") || t.contains("призм") ||
+                 t.contains("пирамид") || t.contains("объём тел") || t.contains("объем тел") ||
+                 t.contains("сфер") || t.contains("цилиндр") || t.contains("конус"));
 
         getWindow().setStatusBarColor(Color.WHITE);
         getWindow().setNavigationBarColor(Color.WHITE);
@@ -156,7 +161,7 @@ public final class LessonActivity extends Activity {
         practice.setTextColor(Color.WHITE);
         practice.setTextSize(15);
         practice.setBackground(rounded(BLUE, 16));
-        boolean available = mechanic != null || algebraPractice;
+        boolean available = mechanic != null || algebraPractice || geometryPractice;
         practice.setEnabled(available);
         practice.setAlpha(available ? 1f : .55f);
         practice.setText(available ? "Открыть 3D-практику" : "3D-практика для этой темы готовится");
@@ -196,6 +201,14 @@ public final class LessonActivity extends Activity {
     }
 
     private void openPractice() {
+        if (geometryPractice) {
+            Intent i = new Intent(this, GeometryLabActivity.class);
+            i.putExtra("lesson_subject", subject);
+            i.putExtra("lesson_topic", topic);
+            i.putExtra("lesson_grade", grade);
+            startActivity(i);
+            return;
+        }
         if (algebraPractice) {
             boolean graphTopic = topic.toLowerCase(java.util.Locale.ROOT).matches(".*(функц|график|координат).*");
             Intent i = new Intent(this, graphTopic ? AlgebraGraphActivity.class : AlgebraBalanceActivity.class);
