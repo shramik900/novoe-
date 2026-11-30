@@ -117,7 +117,7 @@ public class MainActivity extends Activity {
         if (path == null) return null;
         if (path.startsWith("subject-")) path = path.substring("subject-".length());
         switch (path) {
-            case "home": return "home";
+            case "home": return "world";
             case "school": return "programs";
             case "olympiads": return "olympiads";
             case "games": return "cards";
@@ -227,6 +227,14 @@ public class MainActivity extends Activity {
         View v = new View(this); l.addView(v, new LinearLayout.LayoutParams(1,dp(h)));
     }
     private void render(String screen) {
+        // Home always returns to the 3D city, never the legacy flat dashboard.
+        if ("world".equals(screen)) {
+            Intent world = new Intent(this, World3DActivity.class);
+            world.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+            startActivity(world);
+            finish();
+            return;
+        }
         if (("olympiads".equals(screen) && !parentAllowOlympiads) ||
             (("cards".equals(screen) || "botFarmer".equals(screen)) && !parentAllowGames) ||
             (("fgos".equals(screen) || "programs".equals(screen) || "homework".equals(screen) || "learn".equals(screen)) && !parentAllowLearning)) {
