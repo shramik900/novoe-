@@ -18,6 +18,10 @@ public final class LessonActivity extends Activity {
     private static final int INK=0xff24334f, MUTED=0xff71809a, BLUE=0xff5876df, BG=0xfff6f8fc;
     private int grade;
     private String subject, topic;
+    private String tatarVariant = TatarProgramProfile.NATIVE_RUSSIAN;
+    private boolean tatarSubject;
+    private boolean fullyTatarLearning;
+    private boolean tatarLiterature;
     private LessonMechanicsCatalog.Profile mechanic;
     private boolean algebraPractice;
     private LessonScene3DView sceneView;
@@ -50,6 +54,11 @@ public final class LessonActivity extends Activity {
         topic = getIntent().getStringExtra("lesson_topic");
         if (subject == null) subject = "Предмет";
         if (topic == null) topic = "Тема урока";
+        tatarSubject = subject.toLowerCase(java.util.Locale.ROOT).contains("татар");
+        tatarLiterature = subject.toLowerCase(java.util.Locale.ROOT).contains("литератур") || subject.toLowerCase(java.util.Locale.ROOT).contains("чтение");
+        tatarVariant = getSharedPreferences("znayka_profile", MODE_PRIVATE)
+                .getString(TatarProgramProfile.KEY, TatarProgramProfile.NATIVE_RUSSIAN);
+        fullyTatarLearning = tatarSubject && TatarProgramProfile.NATIVE_TATAR.equals(tatarVariant);
         mechanic = LessonMechanicsCatalog.resolve(grade, subject, topic);
         String s = subject.toLowerCase(java.util.Locale.ROOT);
         String t = topic.toLowerCase(java.util.Locale.ROOT);
@@ -79,7 +88,7 @@ public final class LessonActivity extends Activity {
         back.setBackground(rounded(BG, 14));
         top.addView(back, new LinearLayout.LayoutParams(dp(48), dp(46)));
         back.setOnClickListener(v -> finish());
-        TextView crumb = text("ШКОЛЬНАЯ ПРОГРАММА  •  УРОК", 10, MUTED, true);
+        TextView crumb = text(fullyTatarLearning ? "МӘКТӘП ПРОГРАММАСЫ  •  ДӘРЕС" : "ШКОЛЬНАЯ ПРОГРАММА  •  УРОК", 10, MUTED, true);
         crumb.setPadding(dp(12), 0, 0, 0);
         top.addView(crumb, new LinearLayout.LayoutParams(0, dp(46), 1));
         root.addView(top);
@@ -92,7 +101,10 @@ public final class LessonActivity extends Activity {
         scroll.addView(content);
         root.addView(scroll, new LinearLayout.LayoutParams(-1, 0, 1));
 
-        TextView gradeLine = text("КЛАСС " + grade + "  •  " + subject.toUpperCase(java.util.Locale.ROOT),
+        String subjectTitle = fullyTatarLearning
+                ? (tatarLiterature ? "ТАТАР ӘДӘБИЯТЫ" : "ТАТАР ТЕЛЕ")
+                : subject.toUpperCase(java.util.Locale.ROOT);
+        TextView gradeLine = text((fullyTatarLearning ? "СЫЙНЫФ " : "КЛАСС ") + grade + "  •  " + subjectTitle,
                 11, BLUE, true);
         content.addView(gradeLine);
         TextView heading = text(topic, 25, INK, true);
@@ -100,46 +112,51 @@ public final class LessonActivity extends Activity {
         heading.setPadding(0, dp(8), 0, dp(8));
         content.addView(heading);
 
-        TextView sceneCaption = text("ЖИВАЯ 3D-МОДЕЛЬ УРОКА", 11, BLUE, true);
+        TextView sceneCaption = text(fullyTatarLearning ? "ДӘРЕСНЕҢ 3D-МОДЕЛЕ" : "ЖИВАЯ 3D-МОДЕЛЬ УРОКА", 11, BLUE, true);
         sceneCaption.setPadding(0, dp(8), 0, dp(5));
         content.addView(sceneCaption);
         sceneView = new LessonScene3DView(this, subject, topic);
         LinearLayout.LayoutParams sceneParams = new LinearLayout.LayoutParams(-1, dp(232));
         sceneParams.bottomMargin = dp(4);
         content.addView(sceneView, sceneParams);
-        TextView sceneHint = text("Поверни модель пальцем и рассмотри её с разных сторон", 12, MUTED, false);
+        TextView sceneHint = text(fullyTatarLearning ? "Модельне бармак белән борып, төрле яктан кара." : "Поверни модель пальцем и рассмотри её с разных сторон", 12, MUTED, false);
         sceneHint.setPadding(dp(2), dp(3), 0, dp(7));
         content.addView(sceneHint);
 
         LessonContentCatalog.Lesson lesson;
-        if (subject.toLowerCase(java.util.Locale.ROOT).contains("татар")) {
-            String variant = getSharedPreferences("znayka_profile", MODE_PRIVATE)
-                    .getString(TatarProgramProfile.KEY, TatarProgramProfile.NATIVE_RUSSIAN);
-            lesson = TatarLessonCatalog.get(grade, subject, topic, variant);
-            addSection(content, "ВЫБРАННАЯ ПРОГРАММА", TatarProgramProfile.label(variant));
+        if (tatarSubject) {
+            lesson = TatarLessonCatalog.get(grade, subject, topic, tatarVariant);
+            addSection(content,
+                    fullyTatarLearning ? "УКЫТУ ПРОГРАММАСЫ" : "ВЫБРАННАЯ ПРОГРАММА",
+                    fullyTatarLearning ? "Татар телендә тулы укыту" : TatarProgramProfile.label(tatarVariant));
         } else {
             lesson = LessonContentCatalog.get(grade, subject, topic);
         }
         if (lesson != null) {
-            addSection(content, "ЦЕЛЬ УРОКА", lesson.objective);
-            addSection(content, "ОБЪЯСНЕНИЕ", lesson.explanation);
-            addSection(content, "ГЛАВНАЯ МЫСЛЬ / ПРАВИЛО", lesson.keyIdea);
-            addSection(content, "РАЗОБРАННЫЙ ПРИМЕР", lesson.workedExample);
-            addSection(content, "ПОПРОБУЙ САМ", lesson.practice);
-            addSection(content, "ОТВЕТ И РАЗБОР", lesson.answer);
-            addSection(content, "ПРОВЕРЬ ПОНИМАНИЕ", lesson.check);
+            addSection(content, fullyTatarLearning ? "ДӘРЕСНЕҢ МАКСАТЫ" : "ЦЕЛЬ УРОКА", lesson.objective);
+            addSection(content, fullyTatarLearning ? "АҢЛАТМА" : "ОБЪЯСНЕНИЕ", lesson.explanation);
+            addSection(content, fullyTatarLearning ? "ТӨП ФИКЕР / КАГЫЙДӘ" : "ГЛАВНАЯ МЫСЛЬ / ПРАВИЛО", lesson.keyIdea);
+            addSection(content, fullyTatarLearning ? "ЧИШЕЛГӘН МИСАЛ" : "РАЗОБРАННЫЙ ПРИМЕР", lesson.workedExample);
+            addSection(content, fullyTatarLearning ? "ҮЗЕҢНЕ СЫНАП КАРА" : "ПОПРОБУЙ САМ", lesson.practice);
+            addSection(content, fullyTatarLearning ? "ҖАВАП ҺӘМ АҢЛАТМА" : "ОТВЕТ И РАЗБОР", lesson.answer);
+            addSection(content, fullyTatarLearning ? "АҢЛАУНЫ ТИКШЕР" : "ПРОВЕРЬ ПОНИМАНИЕ", lesson.check);
         } else {
-            addSection(content, "УРОК ЕЩЁ НЕ ОПУБЛИКОВАН",
-                    "Для этой темы и выбранной программы пока нет индивидуально написанного материала. Мы не подставляем общий текст вместо урока. Раздел будет открыт после подготовки и проверки учителем-предметником.");
+            addSection(content,
+                    fullyTatarLearning ? "ДӘРЕС ӘЛЕ БАСЫЛМАГАН" : "УРОК ЕЩЁ НЕ ОПУБЛИКОВАН",
+                    fullyTatarLearning
+                        ? "Бу тема һәм сайланган программа өчен әлегә аерым әзерләнгән материал юк. Гомуми текстны дәрес урынына куймыйбыз. Бүлек укытучы-предмет белгече тикшергәннән соң ачылачак."
+                        : "Для этой темы и выбранной программы пока нет индивидуально написанного материала. Мы не подставляем общий текст вместо урока. Раздел будет открыт после подготовки и проверки учителем-предметником.");
         }
 
         LinearLayout notice = new LinearLayout(this);
         notice.setOrientation(LinearLayout.VERTICAL);
         notice.setPadding(dp(14), dp(12), dp(14), dp(12));
         notice.setBackground(rounded(0xfffff7e8, 14));
-        TextView noticeTitle = text("МАТЕРИАЛ ПРОХОДИТ ПРОВЕРКУ", 11, 0xff95621c, true);
+        TextView noticeTitle = text(fullyTatarLearning ? "МАТЕРИАЛ ТИКШЕРҮДӘ" : "МАТЕРИАЛ ПРОХОДИТ ПРОВЕРКУ", 11, 0xff95621c, true);
         notice.addView(noticeTitle);
-        TextView noticeBody = text("Учебный редакционный черновик. Перед публикацией нужна сверка с рабочей программой и проверка учителем-предметником.",
+        TextView noticeBody = text(fullyTatarLearning
+                ? "Уку материалы — редакция проекты. Басмага чыгарганчы эш программасы белән чагыштыру һәм укытучы-предмет белгече тарафыннан тикшерү кирәк."
+                : "Учебный редакционный черновик. Перед публикацией нужна сверка с рабочей программой и проверка учителем-предметником.",
                 12, INK, false);
         noticeBody.setGravity(Gravity.TOP);
         noticeBody.setPadding(0, dp(5), 0, 0);
@@ -160,8 +177,8 @@ public final class LessonActivity extends Activity {
             practice.setTextColor(Color.WHITE);
             practice.setTextSize(15);
             practice.setBackground(rounded(BLUE, 16));
-            practice.setText("Открыть 3D-практику");
-            practice.setContentDescription("Открыть 3D-практику");
+            practice.setText(fullyTatarLearning ? "3D-ГАМӘЛИ ЭШНЕ АЧАРГА" : "Открыть 3D-практику");
+            practice.setContentDescription(fullyTatarLearning ? "3D-гамәли эшне ачарга" : "Открыть 3D-практику");
             footer.addView(practice, new LinearLayout.LayoutParams(-1, dp(52)));
             practice.setOnClickListener(v -> openPractice());
         }
