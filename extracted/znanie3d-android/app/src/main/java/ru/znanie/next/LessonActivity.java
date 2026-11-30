@@ -183,8 +183,11 @@ public final class LessonActivity extends Activity {
         cp.topMargin = dp(8);
         parent.addView(card, cp);
         TextView h = text(heading, 11, BLUE, true);
+        h.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_YES);
         card.addView(h);
         TextView b = text(body, 15, INK, false);
+        b.setContentDescription(body);
+        b.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_YES);
         b.setGravity(Gravity.TOP);
         b.setLineSpacing(dp(2), 1.05f);
         b.setPadding(0, dp(7), 0, 0);
