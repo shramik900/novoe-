@@ -37,7 +37,7 @@ public final class FamilyUsageMonitor extends Application implements Application
     }
 
     public static void setDailyLimit(Context context, int minutes) {
-        int safeMinutes = Math.max(0, Math.min(300, minutes));
+        int safeMinutes = Math.max(0, Math.min(1440, minutes));
         context.getSharedPreferences(PREFS, MODE_PRIVATE).edit()
             .putInt(KEY_LIMIT, safeMinutes).apply();
         if (context.getApplicationContext() instanceof FamilyUsageMonitor) {
