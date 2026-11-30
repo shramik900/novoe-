@@ -720,8 +720,16 @@ public class MainActivity extends Activity {
         FrameLayout ringFrame = new FrameLayout(this);
         ringFrame.setBackground(shape(Color.WHITE, 50, Color.rgb(235, 240, 249)));
         progressRingScene = new ProgressRing3DView(this);
-        progressRingScene.setProgress(Math.min(100, completed * 10));
+        final int targetProgress = Math.min(100, completed * 10);
+        progressRingScene.setProgress(0);
         ringFrame.addView(progressRingScene, new FrameLayout.LayoutParams(-1, -1));
+        android.animation.ValueAnimator ringFill = android.animation.ValueAnimator.ofInt(0, targetProgress);
+        ringFill.setDuration(950L);
+        ringFill.setInterpolator(new android.view.animation.DecelerateInterpolator());
+        ringFill.addUpdateListener(animation -> {
+            if (progressRingScene != null) progressRingScene.setProgress((Integer) animation.getAnimatedValue());
+        });
+        ringFill.start();
         progressBody.addView(ringFrame, new LinearLayout.LayoutParams(dp(96), dp(96)));
         LinearLayout progressCopy = column();
         progressCopy.setPadding(dp(13), 0, 0, 0);
