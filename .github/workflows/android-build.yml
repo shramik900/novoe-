@@ -83,12 +83,21 @@ jobs:
             maestro test .maestro/tatar-program-first-run-smoke.yaml
             maestro test .maestro/geometry-lab-smoke.yaml
 
-      - name: Upload APK
+      # Always publish whatever APKs were successfully built, even if a UI smoke test fails.
+      - name: Upload child APK
+        if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: znayka-and-parent-debug-apks
-          path: |
-            extracted/znanie3d-android/app/build/outputs/apk/debug/*.apk
-            extracted/znanie3d-android/parent/build/outputs/apk/debug/*.apk
-          if-no-files-found: error
+          name: znayka-child-apk
+          path: extracted/znanie3d-android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: warn
+          retention-days: 14
+
+      - name: Upload parent APK
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: znayka-parent-apk
+          path: extracted/znanie3d-android/parent/build/outputs/apk/debug/parent-debug.apk
+          if-no-files-found: warn
           retention-days: 14
