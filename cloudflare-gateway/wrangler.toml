@@ -7,3 +7,6 @@ binding = "DB"
 database_name = "znayka-family"
 database_id = "8066f554-fb57-414a-a1f6-acf02c1f2c39"
 migrations_dir = "migrations"
+
+[ai]
+binding = "AI"
