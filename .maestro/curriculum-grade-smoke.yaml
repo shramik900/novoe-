@@ -21,7 +21,7 @@ appId: ru.znanie.next
 - assertVisible: "РАЗОБРАННЫЙ ПРИМЕР"
 - assertVisible: "ОТВЕТ И РАЗБОР"
 - assertVisible: "МАТЕРИАЛ ПРОХОДИТ ПРОВЕРКУ"
-- assertVisible: "x=4"
+- assertVisible: "3x+6=21; 3x=15; x=5. Проверка: 3(5+2)=21."
 - assertVisible: "Открыть 3D-практику"
 - tapOn: "Открыть 3D-практику"
 - assertVisible: "⚖  Алгебраические весы"
