@@ -126,6 +126,7 @@ public class ParentActivity extends Activity {
         header.setPadding(dp(20), dp(14), dp(20), dp(12));
         root.addView(header, new LinearLayout.LayoutParams(-1, -2));
         TextView brand = text("ЗНАЙКА • РОДИТЕЛЯМ", 12, ACCENT, true);
+        brand.setContentDescription("Знайка родителям");
         brand.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_YES);
         header.addView(brand);
         gap(header, 5);
