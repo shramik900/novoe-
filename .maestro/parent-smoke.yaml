@@ -2,7 +2,7 @@ appId: ru.znanie.parent
 ---
 - launchApp:
     clearState: true
-- assertVisible: "ЗНАЙКА • РОДИТЕЛЯМ"
+- assertVisible: "✦  ЗНАЙКА • РОДИТЕЛЯМ"
 - assertVisible: "Главная"
 - tapOn: "Ребёнок"
 - assertVisible: "ПРОФИЛЬ РЕБЁНКА"
