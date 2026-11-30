@@ -184,6 +184,12 @@ public final class CloudSyncClient {
     public static void loadEvents(Context context, Callback callback) {
         withToken(context, "parent", "/v1/sync/events?after=0", "GET", null, callback);
     }
+    public static void loadFamilySettings(Context context, Callback callback) {
+        withToken(context, "parent", "/v1/family/settings", "GET", null, callback);
+    }
+    public static void saveFamilySettings(Context context, JSONObject settings, Callback callback) {
+        withToken(context, "parent", "/v1/family/settings", "PUT", settings, callback);
+    }
     public static void loadChatMessages(Context context, long after, Callback callback) {
         withToken(context, "parent", "/v1/chat/messages?after=" + Math.max(0, after), "GET", null, callback);
     }
