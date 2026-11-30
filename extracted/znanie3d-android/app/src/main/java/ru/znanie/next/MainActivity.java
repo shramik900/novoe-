@@ -1510,26 +1510,44 @@ public class MainActivity extends Activity {
         space(page,8); Button back=action("← К предметам",GOLD); back.setOnClickListener(v->render("learn")); page.addView(back);
     }
     private void tutor() {
-        heading("ИИ-помощник","Задай вопрос или найди учебные материалы в интернете.");
-        LinearLayout c=card();
-        c.addView(label("ТВОЙ УЧЕБНЫЙ НАВИГАТОР",10,CYAN,true)); space(c,9);
-        c.addView(label("Не просто ответ — понимание темы шаг за шагом.",18,TEXT,true)); space(c,8);
-        c.addView(label("Для настоящего диалога с ИИ нужен защищённый серверный адрес и API-ключ провайдера. Ключ нельзя безопасно хранить в APK. Пока можно искать учебные материалы онлайн.",12,MUTED,false));
-        space(c,14);
-        EditText q=new EditText(this); q.setSingleLine(false); q.setMinLines(2); q.setTextColor(TEXT); q.setHintTextColor(MUTED);
-        q.setHint("Например: объясни дроби простыми словами"); q.setPadding(dp(13),dp(12),dp(13),dp(12)); q.setBackground(shape(BG,14,Color.rgb(67,88,133))); c.addView(q);
-        space(c,10);
-        Button search=action("Найти объяснение в интернете  ↗",GOLD); c.addView(search);
-        search.setOnClickListener(v->{
-            String query=q.getText().toString().trim();
-            if(query.isEmpty()){q.setError("Напиши вопрос");return;}
-            if(!isOnline()){Toast.makeText(this,"Нет подключения к интернету",Toast.LENGTH_LONG).show();return;}
-            try { Intent i=new Intent(Intent.ACTION_VIEW, Uri.parse("https://www.google.com/search?q="+Uri.encode(query+" объяснение для школьников"))); startActivity(i); }
-            catch(Exception e){Toast.makeText(this,"Не удалось открыть поиск",Toast.LENGTH_SHORT).show();}
+        heading("Встроенный ИИ-помощник", "Задай учебный вопрос — помощник объяснит тему с учётом твоего класса и предмета.");
+        LinearLayout c = card();
+        c.addView(label("ЗНАЙКА AI • УЧЕБНЫЙ РЕПЕТИТОР", 10, CYAN, true)); space(c, 9);
+        c.addView(label("Объясню шаг за шагом, приведу пример и дам вопрос для самопроверки.", 16, TEXT, true)); space(c, 10);
+        EditText q = new EditText(this);
+        q.setSingleLine(false); q.setMinLines(3); q.setTextColor(TEXT); q.setHintTextColor(MUTED);
+        q.setHint("Например: объясни дроби простыми словами");
+        q.setPadding(dp(13), dp(12), dp(13), dp(12)); q.setBackground(shape(BG, 14, Color.rgb(67,88,133)));
+        c.addView(q); space(c, 10);
+        TextView answer = label("", 14, TEXT, false);
+        answer.setGravity(Gravity.TOP); answer.setPadding(dp(12),dp(12),dp(12),dp(12));
+        answer.setBackground(shape(PANEL2,14,0)); answer.setVisibility(View.GONE);
+        Button ask = action("Спросить Знайку AI  ✨", GOLD); c.addView(ask);
+        ask.setOnClickListener(v -> {
+            String question = q.getText().toString().trim();
+            if (question.length() < 2) { q.setError("Напиши учебный вопрос"); return; }
+            ask.setEnabled(false); ask.setText("Знайка думает…");
+            answer.setVisibility(View.VISIBLE); answer.setText("Готовлю объяснение…");
+            CloudSyncClient.askTutor(this, question, selectedGrade, quizSubject, "", (data, error) -> {
+                ask.setEnabled(true); ask.setText("Спросить Знайку AI  ✨");
+                if (error != null || data == null) {
+                    String detail = error == null ? "Не удалось получить ответ." : error;
+                    if (detail.contains("tutor_ai_not_configured")) {
+                        answer.setText("ИИ-модель ещё не активирована на Cloudflare. Проверь Workers AI binding в настройках Worker и повтори запрос.");
+                    } else {
+                        answer.setText("Не удалось получить ответ: " + detail + "\n\nПроверь интернет и повтори попытку.");
+                    }
+                    return;
+                }
+                answer.setText(data.optString("answer", "Помощник не вернул ответ."));
+            });
         });
-        LinearLayout safe=card(); safe.addView(label("ПРИВАТНОСТЬ И БЕЗОПАСНОСТЬ",13,TEXT,true)); space(safe,6);
-        safe.addView(label("В этой версии нет встроенного платного ИИ и скрытых платежей. Подключение ИИ будет выполнено через сервер, когда будет настроен API.",12,MUTED,false));
+        c.addView(answer);
+        LinearLayout info = card();
+        info.addView(label("КАК РАБОТАЕТ ПОМОЩНИК", 13, TEXT, true)); space(info, 6);
+        info.addView(label("Вопрос отправляется по защищённому HTTPS на Cloudflare Worker. Ключ модели не хранится в APK. Для ответа требуется включённая Workers AI модель; без неё приложение честно покажет, что сервис не настроен.", 12, MUTED, false));
     }
+
     private void progress() {
         heading("Твой прогресс","Результаты сохраняются на этом устройстве.");
         LinearLayout c=card(); c.addView(label("ТВОЯ СТАТИСТИКА",10,GOLD,true)); space(c,14);
