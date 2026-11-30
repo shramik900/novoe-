@@ -227,6 +227,7 @@ public final class GeometryLabActivity extends Activity {
                 vertices=ByteBuffer.allocateDirect(data.length*4).order(ByteOrder.nativeOrder()).asFloatBuffer();
             }
             vertices.clear();vertices.put(data).position(0);
+            Matrix.setLookAtM(view,0,0,0,cameraDistance,0,0,0,0,1,0);
             Matrix.setIdentityM(model,0);Matrix.rotateM(model,0,yaw,0,1,0);Matrix.rotateM(model,0,pitch,1,0,0);
             Matrix.multiplyMM(mvp,0,view,0,model,0);Matrix.multiplyMM(mvp,0,projection,0,mvp,0);
             GLES20.glUseProgram(program);GLES20.glUniformMatrix4fv(mvpLocation,1,false,mvp,0);
