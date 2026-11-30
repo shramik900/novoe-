@@ -64,9 +64,9 @@ public final class GameWorldActivity extends Activity {
          new Task("Сколько комбинаций дают 3 двоичных бита?","8","Количество комбинаций равно 2 в степени числа бит: 2³ = 8.","3","6","8","16"),
          new Task("Что такое цикл в программе?","ПОВТОРЕНИЕ КОМАНД","Цикл повторяет блок команд заданное число раз или пока условие истинно.","ОШИБКА","ПОВТОРЕНИЕ КОМАНД","ПЕРЕМЕННАЯ","КОММЕНТАРИЙ")}
     };
-    private static final String[] MODES={"language","science","biology","geography","history","informatics"};
-    private static final String[] TITLES={"Конструктор слов","Лаборатория открытий","Древо жизни","Глобус-экспедиция","Машина времени","Робот-алгоритм"};
-    private static final String[] SUBS={"Собери слово, проверяй орфограммы и открывай новые уровни","Проводите безопасные виртуальные опыты и объясняйте результат","Исследуй клетку, органы и системы живых организмов","Вращай планету и находи географические объекты","Собирай временную шкалу и устанавливай причины событий","Составляй команды, запускай робота и отлаживай алгоритмы"};
+    private static final String[] MODES={"language","science","biology","geography","history","informatics","literature"};
+    private static final String[] TITLES={"Конструктор слов","Лаборатория открытий","Древо жизни","Глобус-экспедиция","Машина времени","Робот-алгоритм","Книжная лаборатория"};
+    private static final String[] SUBS={"Собери слово, проверяй орфограммы и открывай новые уровни","Проводите безопасные виртуальные опыты и объясняйте результат","Исследуй клетку, органы и системы живых организмов","Вращай планету и находи географические объекты","Собирай временную шкалу и устанавливай причины событий","Составляй команды, запускай робота и отлаживай алгоритмы","Исследуй композицию произведения и восстанавливай последовательность частей"};
 
     @Override public void onCreate(Bundle b){
         super.onCreate(b);
@@ -131,7 +131,7 @@ public final class GameWorldActivity extends Activity {
             feedback.setText("Практика привязана к теме: "+(lessonTopic==null?"":lessonTopic));
             return;
         }
-        if(!topicMechanic && ("science".equals(mode)||"biology".equals(mode)||"geography".equals(mode)||"history".equals(mode)||"informatics".equals(mode))){
+        if(!topicMechanic && ("science".equals(mode)||"biology".equals(mode)||"geography".equals(mode)||"history".equals(mode)||"informatics".equals(mode)||"literature".equals(mode))){
             mechanicCompleted=false;
             prompt.setText(GameMechanicsPanel.prompt(mode,round));
             View mechanic=GameMechanicsPanel.create(this,mode,round,grade,()->mechanicDone());
