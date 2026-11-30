@@ -1,3 +1,5 @@
+import { validateChatMessageInput, normalizeChatCursor } from "./chat-validation.js";
+
 const json = (data, status = 200) => new Response(JSON.stringify(data), { status, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store", "access-control-allow-origin": "*", "access-control-allow-headers": "authorization,content-type", "access-control-allow-methods": "GET,POST,OPTIONS" } });
 const randomToken = () => { const bytes = crypto.getRandomValues(new Uint8Array(32)); return btoa(String.fromCharCode(...bytes)).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/g,""); };
 const hash = async value => Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value)))).map(x=>x.toString(16).padStart(2,"0")).join("");
@@ -54,6 +56,33 @@ export default {
             env.DB.prepare("UPDATE devices SET family_id=? WHERE id=? AND family_id IS NULL").bind(familyId,device.id)
           ]);
           return json({paired:true,familyId});
+        }
+        if (path === "/v1/chat/messages" && req.method === "POST") {
+          const input = validateChatMessageInput(await body(req));
+          if (!input) return json({error:"invalid_chat_message"},400);
+          const inserted = await env.DB.prepare(
+            "INSERT OR IGNORE INTO chat_messages(family_id,sender_device_id,sender_role,message_id,body,created_at) VALUES(?,?,?,?,?,CURRENT_TIMESTAMP)"
+          ).bind(device.family_id,device.id,device.role,input.messageId,input.body).run();
+          const row = await env.DB.prepare(
+            "SELECT id,message_id,sender_role,body,created_at,read_at FROM chat_messages WHERE sender_device_id=? AND message_id=?"
+          ).bind(device.id,input.messageId).first();
+          if (!row) return json({error:"chat_message_not_saved"},500);
+          return json({message:{id:row.id,messageId:row.message_id,senderRole:row.sender_role,body:row.body,createdAt:row.created_at,readAt:row.read_at},duplicate:Number(inserted.meta?.changes || 0) === 0},Number(inserted.meta?.changes || 0) === 0 ? 200 : 201);
+        }
+        if (path === "/v1/chat/messages" && req.method === "GET") {
+          const after = normalizeChatCursor(url.searchParams.get("after"));
+          const result = await env.DB.prepare(
+            "SELECT id,message_id,sender_role,body,created_at,read_at FROM chat_messages WHERE family_id=? AND id>? ORDER BY id ASC LIMIT 100"
+          ).bind(device.family_id,after).all();
+          const messages = (result.results || []).map(row=>({
+            id:row.id,
+            messageId:row.message_id,
+            senderRole:row.sender_role,
+            body:row.body,
+            createdAt:row.created_at,
+            readAt:row.read_at
+          }));
+          return json({messages,nextCursor:messages.length?messages[messages.length-1].id:after});
         }
         if (path === "/v1/sync/events" && req.method === "POST") {
           if (device.role !== "child") return json({error:"child_write_only"},403);
