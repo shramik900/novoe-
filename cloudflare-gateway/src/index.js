@@ -1,5 +1,6 @@
 import { validateChatMessageInput, normalizeChatCursor } from "./chat-validation.js";
 import { normalizeFamilySettings, validateFamilySettingsInput } from "./family-settings.js";
+import { synthesizeGoogleSpeech } from "./google-tts.js";
 
 const json = (data, status = 200) => new Response(JSON.stringify(data), { status, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store", "access-control-allow-origin": "*", "access-control-allow-headers": "authorization,content-type", "access-control-allow-methods": "GET,POST,OPTIONS" } });
 const randomToken = () => { const bytes = crypto.getRandomValues(new Uint8Array(32)); return btoa(String.fromCharCode(...bytes)).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/g,""); };
@@ -37,42 +38,34 @@ export default {
         if (path === "/v1/voice/synthesize" && req.method === "POST") {
           const input = await body(req);
           const text = String(input.text || "").trim();
-          const voice = String(input.voice || "warm_female");
+          const voice = String(input.voice || "lesson_aoede");
           const language = String(input.language || "ru");
-          const voices = {
-            warm_female: "21m00Tcm4TlvDq8ikWAM",
-            bright_female: "MF3mGyEYCl7XYWbV9V6O",
-            calm_male: "ErXwobaYiN019PkySvjV",
-            friendly_male: "TxGEqnHWrfWFTfGW9XjX"
-          };
-          if (text.length < 2 || text.length > 4000 || !voices[voice]) return json({error:"invalid_voice_request"},400);
-          if (language !== "ru") return json({error:"tatar_voice_not_ready",message:"Татарская озвучка ещё не подключена: для неё готовится отдельный голос с проверкой носителем языка."},422);
-          if (!env.ELEVENLABS_API_KEY) return json({error:"voice_provider_not_configured",message:"Облачная озвучка пока не подключена. Добавь секрет ELEVENLABS_API_KEY в Cloudflare Worker → Settings → Variables and Secrets."},503);
-          const upstream = await fetch("https://api.elevenlabs.io/v1/text-to-speech/" + voices[voice] + "?output_format=mp3_44100_128", {
-            method: "POST",
-            headers: {
-              "xi-api-key": env.ELEVENLABS_API_KEY,
-              "content-type": "application/json",
-              "accept": "audio/mpeg"
-            },
-            body: JSON.stringify({
-              text,
-              model_id: "eleven_multilingual_v2",
-              voice_settings: { stability: 0.48, similarity_boost: 0.78, style: 0.3, use_speaker_boost: true }
-            })
-          });
-          if (!upstream.ok) {
-            const detail = await upstream.text();
-            return json({error:"voice_provider_error",message:"Сервис озвучки вернул ошибку (" + upstream.status + "). Проверь ключ и доступность голоса.",providerDetail:detail.slice(0,300)},502);
+          if (text.length < 2 || text.length > 4000 || !["lesson_aoede", "adventure_kore"].includes(voice)) {
+            return json({error:"invalid_voice_request"},400);
           }
-          return new Response(upstream.body, {
-            status: 200,
-            headers: {
-              "content-type": "audio/mpeg",
-              "cache-control": "no-store",
-              "access-control-allow-origin": "*"
-            }
-          });
+          if (language !== "ru") {
+            return json({error:"tatar_voice_not_ready",message:"Татарская озвучка ещё не подключена: для неё готовится отдельный голос с проверкой носителем языка."},422);
+          }
+          if (!env.GOOGLE_TTS_SERVICE_ACCOUNT_JSON) {
+            return json({error:"google_tts_not_configured",message:"Google Cloud Text-to-Speech ещё не настроен. Добавь секрет GOOGLE_TTS_SERVICE_ACCOUNT_JSON в Cloudflare Worker → Settings → Variables and Secrets."},503);
+          }
+          try {
+            const audio = await synthesizeGoogleSpeech(text, voice, env.GOOGLE_TTS_SERVICE_ACCOUNT_JSON);
+            return new Response(audio, {
+              status: 200,
+              headers: {
+                "content-type": "audio/mpeg",
+                "cache-control": "no-store",
+                "access-control-allow-origin": "*"
+              }
+            });
+          } catch (error) {
+            return json({
+              error:"google_tts_provider_error",
+              message:"Google Cloud не смог создать озвучку. Проверь сервисный аккаунт, разрешение Text-to-Speech API и квоты.",
+              detail:String(error?.message || error).slice(0,240)
+            },502);
+          }
         }
         if (path === "/v1/tutor/ask" && req.method === "POST") {
           const input = await body(req);
