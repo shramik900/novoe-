@@ -71,6 +71,20 @@ public class MainActivity extends Activity {
         parentAllowGames = prefs.getBoolean("parent_allow_games", true);
         parentAllowOlympiads = prefs.getBoolean("parent_allow_olympiads", true);
         CloudSyncClient.ensureRegistered(this, role);
+        Window w = getWindow();
+        w.setStatusBarColor(Color.rgb(247, 249, 253));
+        w.setNavigationBarColor(Color.rgb(255, 255, 255));
+        if (Build.VERSION.SDK_INT >= 23) w.getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);
+        render("home");
+        if (!prefs.contains(TatarProgramProfile.KEY)) showTatarProgramSetup();
+    }
+
+    @Override protected void onResume() {
+        super.onResume();
+        refreshParentAccessPolicy();
+    }
+
+    private void refreshParentAccessPolicy() {
         CloudSyncClient.loadFamilySettings(this, (data, error) -> {
             if (isFinishing() || error != null || data == null) return;
             JSONObject settings = data.optJSONObject("settings");
@@ -83,14 +97,12 @@ public class MainActivity extends Activity {
                 .putBoolean("parent_allow_games", parentAllowGames)
                 .putBoolean("parent_allow_olympiads", parentAllowOlympiads)
                 .apply();
-            if ("parent_policy_blocked".equals(current)) render("home");
+            boolean currentBlocked =
+                ("olympiads".equals(current) && !parentAllowOlympiads) ||
+                ("cards".equals(current) && !parentAllowGames) ||
+                (("fgos".equals(current) || "programs".equals(current) || "homework".equals(current) || "learn".equals(current)) && !parentAllowLearning);
+            if (currentBlocked) render("home");
         });
-        Window w = getWindow();
-        w.setStatusBarColor(Color.rgb(247, 249, 253));
-        w.setNavigationBarColor(Color.rgb(255, 255, 255));
-        if (Build.VERSION.SDK_INT >= 23) w.getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);
-        render("home");
-        if (!prefs.contains(TatarProgramProfile.KEY)) showTatarProgramSetup();
     }
 
     private void showTatarProgramSetup() {
