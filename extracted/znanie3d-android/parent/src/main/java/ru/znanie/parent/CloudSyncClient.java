@@ -27,6 +27,7 @@ public final class CloudSyncClient {
     private static volatile Runnable realtimeListener;
     private static volatile boolean pollInFlight;
     private static long lastParentCursor;
+    private static long lastChatCursor;
     private static Context appContext;
     private static final Runnable parentPoll = new Runnable() {
         @Override public void run() {
@@ -39,12 +40,20 @@ public final class CloudSyncClient {
                     if (token.isEmpty()) return;
                     JSONObject data = request("GET", "/v1/sync/events?after=" + lastParentCursor, token, null);
                     JSONArray events = data.optJSONArray("events");
-                    if (events != null && events.length() > 0) {
+                    boolean changed = events != null && events.length() > 0;
+                    if (changed) {
                         JSONObject last = events.optJSONObject(events.length() - 1);
                         if (last != null) lastParentCursor = Math.max(lastParentCursor, last.optLong("id", lastParentCursor));
-                        Runnable listener = realtimeListener;
-                        if (listener != null) MAIN.post(listener);
                     }
+                    JSONObject chat = request("GET", "/v1/chat/messages?after=" + lastChatCursor, token, null);
+                    JSONArray messages = chat.optJSONArray("messages");
+                    if (messages != null && messages.length() > 0) {
+                        JSONObject last = messages.optJSONObject(messages.length() - 1);
+                        if (last != null) lastChatCursor = Math.max(lastChatCursor, last.optLong("id", lastChatCursor));
+                        changed = true;
+                    }
+                    Runnable listener = realtimeListener;
+                    if (changed && listener != null) MAIN.post(listener);
                 } catch (Exception ignored) {
                 } finally {
                     pollInFlight = false;
@@ -174,6 +183,19 @@ public final class CloudSyncClient {
     public static void setRealtimeListener(Runnable listener) { realtimeListener = listener; }
     public static void loadEvents(Context context, Callback callback) {
         withToken(context, "parent", "/v1/sync/events?after=0", "GET", null, callback);
+    }
+    public static void loadChatMessages(Context context, long after, Callback callback) {
+        withToken(context, "parent", "/v1/chat/messages?after=" + Math.max(0, after), "GET", null, callback);
+    }
+    public static void sendChatMessage(Context context, String message, Callback callback) {
+        try {
+            JSONObject payload = new JSONObject()
+                .put("messageId", UUID.randomUUID().toString().replace("-", ""))
+                .put("body", message == null ? "" : message);
+            withToken(context, "parent", "/v1/chat/messages", "POST", payload, callback);
+        } catch (Exception e) {
+            callback.done(null, e.getMessage());
+        }
     }
     private static void withToken(Context context, String role, String path, String method, JSONObject body, Callback callback) {
         if (!configured()) { callback.done(null, "Сервер ещё не настроен"); return; }
