@@ -146,23 +146,25 @@ public final class LessonActivity extends Activity {
         notice.addView(noticeBody);
         content.addView(notice);
 
-        LinearLayout footer = new LinearLayout(this);
-        footer.setOrientation(LinearLayout.VERTICAL);
-        footer.setPadding(dp(16), dp(10), dp(16), dp(12));
-        footer.setBackgroundColor(Color.WHITE);
-        root.addView(footer);
-        Button practice = new Button(this);
-        practice.setAllCaps(false);
-        practice.setTextColor(Color.WHITE);
-        practice.setTextSize(15);
-        practice.setBackground(rounded(BLUE, 16));
         boolean available = mechanic != null || algebraPractice;
-        practice.setEnabled(available);
-        practice.setAlpha(available ? 1f : .55f);
-        practice.setText(available ? "Открыть 3D-практику" : "3D-практика для этой темы готовится");
-        practice.setContentDescription(available ? "Открыть 3D-практику" : "3D-практика для этой темы готовится");
-        footer.addView(practice, new LinearLayout.LayoutParams(-1, dp(52)));
-        practice.setOnClickListener(v -> openPractice());
+        // Never render a disabled action that looks tappable. Only show the footer
+        // when this exact lesson has a real, topic-matched interactive practice.
+        if (available) {
+            LinearLayout footer = new LinearLayout(this);
+            footer.setOrientation(LinearLayout.VERTICAL);
+            footer.setPadding(dp(16), dp(10), dp(16), dp(12));
+            footer.setBackgroundColor(Color.WHITE);
+            root.addView(footer);
+            Button practice = new Button(this);
+            practice.setAllCaps(false);
+            practice.setTextColor(Color.WHITE);
+            practice.setTextSize(15);
+            practice.setBackground(rounded(BLUE, 16));
+            practice.setText("Открыть 3D-практику");
+            practice.setContentDescription("Открыть 3D-практику");
+            footer.addView(practice, new LinearLayout.LayoutParams(-1, dp(52)));
+            practice.setOnClickListener(v -> openPractice());
+        }
     }
 
     @Override protected void onPause() {
