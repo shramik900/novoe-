@@ -23,7 +23,7 @@ import javax.microedition.khronos.opengles.GL10;
 public final class GeometryLabActivity extends Activity {
     private ShapeView scene;
     private TextView title, question, feedback, scoreView;
-    private int shape = 0; // 0 cube, 1 tetrahedron
+    private int shape = 0; // cube, tetrahedron, triangular prism, square pyramid
     private int fact = 0;  // faces, edges, vertices
     private int score = 0, answered = 0;
 
@@ -54,11 +54,16 @@ public final class GeometryLabActivity extends Activity {
 
         LinearLayout shapes = new LinearLayout(this);
         shapes.setOrientation(LinearLayout.HORIZONTAL);
-        Button cube = button("Куб");
-        Button tetra = button("Тетраэдр");
+        Button cube = button("Куб"), tetra = button("Тетраэдр");
+        Button prism = button("Призма"), pyramid = button("Пирамида");
         shapes.addView(cube, new LinearLayout.LayoutParams(0, dp(44), 1));
         shapes.addView(tetra, new LinearLayout.LayoutParams(0, dp(44), 1));
         root.addView(shapes);
+        LinearLayout moreShapes = new LinearLayout(this);
+        moreShapes.setOrientation(LinearLayout.HORIZONTAL);
+        moreShapes.addView(prism, new LinearLayout.LayoutParams(0, dp(44), 1));
+        moreShapes.addView(pyramid, new LinearLayout.LayoutParams(0, dp(44), 1));
+        root.addView(moreShapes);
 
         scene = new ShapeView();
         scene.setContentDescription("Вращаемая трёхмерная геометрическая фигура");
@@ -79,10 +84,19 @@ public final class GeometryLabActivity extends Activity {
         root.addView(question);
 
         LinearLayout answers = new LinearLayout(this);
-        answers.setOrientation(LinearLayout.HORIZONTAL);
-        Button a = button("4"), b = button("6"), c = button("8"), d = button("12");
-        Button[] choices = {a,b,c,d};
-        for (Button choice : choices) answers.addView(choice, new LinearLayout.LayoutParams(0, dp(46), 1));
+        answers.setOrientation(LinearLayout.VERTICAL);
+        int[] values = {4,5,6,8,9,12};
+        for (int row=0;row<2;row++) {
+            LinearLayout answerRow = new LinearLayout(this);
+            answerRow.setOrientation(LinearLayout.HORIZONTAL);
+            for (int col=0;col<3;col++) {
+                final int value=values[row*3+col];
+                Button choice=button(String.valueOf(value));
+                answerRow.addView(choice,new LinearLayout.LayoutParams(0,dp(42),1));
+                choice.setOnClickListener(v -> check(value));
+            }
+            answers.addView(answerRow);
+        }
         root.addView(answers);
 
         feedback = new TextView(this);
@@ -101,11 +115,8 @@ public final class GeometryLabActivity extends Activity {
         root.addView(next, new LinearLayout.LayoutParams(-1, dp(48)));
         cube.setOnClickListener(v -> selectShape(0));
         tetra.setOnClickListener(v -> selectShape(1));
-        int[] values = {4,6,8,12};
-        for (int i=0;i<choices.length;i++) {
-            final int value=values[i];
-            choices[i].setOnClickListener(v -> check(value));
-        }
+        prism.setOnClickListener(v -> selectShape(2));
+        pyramid.setOnClickListener(v -> selectShape(3));
         next.setOnClickListener(v -> {
             fact=(fact+1)%3;
             feedback.setText("");
@@ -124,12 +135,14 @@ public final class GeometryLabActivity extends Activity {
         shape=value; fact=0; feedback.setText(""); scene.setShape(value); updateQuestion();
     }
     private int correct() {
-        if (shape==0) return new int[]{6,12,8}[fact];
-        return new int[]{4,6,4}[fact];
+        int[][] properties={{6,12,8},{4,6,4},{5,9,6},{5,8,5}};
+        return properties[shape][fact];
     }
     private String factName() { return new String[]{"граней","рёбер","вершин"}[fact]; }
     private void updateQuestion() {
-        title.setText(shape==0 ? "КУБ  •  6 квадратных граней" : "ТЕТРАЭДР  •  4 треугольные грани");
+        String[] names={"КУБ  •  6 квадратных граней","ТЕТРАЭДР  •  4 треугольные грани",
+                "ТРИУГОЛЬНАЯ ПРИЗМА  •  5 граней","ЧЕТЫРЁХУГОЛЬНАЯ ПИРАМИДА  •  5 граней"};
+        title.setText(names[shape]);
         question.setText(String.format(Locale.getDefault(),
                 "Сколько у этой фигуры %s?", factName()));
         scoreView.setText("Верно: "+score+" из "+answered);
@@ -192,7 +205,7 @@ public final class GeometryLabActivity extends Activity {
         }
         @Override public void onDrawFrame(GL10 gl){
             GLES20.glClear(GLES20.GL_COLOR_BUFFER_BIT|GLES20.GL_DEPTH_BUFFER_BIT);
-            float[] data=shape==0?cube():tetra();count=data.length/3;
+            float[] data=shape==0?cube():shape==1?tetra():shape==2?triangularPrism():squarePyramid();count=data.length/3;
             if(vertices==null||vertices.capacity()!=data.length){
                 vertices=ByteBuffer.allocateDirect(data.length*4).order(ByteOrder.nativeOrder()).asFloatBuffer();
             }
@@ -200,7 +213,8 @@ public final class GeometryLabActivity extends Activity {
             Matrix.setIdentityM(model,0);Matrix.rotateM(model,0,yaw,0,1,0);Matrix.rotateM(model,0,pitch,1,0,0);
             Matrix.multiplyMM(mvp,0,view,0,model,0);Matrix.multiplyMM(mvp,0,projection,0,mvp,0);
             GLES20.glUseProgram(program);GLES20.glUniformMatrix4fv(mvpLocation,1,false,mvp,0);
-            GLES20.glUniform4f(color,shape==0?.18f:.52f,shape==0?.48f:.32f,shape==0?.88f:.76f,1f);
+            float[][] colors={{.18f,.48f,.88f},{.52f,.32f,.76f},{.12f,.62f,.55f},{.88f,.48f,.20f}};
+            GLES20.glUniform4f(color,colors[shape][0],colors[shape][1],colors[shape][2],1f);
             GLES20.glEnableVertexAttribArray(position);GLES20.glVertexAttribPointer(position,3,GLES20.GL_FLOAT,false,12,vertices);
             GLES20.glDrawArrays(GLES20.GL_TRIANGLES,0,count);GLES20.glDisableVertexAttribArray(position);
         }
@@ -220,6 +234,28 @@ public final class GeometryLabActivity extends Activity {
             float[] d={-1,-.8f,1,0,-.8f,-1,1,-.8f,1};
             float[] out=new float[36];System.arraycopy(a,0,out,0,9);System.arraycopy(b,0,out,9,9);
             System.arraycopy(c,0,out,18,9);System.arraycopy(d,0,out,27,9);return out;
+        }
+        private static float[] triangularPrism(){
+            return new float[]{
+                -1,-.8f,-.7f, 1,-.8f,-.7f, 0,-.8f,1,
+                -1,.8f,-.7f, 0,.8f,1, 1,.8f,-.7f,
+                -1,-.8f,-.7f, -1,.8f,-.7f, 1,.8f,-.7f,
+                -1,-.8f,-.7f, 1,.8f,-.7f, 1,-.8f,-.7f,
+                1,-.8f,-.7f, 1,.8f,-.7f, 0,.8f,1,
+                1,-.8f,-.7f, 0,.8f,1, 0,-.8f,1,
+                0,-.8f,1, 0,.8f,1, -1,.8f,-.7f,
+                0,-.8f,1, -1,.8f,-.7f, -1,-.8f,-.7f
+            };
+        }
+        private static float[] squarePyramid(){
+            return new float[]{
+                -.9f,-.8f,-.9f, .9f,-.8f,-.9f, .9f,-.8f,.9f,
+                -.9f,-.8f,-.9f, .9f,-.8f,.9f, -.9f,-.8f,.9f,
+                -.9f,-.8f,-.9f, .9f,-.8f,-.9f, 0,1,0,
+                .9f,-.8f,-.9f, .9f,-.8f,.9f, 0,1,0,
+                .9f,-.8f,.9f, -.9f,-.8f,.9f, 0,1,0,
+                -.9f,-.8f,.9f, -.9f,-.8f,-.9f, 0,1,0
+            };
         }
         private static int compile(int type,String source){
             int s=GLES20.glCreateShader(type);GLES20.glShaderSource(s,source);GLES20.glCompileShader(s);
