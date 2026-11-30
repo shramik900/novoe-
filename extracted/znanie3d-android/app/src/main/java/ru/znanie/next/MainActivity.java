@@ -316,6 +316,10 @@ public class MainActivity extends Activity {
         info.addView(label("Это начальная нативная подборка из проверяемых уникальных вопросов, а не обещание 1000 уникальных билетов. Содержание можно расширять по классам и темам.",12,MUTED,false));
     }
     private void openLearningGame(String game) {
+        if (!parentAllowGames) {
+            Toast.makeText(this, "Обучающие игры временно ограничены родителем.", Toast.LENGTH_LONG).show();
+            return;
+        }
         selectedLearningGame=game;
         learningGameStep=0;
         if ("math".equals(game)) {
