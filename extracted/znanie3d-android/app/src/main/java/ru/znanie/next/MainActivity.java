@@ -1679,6 +1679,7 @@ public class MainActivity extends Activity {
         if (n.contains("иннополис")) return new String[]{"Информатика","Математика","Робототехника"};
         if (n.contains("звезда")) return new String[]{"Физика","Математика","Информатика","Химия","Технология"};
         if (n.contains("эйлера")) return new String[]{"Математика"};
+        if (n.contains("максвелла")) return new String[]{"Физика"};
         if (n.contains("будущее химии")) return new String[]{"Химия","Экология"};
         if (n.contains("татарский язык")) return new String[]{"Татарский язык","Татарская литература","История Татарстана"};
         if (n.contains("заинска")) return new String[]{"История родного края","География","Краеведение"};
@@ -1688,7 +1689,7 @@ public class MainActivity extends Activity {
 
     private int olympiadMinGrade(String name) {
         String n = name.toLowerCase(java.util.Locale.ROOT);
-        if (n.contains("эйлера")) return 7;
+        if (n.contains("эйлера") || n.contains("максвелла")) return 7;
         if (n.contains("будущее химии")) return 8;
         if (n.contains("татарский язык") || n.contains("региональные") || n.contains("роц")) return 4;
         if (n.contains("заинска")) return 1;
@@ -1700,7 +1701,7 @@ public class MainActivity extends Activity {
 
     private int olympiadMaxGrade(String name) {
         String n = name.toLowerCase(java.util.Locale.ROOT);
-        if (n.contains("эйлера")) return 8;
+        if (n.contains("эйлера") || n.contains("максвелла")) return 8;
         if (n.contains("заинска")) return 8;
         return 11;
     }
