@@ -1,4 +1,5 @@
 import { validateChatMessageInput, normalizeChatCursor } from "./chat-validation.js";
+import { normalizeFamilySettings, validateFamilySettingsInput } from "./family-settings.js";
 
 const json = (data, status = 200) => new Response(JSON.stringify(data), { status, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store", "access-control-allow-origin": "*", "access-control-allow-headers": "authorization,content-type", "access-control-allow-methods": "GET,POST,OPTIONS" } });
 const randomToken = () => { const bytes = crypto.getRandomValues(new Uint8Array(32)); return btoa(String.fromCharCode(...bytes)).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/g,""); };
@@ -56,6 +57,21 @@ export default {
             env.DB.prepare("UPDATE devices SET family_id=? WHERE id=? AND family_id IS NULL").bind(familyId,device.id)
           ]);
           return json({paired:true,familyId});
+        }
+        if (path === "/v1/family/settings" && req.method === "GET") {
+          const row = await env.DB.prepare(
+            "SELECT allow_learning,allow_games,allow_olympiads,daily_limit_minutes FROM family_settings WHERE family_id=?"
+          ).bind(device.family_id).first();
+          return json({ settings: normalizeFamilySettings(row) });
+        }
+        if (path === "/v1/family/settings" && req.method === "PUT") {
+          if (device.role !== "parent") return json({error:"parent_device_required"},403);
+          const settings = validateFamilySettingsInput(await body(req));
+          if (!settings) return json({error:"invalid_family_settings"},400);
+          await env.DB.prepare(
+            "INSERT INTO family_settings(family_id,allow_learning,allow_games,allow_olympiads,daily_limit_minutes,updated_at) VALUES(?,?,?,?,?,CURRENT_TIMESTAMP) ON CONFLICT(family_id) DO UPDATE SET allow_learning=excluded.allow_learning,allow_games=excluded.allow_games,allow_olympiads=excluded.allow_olympiads,daily_limit_minutes=excluded.daily_limit_minutes,updated_at=CURRENT_TIMESTAMP"
+          ).bind(device.family_id,Number(settings.allowLearning),Number(settings.allowGames),Number(settings.allowOlympiads),settings.dailyLimitMinutes).run();
+          return json({settings});
         }
         if (path === "/v1/chat/messages" && req.method === "POST") {
           const input = validateChatMessageInput(await body(req));
