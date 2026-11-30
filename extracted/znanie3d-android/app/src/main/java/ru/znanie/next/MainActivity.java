@@ -2,6 +2,8 @@ package ru.znanie.next;
 
 import android.app.Activity;
 import android.app.AlertDialog;
+import android.app.ActivityManager;
+import android.content.pm.ConfigurationInfo;
 import android.widget.PopupWindow;
 import android.content.Context;
 import android.content.Intent;
@@ -43,10 +45,12 @@ public class MainActivity extends Activity {
     private LinearLayout root;
     private LinearLayout page;
     private String current = "home";
+    private final java.util.ArrayDeque<String> navigationHistory = new java.util.ArrayDeque<>();
+    private boolean restoringNavigation;
     private SharedPreferences prefs;
     private int points;
     private int completed;
-    private int selectedGrade = 7;
+    private int selectedGrade = 1;
     private ZnaykaHero3DView heroScene;
     private String student = "Ученик";
     private String role = "student";
@@ -55,6 +59,7 @@ public class MainActivity extends Activity {
     private String quizSubject = "Математика";
     private String selectedHomeSubject = "Математика";
     private int nativeCardIndex = 0;
+    private String nativeCardOriginScreen = "fgos";
     private String selectedLearningGame = "math";
     private int learningGameStep = 0;
     private boolean parentAllowLearning = true;
@@ -76,7 +81,7 @@ public class MainActivity extends Activity {
         prefs = getSharedPreferences("znayka_profile", MODE_PRIVATE);
         points = prefs.getInt("points", 0);
         completed = prefs.getInt("completed", 0);
-        selectedGrade = Math.max(1, Math.min(11, prefs.getInt("selected_grade", 7)));
+        selectedGrade = Math.max(1, Math.min(11, prefs.getInt("selected_grade", 1)));
         student = prefs.getString("student", "Ученик");
         role = prefs.getString("role", "student");
         if ("parent".equals(role)) { role = "student"; prefs.edit().putString("role", role).apply(); }
@@ -90,14 +95,22 @@ public class MainActivity extends Activity {
         w.setStatusBarColor(Color.rgb(247, 249, 253));
         w.setNavigationBarColor(Color.rgb(255, 255, 255));
         if (Build.VERSION.SDK_INT >= 23) w.getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);
+        // Keep first launch unobstructed; the learner can choose this in Settings/Profile.
+        if (!prefs.contains(TatarProgramProfile.KEY)) {
+            prefs.edit().putString(TatarProgramProfile.KEY, TatarProgramProfile.NATIVE_RUSSIAN).apply();
+        }
         render("home");
-        if (!prefs.contains(TatarProgramProfile.KEY)) showTatarProgramSetup();
     }
 
     @Override protected void onResume() {
         super.onResume();
         policyRefreshActive = true;
+        // Keep the dashboard grade in sync when returning from the separate curriculum screen.
+        selectedGrade = Math.max(1, Math.min(11, prefs.getInt("selected_grade", prefs.getInt("grade", 1))));
+        points = prefs.getInt("points", 0);
+        completed = prefs.getInt("completed", 0);
         if (heroScene != null) heroScene.onResume();
+        if ("home".equals(current) && page != null) render("home");
         refreshParentAccessPolicy();
         policyHandler.removeCallbacks(policyRefreshTicker);
         policyHandler.postDelayed(policyRefreshTicker, 30000L);
@@ -129,30 +142,16 @@ public class MainActivity extends Activity {
                 .apply();
             boolean currentBlocked =
                 ("olympiads".equals(current) && !parentAllowOlympiads) ||
-                ("cards".equals(current) && !parentAllowGames) ||
+                (("cards".equals(current) || "botFarmer".equals(current)) && !parentAllowGames) ||
                 (("fgos".equals(current) || "programs".equals(current) || "homework".equals(current) || "learn".equals(current)) && !parentAllowLearning);
             if (currentBlocked) render("home");
         });
     }
 
-    private void showTatarProgramSetup() {
-        new AlertDialog.Builder(this)
-            .setTitle("Выбери программу татарского языка")
-            // AlertDialog cannot display a message and a choice list together reliably;
-            // setMessage hid the three options on the learner setup screen.
-            .setItems(TatarProgramProfile.labels(), (dialog, which) -> {
-                String value = TatarProgramProfile.values()[which];
-                prefs.edit().putString(TatarProgramProfile.KEY, value).apply();
-                Toast.makeText(this, "Программа сохранена", Toast.LENGTH_SHORT).show();
-            })
-            .setCancelable(false)
-            .show();
-    }
-
     private void chooseTatarProgram() {
         String currentValue = prefs.getString(TatarProgramProfile.KEY, TatarProgramProfile.NATIVE_RUSSIAN);
         new AlertDialog.Builder(this)
-            .setTitle("Вариант татарской программы")
+            .setTitle("Язык изучения татарского")
             .setSingleChoiceItems(TatarProgramProfile.labels(), TatarProgramProfile.indexOf(currentValue), (dialog, which) -> {
                 String value = TatarProgramProfile.values()[which];
                 prefs.edit().putString(TatarProgramProfile.KEY, value).apply();
@@ -193,10 +192,24 @@ public class MainActivity extends Activity {
     }
     private void render(String screen) {
         if (("olympiads".equals(screen) && !parentAllowOlympiads) ||
-            ("cards".equals(screen) && !parentAllowGames) ||
+            (("cards".equals(screen) || "botFarmer".equals(screen)) && !parentAllowGames) ||
             (("fgos".equals(screen) || "programs".equals(screen) || "homework".equals(screen) || "learn".equals(screen)) && !parentAllowLearning)) {
             Toast.makeText(this, "Этот раздел временно ограничен родителем.", Toast.LENGTH_LONG).show();
             screen = "home";
+        }
+        // Launch the curriculum as a separate Activity without replacing the
+        // underlying dashboard with an empty screen. Back returns to this exact screen.
+        if ("botFarmer".equals(screen)) {
+            startActivity(new Intent(this, BotFarmerActivity.class));
+            return;
+        }
+        if ("programs".equals(screen)) {
+            startActivity(new Intent(this, SchoolProgramActivity.class));
+            return;
+        }
+        if (!restoringNavigation && !screen.equals(current)) {
+            if ("home".equals(screen)) navigationHistory.clear();
+            else navigationHistory.push(current);
         }
         // Stop the previous OpenGL surface before replacing the dashboard view tree.
         // This avoids a detached 3D renderer continuing to consume battery on other screens.
@@ -247,11 +260,17 @@ public class MainActivity extends Activity {
         else if ("teacherClass".equals(screen)) teacherClass();
         else if ("premium".equals(screen)) premium();
         else if ("olympiads".equals(screen)) olympiads();
-        else if ("programs".equals(screen)) programs();
         else if ("fgos".equals(screen)) fgos();
         else if ("cards".equals(screen)) cards();
         else if ("notebook".equals(screen)) notebook();
         else if ("homework".equals(screen)) homework();
+        else if ("learningGame".equals(screen)) learningGame();
+        else {
+            heading("Раздел пока недоступен", "Не удалось открыть выбранный экран. Вернись на главную — остальные разделы останутся доступны.");
+            Button homeButton = action("На главную", GOLD);
+            page.addView(homeButton);
+            homeButton.setOnClickListener(v -> render("home"));
+        }
     }
     private View buildWideNavigationRail() {
         LinearLayout rail = column();
@@ -264,7 +283,6 @@ public class MainActivity extends Activity {
         learner.setPadding(dp(11), dp(12), dp(11), dp(12));
         learner.setBackground(shape(Color.rgb(231,235,255), 16, 0));
         rail.addView(learner, new LinearLayout.LayoutParams(-1, -2));
-        learner.setOnClickListener(v -> chooseGrade());
         space(rail, 15);
         String[][] links = {
             {"⌂", "Главная", "home"},
@@ -288,11 +306,6 @@ public class MainActivity extends Activity {
         }
         View spacer = new View(this);
         rail.addView(spacer, new LinearLayout.LayoutParams(1, 0, 1));
-        TextView parent = label("✓  Родительский\n    контроль", 12, Color.rgb(76,80,170), true);
-        parent.setPadding(dp(10), dp(13), dp(8), dp(13));
-        parent.setBackground(shape(Color.rgb(231,235,255), 15, 0));
-        rail.addView(parent, new LinearLayout.LayoutParams(-1, -2));
-        parent.setOnClickListener(v -> render("profile"));
         return rail;
     }
 
@@ -310,6 +323,7 @@ public class MainActivity extends Activity {
             {"⌂","Главная","home",""},
             {"▤","Школьные предметы","fgos","fgos"},
             {"🎮","Обучающие карточки 3D","cards",""},
+            {"🤖","Бот-фармер","botFarmer",""},
             {"⚛","Физическая лаборатория","physicsLab",""},
             {"⚗","Химическая лаборатория","chemistryLab",""},
             {"▦","Предметы и тренажёры","learn",""},
@@ -327,7 +341,7 @@ public class MainActivity extends Activity {
         PopupWindow[] holder = new PopupWindow[1];
         for(String[] item:items) {
             if (!parentAllowLearning && ("fgos".equals(item[2]) || "learn".equals(item[2]) || "programs".equals(item[2]) || "homework".equals(item[2]))) continue;
-            if (!parentAllowGames && "cards".equals(item[2])) continue;
+            if (!parentAllowGames && ("cards".equals(item[2]) || "botFarmer".equals(item[2]))) continue;
             if (!parentAllowLearning && ("physicsLab".equals(item[2]) || "chemistryLab".equals(item[2]))) continue;
             if (!parentAllowOlympiads && "olympiads".equals(item[2])) continue;
             if ("parent".equals(item[2]) && !"parent".equals(role) && !"student".equals(role)) continue;
@@ -402,7 +416,7 @@ public class MainActivity extends Activity {
     }
     private void fgos() {
         heading("Школьные предметы · подборка","Небольшая локальная подборка заданий по разным предметам. Возраст и класс уточняются для каждого курса отдельно.");
-        String[] subjects={"ОБЗР","ИЗО","Музыка","Технология","Экология","Математика","Химия","Информатика","Физика","Русский язык","География","Биология"};
+        String[] subjects={"Татарский язык","Татарская литература","Математика","Русский язык","ОБЗР","ИЗО","Музыка","Технология","Экология","Химия","Информатика","Физика","География","Биология"};
         for(String subject:subjects) {
             int count=0;
             for(NativeContent.Question q:NativeContent.FGOS) if(q.subject.equals(subject)) count++;
@@ -410,8 +424,16 @@ public class MainActivity extends Activity {
             c.addView(label("ФГОС • ПРЕДМЕТ",10,CYAN,true)); space(c,5);
             c.addView(label(subject,16,TEXT,true)); space(c,4);
             c.addView(label(count+" подготовленных заданий в локальной подборке",11,MUTED,false));
-            Button open=action("Открыть тренажёр  →",GOLD); c.addView(open);
-            open.setOnClickListener(v->{nativeCardIndex=0;quizSubject=subject;runNativeCards(subject);});
+            Button open=action("Открыть тренажёр  →",GOLD); open.setContentDescription("Открыть тренажёр: "+subject); c.addView(open);
+            open.setOnClickListener(v->{
+                if (subject.toLowerCase(java.util.Locale.ROOT).contains("татар")) {
+                    Intent trainer = new Intent(this, TatarTrainerActivity.class);
+                    trainer.putExtra("subject", subject);
+                    startActivity(trainer);
+                } else {
+                    nativeCardIndex=0;nativeCardOriginScreen="fgos";quizSubject=subject;runNativeCards(subject);
+                }
+            });
             if ("Химия".equals(subject)) {
                 Button lab=action("⚗  Виртуальная химическая лаборатория",Color.rgb(225,242,255));
                 lab.setTextColor(Color.rgb(42,112,166)); c.addView(lab);
@@ -442,8 +464,46 @@ public class MainActivity extends Activity {
         }
     }
 
+    private boolean supportsOpenGles3() {
+        try {
+            ActivityManager manager = (ActivityManager) getSystemService(Context.ACTIVITY_SERVICE);
+            ConfigurationInfo info = manager == null ? null : manager.getDeviceConfigurationInfo();
+            return info != null && info.reqGlEsVersion >= 0x00030000;
+        } catch (Exception ignored) {
+            return false;
+        }
+    }
+
     private void cards() {
-        heading("Обучающие 3D-миры","Не только карточки с ответами: исследуй объекты, собирай, вращай и запускай учебные сценарии.");
+        heading("Обучающие 3D-миры","Выбирай учебные игры и отправляй бота за ресурсами.");
+        LinearLayout worldCard = card();
+        worldCard.addView(label("БОЛЬШОЙ 3D-МИР", 11, CYAN, true));
+        space(worldCard, 6);
+        worldCard.addView(label("Центральный город, интерактивные планеты и два режима камеры. Это первый технический прототип.", 13, TEXT, false));
+        Button worldOpen = action("Открыть большой 3D-мир  →", GOLD);
+        worldCard.addView(worldOpen);
+        worldOpen.setOnClickListener(v -> {
+            if (!supportsOpenGles3()) {
+                Toast.makeText(this, "Для большого 3D-мира требуется поддержка OpenGL ES 3.0. Остальные разделы приложения доступны.", Toast.LENGTH_LONG).show();
+                return;
+            }
+            startActivity(new Intent(this, World3DActivity.class));
+        });
+        LinearLayout farmer = card();
+        farmer.setOrientation(LinearLayout.HORIZONTAL);
+        farmer.setGravity(Gravity.CENTER_VERTICAL);
+        TextView farmerIcon = label("🤖", 32, GOLD, true);
+        farmerIcon.setGravity(Gravity.CENTER);
+        farmer.addView(farmerIcon, new LinearLayout.LayoutParams(dp(58), dp(64)));
+        LinearLayout farmerInfo = column();
+        farmerInfo.addView(label("Бот-фармер", 16, TEXT, true));
+        space(farmerInfo, 4);
+        farmerInfo.addView(label("Офлайн-добыча монет, XP и значков", 11, MUTED, false));
+        farmer.addView(farmerInfo, new LinearLayout.LayoutParams(0, -2, 1));
+        Button farmerOpen = action("Открыть  →", GOLD);
+        farmer.addView(farmerOpen);
+        farmerOpen.setOnClickListener(v -> startActivity(new Intent(this, BotFarmerActivity.class)));
+        farmer.setOnClickListener(v -> startActivity(new Intent(this, BotFarmerActivity.class)));
         String[][] items={{"math","⚖","Весы и числа","Уравнения через равновесие"},{"language","🚂","Конструктор слов","Собирай слово из букв и частей"},{"science","⚗","Лаборатория открытий","Меняй состояние вещества"},{"biology","🧬","Древо жизни","Изучай уровни строения"},{"geography","🌍","Карта-пазл","Ищи объекты на карте"},{"history","⌛","Машина времени","Собирай события по порядку"},{"informatics","🤖","Робот-алгоритм","Прокладывай путь командами"}};
         for(String[] item:items) {
             LinearLayout c=card(); c.setOrientation(LinearLayout.HORIZONTAL); c.setGravity(Gravity.CENTER_VERTICAL);
@@ -543,10 +603,41 @@ public class MainActivity extends Activity {
     }
 
     private void runNativeCards(String subject) {
+        // Replace the previous screen contents: trainer cards must open as a
+        // distinct screen, not be appended after the entire subject catalogue.
+        page.removeAllViews();
         java.util.ArrayList<NativeContent.Question> deck=new java.util.ArrayList<>();
         for(NativeContent.Question q:NativeContent.FGOS) if(subject==null || q.subject.equals(subject)) deck.add(q);
-        if(deck.isEmpty()){Toast.makeText(this,"Для этого предмета материалы добавляются",Toast.LENGTH_SHORT).show();render("fgos");return;}
-        if(nativeCardIndex>=deck.size()) {Toast.makeText(this,"Тренировка завершена!",Toast.LENGTH_LONG).show();render("progress");return;}
+        if(deck.isEmpty()) {
+            heading("Материалы готовятся", subject + " • для этого предмета пока нет опубликованных карточек в локальной подборке.");
+            LinearLayout empty = card();
+            empty.addView(label("Материалы готовятся", 17, TEXT, true));
+            space(empty, 5);
+            empty.addView(label("Здесь пока нет заданий", 16, TEXT, true));
+            space(empty, 7);
+            empty.addView(label("Ты остаёшься в текущем разделе. Когда проверенные материалы будут добавлены, они появятся здесь.", 12, MUTED, false));
+            Button back = action("Вернуться в раздел", PANEL2);
+            back.setTextColor(TEXT);
+            empty.addView(back);
+            back.setOnClickListener(v -> render(nativeCardOriginScreen));
+            // card() already attaches the card to page.
+            return;
+        }
+        if(nativeCardIndex>=deck.size()) {
+            heading("Тренировка завершена!", subject == null ? "Олимпиадная подборка пройдена." : subject + " • все карточки пройдены.");
+            LinearLayout done = card();
+            done.addView(label("Отличная работа!", 18, TEXT, true));
+            space(done, 7);
+            done.addView(label("Баллы и результаты сохранены. Ты можешь повторить тренировку или вернуться туда, откуда начал.", 12, MUTED, false));
+            Button retry = action("Повторить тренировку", GOLD);
+            done.addView(retry);
+            retry.setOnClickListener(v -> { nativeCardIndex = 0; runNativeCards(subject); });
+            Button back = action("Вернуться в раздел", PANEL2);
+            back.setTextColor(TEXT);
+            done.addView(back);
+            back.setOnClickListener(v -> render(nativeCardOriginScreen));
+            return;
+        }
         NativeContent.Question q=deck.get(nativeCardIndex);
         heading("Билет "+(nativeCardIndex+1)+" из "+deck.size(),q.subject+" • "+points+" баллов");
         LinearLayout c=card(); animateTicket(c);
@@ -642,6 +733,38 @@ public class MainActivity extends Activity {
         b.setBackground(shape(color,15,0)); b.setPadding(dp(14),dp(8),dp(14),dp(8));
         return b;
     }
+    private void addBotFarmerWidget() {
+        BotFarmerEconomy.State state = BotFarmerEconomy.state(this, System.currentTimeMillis());
+        LinearLayout c = column();
+        c.setPadding(dp(16), dp(14), dp(16), dp(14));
+        c.setBackground(gradient(Color.rgb(44, 104, 190), Color.rgb(91, 83, 190), 20));
+        c.setElevation(dp(5));
+        LinearLayout.LayoutParams cp = new LinearLayout.LayoutParams(-1, -2);
+        cp.bottomMargin = dp(12);
+        page.addView(c, cp);
+        c.addView(label("🤖  БОТ-ФАРМЕР", 11, Color.rgb(220, 236, 255), true));
+        space(c, 5);
+        c.addView(label("Бот накопил: " + state.coins + " монет, " + state.xp + " XP", 15, Color.WHITE, true));
+        c.addView(label(state.badges + " значков • капа " + state.capHours + " ч", 11, Color.rgb(229, 237, 255), false));
+        space(c, 8);
+        LinearLayout actions = row();
+        Button collect = action("Забрать", Color.rgb(255, 224, 135));
+        Button open = action("Открыть ферму  →", Color.rgb(227, 235, 255));
+        collect.setTextColor(Color.rgb(43, 55, 87));
+        open.setTextColor(Color.rgb(43, 55, 87));
+        actions.addView(collect, new LinearLayout.LayoutParams(0, dp(46), 1));
+        View gap = new View(this); actions.addView(gap, new LinearLayout.LayoutParams(dp(8), 1));
+        actions.addView(open, new LinearLayout.LayoutParams(0, dp(46), 1));
+        c.addView(actions);
+        collect.setOnClickListener(v -> {
+            BotFarmerEconomy.State earned = BotFarmerEconomy.collect(this, System.currentTimeMillis());
+            Toast.makeText(this, earned.coins + " монет • " + earned.xp + " XP • " + earned.badges + " значков", Toast.LENGTH_LONG).show();
+            render("home");
+        });
+        open.setOnClickListener(v -> startActivity(new Intent(this, BotFarmerActivity.class)));
+        c.setOnClickListener(v -> startActivity(new Intent(this, BotFarmerActivity.class)));
+    }
+
     private void home() {
         // Home screen redesign based on the user's selected Знайка reference.
         LinearLayout welcome = column();
@@ -669,6 +792,9 @@ public class MainActivity extends Activity {
         welcome.addView(welcomeStats);
 
         space(page, 12);
+        addBotFarmerWidget();
+
+        space(page, 12);
         FrameLayout heroFrame = new FrameLayout(this);
         heroFrame.setBackground(gradient(Color.rgb(104, 183, 255), Color.rgb(107, 111, 231), 24));
         heroFrame.setClipToOutline(true);
@@ -684,20 +810,8 @@ public class MainActivity extends Activity {
         page.addView(heroFrame, new LinearLayout.LayoutParams(-1, dp(218)));
 
         space(page, 13);
-        LinearLayout gradeCard = card();
-        gradeCard.setOrientation(LinearLayout.HORIZONTAL);
-        gradeCard.setGravity(Gravity.CENTER_VERTICAL);
-        TextView gradeIcon = label("🎓", 27, Color.rgb(92, 72, 205), true);
-        gradeCard.addView(gradeIcon, new LinearLayout.LayoutParams(dp(48), dp(48)));
-        LinearLayout gradeText = column();
-        gradeText.setPadding(dp(10), 0, 0, 0);
-        gradeText.addView(label("ТВОЙ КЛАСС", 10, MUTED, true));
-        space(gradeText, 3);
-        gradeText.addView(label(selectedGrade + " класс", 17, TEXT, true));
-        gradeCard.addView(gradeText, new LinearLayout.LayoutParams(0, -2, 1));
-        gradeCard.addView(label("Изменить ⌄", 12, Color.rgb(91, 83, 205), true));
-        gradeCard.setOnClickListener(v -> chooseGrade());
-        
+        renderGradePicker();
+
         space(page, 2);
         LinearLayout progressCard = card();
         LinearLayout progressHead = row();
@@ -743,6 +857,156 @@ public class MainActivity extends Activity {
         quick.addView(quickHomeTile("🎮", "Игры", "learn", Color.rgb(130, 79, 220)), new LinearLayout.LayoutParams(0, dp(92), 1));
         page.addView(quick);
 
+        space(page, 13);
+        LinearLayout favoriteHeader = row();
+        favoriteHeader.addView(label("⭐ ИЗБРАННОЕ", 13, TEXT, true), new LinearLayout.LayoutParams(0, -2, 1));
+        TextView favoriteAll = label("Все  →", 11, Color.rgb(87, 100, 215), true);
+        favoriteHeader.addView(favoriteAll);
+        favoriteAll.setOnClickListener(v -> render("learn"));
+        page.addView(favoriteHeader);
+        space(page, 8);
+        // This card is nested in the home content; do not use card(), which auto-attaches to page.
+        LinearLayout favorite = column();
+        favorite.setPadding(dp(17), dp(16), dp(17), dp(16));
+        favorite.setBackground(shape(PANEL, 22, Color.rgb(231,236,246)));
+        favorite.setElevation(dp(3));
+        favorite.setOrientation(LinearLayout.HORIZONTAL);
+        favorite.setGravity(Gravity.CENTER_VERTICAL);
+        TextView planet = label("🌍", 34, Color.WHITE, true);
+        planet.setGravity(Gravity.CENTER);
+        planet.setBackground(gradient(Color.rgb(38, 158, 220), Color.rgb(64, 91, 211), 18));
+        favorite.addView(planet, new LinearLayout.LayoutParams(dp(66), dp(66)));
+        LinearLayout favoriteText = column();
+        favoriteText.setPadding(dp(12), 0, 0, 0);
+        favoriteText.addView(label("Путешествие по планете", 14, TEXT, true));
+        space(favoriteText, 4);
+        favoriteText.addView(label("География • исследуй мир", 10, MUTED, false));
+        favorite.addView(favoriteText, new LinearLayout.LayoutParams(0, -2, 1));
+        TextView playFavorite = label("▶", 18, Color.WHITE, true);
+        playFavorite.setGravity(Gravity.CENTER);
+        playFavorite.setBackground(shape(Color.rgb(125, 75, 220), 30, 0));
+        favorite.addView(playFavorite, new LinearLayout.LayoutParams(dp(42), dp(42)));
+        favorite.setOnClickListener(v -> { selectedHomeSubject = "География"; render("learn"); });
+        page.addView(favorite);
+
+        space(page, 12);
+        LinearLayout olympiad = column();
+        olympiad.setPadding(dp(16), dp(14), dp(16), dp(14));
+        olympiad.setBackground(gradient(Color.rgb(27, 119, 213), Color.rgb(87, 80, 194), 22));
+        olympiad.setElevation(dp(6));
+        olympiad.setOnClickListener(v -> render("olympiads"));
+        LinearLayout olympiadTop = row();
+        TextView cup = label("🏆", 35, Color.WHITE, true);
+        olympiadTop.addView(cup, new LinearLayout.LayoutParams(dp(52), dp(50)));
+        LinearLayout olympiadCopy = column();
+        olympiadCopy.addView(label("Олимпиада «Эверест»", 16, Color.WHITE, true));
+        space(olympiadCopy, 3);
+        olympiadCopy.addView(label("Проверь свои знания и собери награды!", 11, Color.rgb(232, 241, 255), false));
+        olympiadTop.addView(olympiadCopy, new LinearLayout.LayoutParams(0, -2, 1));
+        olympiadTop.addView(label("➜", 23, Color.WHITE, true));
+        olympiad.addView(olympiadTop);
+        space(olympiad, 9);
+        TextView olympiadAction = label("УЧАСТВОВАТЬ  →", 11, Color.rgb(39, 48, 96), true);
+        olympiadAction.setGravity(Gravity.CENTER);
+        olympiadAction.setPadding(dp(15), dp(9), dp(15), dp(9));
+        olympiadAction.setBackground(shape(Color.rgb(255, 202, 66), 18, 0));
+        olympiad.addView(olympiadAction, new LinearLayout.LayoutParams(-2, -2));
+
+    }
+
+    private void renderGradePicker() {
+        LinearLayout section = column();
+        // Build this card inside the grade-picker section; card() auto-attaches
+        // views to the global page and would give this view two parents.
+        LinearLayout selected = column();
+        selected.setPadding(dp(17), dp(16), dp(17), dp(16));
+        selected.setBackground(shape(PANEL, 22, Color.rgb(231,236,246)));
+        selected.setElevation(dp(3));
+        selected.setOrientation(LinearLayout.HORIZONTAL);
+        selected.setGravity(Gravity.CENTER_VERTICAL);
+        TextView cap = label("🎓", 25, Color.rgb(92,72,205), true);
+        selected.addView(cap, new LinearLayout.LayoutParams(dp(42), dp(42)));
+        LinearLayout selectedCopy = column();
+        selectedCopy.addView(label("ТВОЙ КЛАСС", 9, MUTED, true));
+        space(selectedCopy, 2);
+        selectedCopy.addView(label(selectedGrade + " класс", 16, TEXT, true));
+        selected.addView(selectedCopy, new LinearLayout.LayoutParams(0, -2, 1));
+        selected.addView(label("Выбран  ✓", 11, Color.rgb(36,155,105), true));
+        section.addView(selected);
+        space(section, 9);
+
+        section.addView(label("НАЧАЛЬНАЯ ШКОЛА", 11, TEXT, true));
+        space(section, 7);
+        LinearLayout primary = row();
+        for (int grade = 1; grade <= 3; grade++) {
+            final int value = grade;
+            LinearLayout tile = column();
+            tile.setGravity(Gravity.CENTER);
+            tile.setPadding(dp(5), dp(10), dp(5), dp(10));
+            int[] colors = {Color.rgb(164,75,225), Color.rgb(40,183,112), Color.rgb(245,157,31)};
+            int accent = colors[grade - 1];
+            tile.setBackground(gradient(accent, blendWithWhite(accent), 20));
+            tile.setElevation(dp(selectedGrade == grade ? 7 : 3));
+            TextView number = label(String.valueOf(grade), 34, Color.WHITE, true);
+            number.setGravity(Gravity.CENTER);
+            tile.addView(number, new LinearLayout.LayoutParams(-1, dp(43)));
+            TextView name = label("класс", 12, Color.WHITE, true);
+            name.setGravity(Gravity.CENTER);
+            tile.addView(name);
+            if (selectedGrade == grade) tile.addView(label("✓ выбран", 9, Color.WHITE, true));
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, dp(104), 1);
+            if (grade > 1) lp.leftMargin = dp(8);
+            primary.addView(tile, lp);
+            tile.setOnClickListener(v -> selectGrade(value));
+        }
+        section.addView(primary);
+        space(section, 12);
+
+        section.addView(label("СРЕДНЯЯ ШКОЛА  •  4–8 КЛАССЫ", 11, TEXT, true));
+        space(section, 7);
+        LinearLayout middle = row();
+        addGradeRangeTiles(middle, 4, 8, true);
+        section.addView(middle);
+        space(section, 12);
+
+        section.addView(label("СТАРШАЯ ШКОЛА  •  9–11 КЛАССЫ", 11, TEXT, true));
+        space(section, 7);
+        LinearLayout senior = row();
+        addGradeRangeTiles(senior, 9, 11, false);
+        section.addView(senior);
+        page.addView(section, new LinearLayout.LayoutParams(-1, -2));
+    }
+
+    private void addGradeRangeTiles(LinearLayout target, int first, int last, boolean compact) {
+        for (int grade = first; grade <= last; grade++) {
+            final int value = grade;
+            LinearLayout tile = column();
+            tile.setGravity(Gravity.CENTER);
+            tile.setPadding(dp(3), dp(8), dp(3), dp(8));
+            boolean active = selectedGrade == grade;
+            int accent = compact ? Color.rgb(54,125,218) : Color.rgb(104,83,194);
+            tile.setBackground(active
+                ? gradient(accent, blendWithWhite(accent), 15)
+                : shape(Color.WHITE, 15, Color.rgb(226,232,245)));
+            tile.setElevation(dp(active ? 4 : 2));
+            TextView number = label(String.valueOf(grade), compact ? 19 : 23,
+                active ? Color.WHITE : accent, true);
+            number.setGravity(Gravity.CENTER);
+            tile.addView(number, new LinearLayout.LayoutParams(-1, dp(29)));
+            TextView caption = label("класс", 9, active ? Color.WHITE : MUTED, true);
+            caption.setGravity(Gravity.CENTER);
+            tile.addView(caption);
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, dp(compact ? 59 : 65), 1);
+            if (grade > first) lp.leftMargin = dp(5);
+            target.addView(tile, lp);
+            tile.setOnClickListener(v -> selectGrade(value));
+        }
+    }
+
+    private void selectGrade(int grade) {
+        selectedGrade = Math.max(1, Math.min(11, grade));
+        prefs.edit().putInt("selected_grade", selectedGrade).putInt("grade", selectedGrade).apply();
+        render("home");
     }
 
     private void chooseGrade() {
@@ -752,7 +1016,7 @@ public class MainActivity extends Activity {
             .setTitle("Выбери свой класс")
             .setSingleChoiceItems(grades, selectedGrade - 1, (dialog, which) -> {
                 selectedGrade = which + 1;
-                prefs.edit().putInt("selected_grade", selectedGrade).apply();
+                prefs.edit().putInt("selected_grade", selectedGrade).putInt("grade", selectedGrade).apply();
                 dialog.dismiss();
                 render("home");
             })
@@ -790,7 +1054,20 @@ public class MainActivity extends Activity {
         tile.addView(label(desc, 10, MUTED, false));
         space(tile, 8);
         tile.addView(label("Открыть  →", 10, accent, true));
+        tile.setContentDescription(title + ". " + desc + ". Открыть задания по предмету.");
+        tile.setClickable(true);
+        tile.setFocusable(true);
         tile.setOnClickListener(v -> { quizSubject = subject; render("cards"); });
+        tile.setOnTouchListener((view, event) -> {
+            if (event.getAction() == android.view.MotionEvent.ACTION_DOWN) {
+                view.animate().scaleX(.96f).scaleY(.96f).translationY(dp(3)).setDuration(90).start();
+            } else if (event.getAction() == android.view.MotionEvent.ACTION_UP
+                    || event.getAction() == android.view.MotionEvent.ACTION_CANCEL) {
+                view.animate().scaleX(1f).scaleY(1f).translationY(0).setDuration(150).start();
+            }
+            return false;
+        });
+        tile.setElevation(dp(8));
         return tile;
     }
 
@@ -1005,10 +1282,16 @@ public class MainActivity extends Activity {
         experiment.addView(reaction,new LinearLayout.LayoutParams(-1,dp(230)));
         space(experiment,10);
         TextView status=label("Готово к запуску • виртуальная модель",12,CYAN,true);
-        experiment.addView(status); space(experiment,8);
-        Button run=action("▶  Запустить реакцию",GOLD); experiment.addView(run);
+        experiment.addView(status); space(experiment,5);
+        TextView stage=label("Реакция идёт: образуются пузырьки CO₂…",12,CYAN,true);
+        stage.setVisibility(View.GONE);
+        experiment.addView(stage); space(experiment,8);
+        Button run=action("Запустить реакцию",GOLD);
+        run.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_YES);
+        experiment.addView(run);
         run.setOnClickListener(v->{
-            status.setText("Реакция идёт: образуются пузырьки CO₂…");
+            stage.setVisibility(View.VISIBLE);
+            status.setText("Реакция началась • наблюдай за образованием газа.");
             run.setEnabled(false); run.setText("Реакция выполняется…");
             reaction.startReaction(()->{
                 status.setText("Опыт завершён! Выделился углекислый газ CO₂.");
@@ -1116,13 +1399,41 @@ public class MainActivity extends Activity {
         c.addView(new Learning3DView(this,learningModeForSubject(quizSubject)),new LinearLayout.LayoutParams(-1,dp(150)));
         space(c,12);
         c.addView(label(question,20,TEXT,true)); space(c,14);
+        TextView answerFeedback = label("", 13, TEXT, false);
+        answerFeedback.setGravity(Gravity.TOP);
+        answerFeedback.setPadding(dp(12), dp(10), dp(12), dp(10));
+        answerFeedback.setBackground(shape(PANEL2, 14, 0));
+        answerFeedback.setVisibility(View.GONE);
+        c.addView(answerFeedback);
+        java.util.ArrayList<Button> answerButtons = new java.util.ArrayList<>();
+        String explanation = "7 × 8 = 56: умножение означает сложение семи восьмёрок.";
+        if ("Русский язык".equals(quizSubject)) explanation = "Слово «ночь» пишется с мягким знаком на конце после шипящей у существительного женского рода третьего склонения.";
+        else if ("Информатика".equals(quizSubject)) explanation = "Один байт состоит из восьми битов.";
+        else if ("Химия".equals(quizSubject)) explanation = "При реакции пищевой соды с уксусной кислотой выделяется углекислый газ CO₂.";
+        else if ("Естествознание".equals(quizSubject)) explanation = "При нормальном атмосферном давлении вода замерзает при температуре 0 °C.";
+        else if ("Логика и мышление".equals(quizSubject)) explanation = "Каждое следующее число в последовательности в два раза больше предыдущего: 16 × 2 = 32.";
+        final String answerExplanation = explanation;
         for(String option:options) {
             Button b=action(option,Color.rgb(41,58,96)); b.setTextColor(TEXT); animateTicket(b);
             LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,dp(48)); p.bottomMargin=dp(8); c.addView(b,p);
+            answerButtons.add(b);
             b.setOnClickListener(v->{
-                if(correctAnswer.equals(option)) {points+=10;completed++;prefs.edit().putInt("points",points).putInt("completed",completed).apply();CloudSyncClient.sendProgress(this, student, points, completed);Toast.makeText(this,"Верно! +10 баллов",Toast.LENGTH_SHORT).show();}
-                else Toast.makeText(this,"Попробуй ещё раз. Правильный ответ: "+correctAnswer,Toast.LENGTH_SHORT).show();
-                render("progress");
+                for (Button answerButton : answerButtons) answerButton.setEnabled(false);
+                boolean isCorrect = correctAnswer.equals(option);
+                if(isCorrect) {
+                    points+=10;
+                    prefs.edit().putInt("points",points).apply();
+                    CloudSyncClient.sendProgress(this, student, points, completed);
+                    answerFeedback.setText("✓ Верно! +10 баллов.\n\n" + answerExplanation);
+                    answerFeedback.setTextColor(Color.rgb(22,134,92));
+                } else {
+                    answerFeedback.setText("Пока не так.\n\n" + answerExplanation + "\nПравильный ответ: " + correctAnswer);
+                    answerFeedback.setTextColor(Color.rgb(179,90,69));
+                }
+                answerFeedback.setVisibility(View.VISIBLE);
+                Button retry = action("Повторить вопрос", GOLD);
+                c.addView(retry);
+                retry.setOnClickListener(again -> render("quiz"));
             });
         }
         space(page,8); Button back=action("← К предметам",GOLD); back.setOnClickListener(v->render("learn")); page.addView(back);
@@ -1162,7 +1473,14 @@ public class MainActivity extends Activity {
         reset.setOnClickListener(v->{points=0;completed=0;prefs.edit().putInt("points",0).putInt("completed",0).apply();render("progress");});
     }
     private void profile() {
-        heading("Профиль","Настрой своё пространство для обучения.");
+        heading("Настройки и профиль","Здесь меняются класс, профиль и параметры обучения.");
+        LinearLayout gradeCard=card();
+        gradeCard.addView(label("МОЙ КЛАСС",10,GOLD,true)); space(gradeCard,7);
+        gradeCard.addView(label("Сейчас выбран: "+selectedGrade+" класс",16,TEXT,true)); space(gradeCard,9);
+        gradeCard.addView(label("Выбор класса должен определять программу, предметы, задания и доступные олимпиады во всех разделах.",12,MUTED,false)); space(gradeCard,10);
+        Button changeGrade=action("Изменить класс",CYAN); gradeCard.addView(changeGrade);
+        changeGrade.setOnClickListener(v -> chooseGrade());
+        page.addView(gradeCard); space(page,10);
         LinearLayout roleCard=card();
         roleCard.addView(label("ТИП ПРОФИЛЯ",10,GOLD,true)); space(roleCard,8);
         roleCard.addView(label("Выбери рабочее пространство",13,MUTED,false)); space(roleCard,12);
@@ -1177,22 +1495,25 @@ public class MainActivity extends Activity {
         roleCard.addView(roleRow);
         studentMode.setOnClickListener(v->{role="student";prefs.edit().putString("role",role).apply();render("home");});
         teacherMode.setOnClickListener(v->{role="teacher";prefs.edit().putString("role",role).apply();CloudSyncClient.ensureRegistered(this, role);render("home");});
+        page.addView(roleCard); space(page,10);
         LinearLayout c=card(); c.addView(label("ИМЯ",10,GOLD,true)); space(c,8);
         EditText name=new EditText(this); name.setSingleLine(true); name.setTextColor(TEXT); name.setHintTextColor(MUTED); name.setHint("Как тебя называть?");
         name.setText(student); name.setPadding(dp(13),dp(12),dp(13),dp(12)); name.setBackground(shape(BG,14,Color.rgb(67,88,133))); c.addView(name);
         space(c,10); Button save=action("Сохранить профиль",GOLD); c.addView(save);
         save.setOnClickListener(v->{String n=name.getText().toString().trim(); if(!n.isEmpty()){student=n;prefs.edit().putString("student",student).apply();Toast.makeText(this,"Профиль сохранён",Toast.LENGTH_SHORT).show();render("profile");}});
+        page.addView(c); space(page,10);
         LinearLayout tatarProgram = card();
-        tatarProgram.addView(label("ТАТАРСКАЯ ОБРАЗОВАТЕЛЬНАЯ ПРОГРАММА",10,GOLD,true));
+        tatarProgram.addView(label("ЯЗЫК ИЗУЧЕНИЯ ТАТАРСКОГО",10,GOLD,true));
         space(tatarProgram,7);
         String selectedTatarProgram = prefs.getString(TatarProgramProfile.KEY, TatarProgramProfile.NATIVE_RUSSIAN);
         tatarProgram.addView(label(TatarProgramProfile.label(selectedTatarProgram),14,TEXT,true));
         space(tatarProgram,6);
-        tatarProgram.addView(label("Отдельная программа и уровень объяснений для выбранной языковой модели.",12,MUTED,false));
+        tatarProgram.addView(label("Выбери, на каком языке проходить занятия по татарскому. Настройку можно изменить в любой момент.",12,MUTED,false));
         space(tatarProgram,10);
-        Button changeTatarProgram = action("Изменить вариант программы",CYAN);
+        Button changeTatarProgram = action("Выбрать язык обучения",CYAN);
         tatarProgram.addView(changeTatarProgram);
         changeTatarProgram.setOnClickListener(v -> chooseTatarProgram());
+        page.addView(tatarProgram); space(page,10);
         if ("student".equals(role)) {
             LinearLayout pair=card(); pair.addView(label("СВЯЗЬ С РОДИТЕЛЕМ",15,TEXT,true)); space(pair,6);
             pair.addView(label("Создай одноразовый код и введи его в родительском кабинете на другом телефоне.",12,MUTED,false)); space(pair,10);
@@ -1201,13 +1522,16 @@ public class MainActivity extends Activity {
                 if(error!=null){Toast.makeText(this,error,Toast.LENGTH_LONG).show();return;}
                 String code=data.optString("code",""); new android.app.AlertDialog.Builder(this).setTitle("Код для родителя").setMessage(code+"\\nДействует 10 минут. Передай его родителю.").setPositiveButton("Готово",null).show();
             }));
+            page.addView(pair); space(page,10);
         }
         LinearLayout premiumCard=card(); premiumCard.addView(label("ЗНАЙКА PREMIUM ДЛЯ УЧЕНИКА",15,TEXT,true)); space(premiumCard,6);
         premiumCard.addView(label("Персональный план, ежедневные цели, серия занятий и расширенная статистика.",12,MUTED,false)); space(premiumCard,10);
         Button openPremium=action("Открыть Premium  ✦",GOLD); premiumCard.addView(openPremium); openPremium.setOnClickListener(v->render("premium"));
+        page.addView(premiumCard); space(page,10);
         LinearLayout about=card(); about.addView(label("ЗНАЙКА PREMIUM",17,TEXT,true)); space(about,6);
         about.addView(label("Нативное Android-приложение • Режим: "+("teacher".equals(role)?"Учитель":"Ученик")+" • Локальное сохранение • Интернет-поиск",12,MUTED,false));
         space(about,10); about.addView(label("Версия 2.0 • Предварительная сборка",11,CYAN,true));
+        page.addView(about);
     }
 
     private void premium() {
@@ -1253,6 +1577,7 @@ public class MainActivity extends Activity {
         everest.addView(everestTrain);
         everestTrain.setOnClickListener(v -> {
             nativeCardIndex = 0;
+            nativeCardOriginScreen = "olympiads";
             render("cards");
         });
         page.addView(everest, new LinearLayout.LayoutParams(-1, -2));
@@ -1266,7 +1591,7 @@ public class MainActivity extends Activity {
             c.addView(label(item[0],17,TEXT,true)); space(c,4);
             c.addView(label(item[1],12,MUTED,false)); space(c,10);
             Button train=action("Тренироваться  →",GOLD); c.addView(train);
-            train.setOnClickListener(v->{nativeCardIndex=0;runNativeCards(null);});
+            train.setOnClickListener(v->{nativeCardIndex=0;nativeCardOriginScreen="olympiads";runNativeCards(null);});
         }
         LinearLayout prep=card();
         prep.addView(label("ПОДГОТОВКА ПО ПРЕДМЕТАМ",15,TEXT,true)); space(prep,7);
@@ -1364,6 +1689,13 @@ public class MainActivity extends Activity {
         } catch(Exception e){return false;}
     }
     @Override public void onBackPressed() {
+        if (!navigationHistory.isEmpty()) {
+            String previous = navigationHistory.pop();
+            restoringNavigation = true;
+            render(previous);
+            restoringNavigation = false;
+            return;
+        }
         if(!"home".equals(current)) { render("home"); return; }
         new AlertDialog.Builder(this)
             .setTitle("Выйти из Знайки?")

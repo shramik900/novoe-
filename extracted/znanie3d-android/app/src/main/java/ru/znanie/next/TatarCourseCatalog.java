@@ -141,13 +141,13 @@ public final class TatarCourseCatalog {
             if (normalize(row[0]).equals(wanted)) {
                 String accepted = row[5].replace("[", "").replace("]", "");
                 return new LessonContentCatalog.Lesson(
-                    "Тема урока: " + row[0],
+                    "Дәрес темасы: " + row[0],
                     row[1],
-                    "Ключевой материал и примеры: " + row[2],
+                    "Төп материал һәм мисаллар: " + row[2],
                     row[2],
                     row[3],
-                    row[4] + " (допустимые варианты: " + accepted + ")",
-                    "Объясни правило своими словами и придумай собственный пример по теме «" + row[0] + "»."
+                    row[4] + " (кабул ителгән вариантлар: " + accepted + ")",
+                    "«" + row[0] + "» темасы буенча кагыйдәне үз сүзләрең белән аңлат һәм үз мисалыңны уйлап тап."
                 );
             }
         }

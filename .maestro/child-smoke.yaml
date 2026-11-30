@@ -2,14 +2,48 @@ appId: ru.znanie.next
 ---
 - launchApp:
     clearState: true
-- assertVisible: "Выбери программу татарского языка"
-- tapOn: "Татарский как родной • обучение преимущественно на русском"
 - assertNotVisible: "Выбери программу татарского языка"
 - assertVisible: "✦  ЗНАЙКА"
 - tapOn: "☰"
 - assertVisible: "Школьные предметы"
 - assertNotVisible: "Родительский кабинет"
 - tapOn: "Школьные предметы"
+- assertVisible: "Школьные предметы · подборка"
+# Tatar subjects are listed even when a local question deck has not been published.
+- scrollUntilVisible:
+    element: "Татарский язык"
+    direction: DOWN
+    timeout: 10000
+- assertVisible: "Татарский язык"
+- assertVisible: "0 подготовленных заданий в локальной подборке"
+- tapOn: "Открыть тренажёр: Татарский язык"
+- assertVisible: "Тренажёр татарского языка"
+- assertVisible: "Әлифба: авазлар һәм хәрефләр"
+- tapOn: "Открыть урок: Әлифба: авазлар һәм хәрефләр"
+- assertVisible: "ОБЪЯСНЕНИЕ"
+- scrollUntilVisible:
+    element: "ПОПРОБУЙ САМ"
+    direction: DOWN
+    timeout: 10000
+- assertVisible: "ПОПРОБУЙ САМ"
+- scrollUntilVisible:
+    element: "ОТВЕТ И РАЗБОР"
+    direction: DOWN
+    timeout: 10000
+- assertVisible: "ОТВЕТ И РАЗБОР"
+- scrollUntilVisible:
+    element: "ПРОВЕРЬ ПОНИМАНИЕ"
+    direction: DOWN
+    timeout: 10000
+- assertVisible: "ПРОВЕРЬ ПОНИМАНИЕ"
+- scrollUntilVisible:
+    element: "МАТЕРИАЛ ПРОХОДИТ ПРОВЕРКУ"
+    direction: DOWN
+    timeout: 10000
+- assertVisible: "МАТЕРИАЛ ПРОХОДИТ ПРОВЕРКУ"
+- back
+- assertVisible: "Тренажёр татарского языка"
+- back
 - assertVisible: "Школьные предметы · подборка"
 - tapOn: "Профиль"
 - scrollUntilVisible:
@@ -27,3 +61,48 @@ appId: ru.znanie.next
 - tapOn: "Чат с родителем"
 - assertVisible: "Чат с родителем"
 - assertVisible: "Отправить"
+- back
+- tapOn: "☰"
+- scrollUntilVisible:
+    element: "Знайка Premium"
+    direction: DOWN
+    timeout: 10000
+- tapOn: "Знайка Premium"
+- scrollUntilVisible:
+    element: "ЕЖЕДНЕВНАЯ ЦЕЛЬ"
+    direction: DOWN
+    timeout: 10000
+- assertVisible: "ЕЖЕДНЕВНАЯ ЦЕЛЬ"
+- tapOn: "Ежедневный вызов"
+- assertVisible: "Сколько будет 7 × 8?"
+- tapOn: "54"
+- scrollUntilVisible:
+    element: "Пока не так.\n\n7 × 8 = 56: умножение означает сложение семи восьмёрок.\nПравильный ответ: 56"
+    direction: DOWN
+    timeout: 10000
+- assertVisible: "Пока не так.\n\n7 × 8 = 56: умножение означает сложение семи восьмёрок.\nПравильный ответ: 56"
+- assertNotVisible: "Твой прогресс"
+- scrollUntilVisible:
+    element: "Повторить вопрос"
+    direction: DOWN
+    timeout: 10000
+- tapOn: "Повторить вопрос"
+- assertVisible: "Сколько будет 7 × 8?"
+- scrollUntilVisible:
+    element: "56"
+    direction: DOWN
+    timeout: 10000
+- tapOn: "56"
+- scrollUntilVisible:
+    element: "✓ Верно! +10 баллов.\n\n7 × 8 = 56: умножение означает сложение семи восьмёрок."
+    direction: DOWN
+    timeout: 10000
+- assertVisible: "✓ Верно! +10 баллов.\n\n7 × 8 = 56: умножение означает сложение семи восьмёрок."
+- assertNotVisible: "Твой прогресс"
+# Android Back returns to the screen that launched the daily challenge.
+- back
+- scrollUntilVisible:
+    element: "ЕЖЕДНЕВНАЯ ЦЕЛЬ"
+    direction: DOWN
+    timeout: 10000
+- assertVisible: "ЕЖЕДНЕВНАЯ ЦЕЛЬ"

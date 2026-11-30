@@ -20,13 +20,17 @@ public final class SchoolProgramActivity extends Activity {
     private static final int BLUE=0xff5876df, INK=0xff263650, MUTED=0xff74829a, BG=0xfff5f8ff;
     private SharedPreferences prefs;
     private int grade;
+    private String tatarVariant = TatarProgramProfile.NATIVE_RUSSIAN;
+    private boolean fullyTatar;
     private LinearLayout page, gradeRow;
     private TextView header;
 
     @Override public void onCreate(Bundle b){
         super.onCreate(b);
         prefs=getSharedPreferences("znayka_profile",MODE_PRIVATE);
-        grade=Math.max(1,Math.min(11,prefs.getInt("grade",prefs.getInt("selected_grade",1))));
+        grade=Math.max(1,Math.min(11,prefs.getInt("selected_grade",prefs.getInt("grade",1))));
+        tatarVariant=prefs.getString(TatarProgramProfile.KEY,TatarProgramProfile.NATIVE_RUSSIAN);
+        fullyTatar=TatarProgramProfile.NATIVE_TATAR.equals(tatarVariant);
         getWindow().setStatusBarColor(BG);
         getWindow().setNavigationBarColor(Color.WHITE);
         render();
@@ -43,7 +47,7 @@ public final class SchoolProgramActivity extends Activity {
         LinearLayout top=new LinearLayout(this);top.setGravity(Gravity.CENTER_VERTICAL);
         Button back=new Button(this);back.setText("‹");back.setTextSize(24);back.setBackground(shape(Color.WHITE,14));
         top.addView(back,new LinearLayout.LayoutParams(dp(48),dp(44)));back.setOnClickListener(v->finish());
-        TextView title=label("Школьная программа",19,INK,true);title.setPadding(dp(12),0,0,0);top.addView(title);root.addView(top);
+        TextView title=label(fullyTatar ? "Мәктәп программасы" : "Школьная программа",19,INK,true);title.setPadding(dp(12),0,0,0);top.addView(title);root.addView(top);
         header=label("",12,MUTED,false);header.setPadding(dp(4),dp(8),dp(4),dp(10));root.addView(header);
         HorizontalScrollView hs=new HorizontalScrollView(this);hs.setHorizontalScrollBarEnabled(false);
         gradeRow=new LinearLayout(this);gradeRow.setOrientation(LinearLayout.HORIZONTAL);hs.addView(gradeRow);root.addView(hs);
@@ -55,15 +59,17 @@ public final class SchoolProgramActivity extends Activity {
     private void renderGrades(){
         gradeRow.removeAllViews();
         for(int g=1;g<=11;g++){
-            final int value=g;Button b=new Button(this);b.setText(""+g);b.setAllCaps(false);b.setTextSize(14);
-            b.setTextColor(g==grade?Color.WHITE:INK);b.setBackground(shape(g==grade?BLUE:Color.WHITE,13));
-            LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(dp(48),dp(44));p.rightMargin=dp(7);gradeRow.addView(b,p);
-            b.setOnClickListener(v->{grade=value;prefs.edit().putInt("grade",grade).apply();renderGrades();renderSubjects();});
+            final int value=g;Button b=new Button(this);b.setText(""+g);b.setAllCaps(false);b.setTextSize(13);
+            b.setMinWidth(0);b.setMinHeight(0);b.setPadding(0,0,0,0);
+            b.setTextColor(g==grade?Color.WHITE:INK);b.setBackground(shape(g==grade?BLUE:Color.WHITE,10));
+            LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(dp(30),dp(42));p.rightMargin=dp(4);gradeRow.addView(b,p);
+            b.setOnClickListener(v->{grade=value;prefs.edit().putInt("selected_grade",grade).putInt("grade",grade).apply();renderGrades();renderSubjects();});
         }
     }
     private void renderSubjects(){
-        page.removeAllViews();header.setText("Класс "+grade+" • темы и уроки только этого класса");
-        String tatarVariant = prefs.getString(TatarProgramProfile.KEY, TatarProgramProfile.NATIVE_RUSSIAN);
+        page.removeAllViews();header.setText(fullyTatar
+                ? "Сыйныф "+grade+" • бу сыйныфның темалары һәм дәресләре"
+                : "Класс "+grade+" • темы и уроки только этого класса");
         for(String subject:CurriculumCatalog.subjects(grade)){
             boolean isTatar = subject.toLowerCase(java.util.Locale.ROOT).contains("татар");
             String displaySubject = isTatar ? TatarProgramProfile.displaySubject(subject, tatarVariant) : subject;
@@ -73,21 +79,25 @@ public final class SchoolProgramActivity extends Activity {
             LinearLayout card=new LinearLayout(this);card.setOrientation(LinearLayout.VERTICAL);
             card.setPadding(dp(15),dp(13),dp(15),dp(13));card.setBackground(shape(Color.WHITE,18));
             LinearLayout.LayoutParams cp=new LinearLayout.LayoutParams(-1,-2);cp.bottomMargin=dp(9);page.addView(card,cp);
-            card.addView(label("КЛАСС "+grade+"  •  УЧЕБНЫЙ ПРЕДМЕТ",10,BLUE,true));
+            card.addView(label(fullyTatar ? "СЫЙНЫФ "+grade+"  •  УКУ ПӘНЕ" : "КЛАСС "+grade+"  •  УЧЕБНЫЙ ПРЕДМЕТ",10,BLUE,true));
             TextView h=label(displaySubject,16,INK,true);h.setPadding(0,dp(5),0,dp(3));card.addView(h);
-            card.addView(label(topics.length+" тематических разделов • уроки • примеры • практика",12,MUTED,false));
-            Button open=new Button(this);open.setText("Открыть темы  →");open.setAllCaps(false);
+            card.addView(label(fullyTatar
+                    ? topics.length+" тематик бүлек • дәресләр • мисаллар • гамәли эш"
+                    : topics.length+" тематических разделов • уроки • примеры • практика",12,MUTED,false));
+            Button open=new Button(this);open.setText(fullyTatar ? "Темаларны ачарга  →" : "Открыть темы  →");open.setContentDescription(fullyTatar ? "Темаларны ачарга" : "Открыть темы");open.setImportantForAccessibility(android.view.View.IMPORTANT_FOR_ACCESSIBILITY_YES);open.setAllCaps(false);
             open.setTextColor(Color.WHITE);open.setBackground(shape(BLUE,13));
+            if (fullyTatar) open.setContentDescription("Темаларны ачарга: " + displaySubject);
             LinearLayout.LayoutParams bp=new LinearLayout.LayoutParams(-1,dp(44));bp.topMargin=dp(10);card.addView(open,bp);
             open.setOnClickListener(v->showTopics(subject,displaySubject,topics));
         }
-        TextView note=label(CurriculumCatalog.sourceNote(grade)+
-          " Тематическая карта ещё проходит предметную сверку; региональные и профильные варианты уточняются по учебному плану.",11,MUTED,false);
+        TextView note=label(fullyTatar
+          ? "Тематик карта әле предмет белгечләре тарафыннан тикшерелә; төбәк һәм профиль программалары уку планы буенча төгәлләштерелә."
+          : CurriculumCatalog.sourceNote(grade)+" Тематическая карта ещё проходит предметную сверку; региональные и профильные варианты уточняются по учебному плану.",11,MUTED,false);
         note.setPadding(dp(5),dp(8),dp(5),dp(8));page.addView(note);
     }
     private void showTopics(String subject,String displaySubject,String[] topics){
-        new AlertDialog.Builder(this).setTitle(displaySubject+" • "+grade+" класс")
-          .setItems(topics,(d,which)->lesson(subject,topics[which])).setNegativeButton("Закрыть",null).show();
+        new AlertDialog.Builder(this).setTitle(displaySubject+" • "+grade+(fullyTatar ? " сыйныф" : " класс"))
+          .setItems(topics,(d,which)->lesson(subject,topics[which])).setNegativeButton(fullyTatar ? "Ябу" : "Закрыть",null).show();
     }
     private void lesson(String subject,String topic){
         Intent i=new Intent(this,LessonActivity.class);

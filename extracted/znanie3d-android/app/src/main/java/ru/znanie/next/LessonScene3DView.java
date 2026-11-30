@@ -18,7 +18,8 @@ import javax.microedition.khronos.opengles.GL10;
  */
 public final class LessonScene3DView extends GLSurfaceView {
     private final SceneRenderer renderer;
-    private float lastX, lastY;
+    private float lastX, lastY, downX, downY;
+    private boolean horizontalGesture, gestureClaimed;
 
     public LessonScene3DView(Context context, String subject, String topic) {
         super(context);
@@ -31,17 +32,45 @@ public final class LessonScene3DView extends GLSurfaceView {
 
     @Override public boolean onTouchEvent(MotionEvent event) {
         float x = event.getX(), y = event.getY();
-        if (event.getAction() == MotionEvent.ACTION_DOWN) {
-            if (getParent() != null) getParent().requestDisallowInterceptTouchEvent(true);
-            lastX = x; lastY = y; return true;
-        }
-        if (event.getAction() == MotionEvent.ACTION_MOVE) {
-            renderer.drag(x - lastX, y - lastY);
-            lastX = x; lastY = y; return true;
-        }
-        if (event.getAction() == MotionEvent.ACTION_UP || event.getAction() == MotionEvent.ACTION_CANCEL) {
-            if (event.getAction() == MotionEvent.ACTION_UP) renderer.nextStep();
+        int action = event.getAction();
+        if (action == MotionEvent.ACTION_DOWN) {
+            // Let the parent ScrollView keep ownership of vertical swipes.
             if (getParent() != null) getParent().requestDisallowInterceptTouchEvent(false);
+            lastX = x;
+            lastY = y;
+            downX = x;
+            downY = y;
+            horizontalGesture = false;
+            gestureClaimed = false;
+            return true;
+        }
+        if (action == MotionEvent.ACTION_MOVE) {
+            float totalX = x - downX;
+            float totalY = y - downY;
+            float slop = 12f * getResources().getDisplayMetrics().density;
+            if (!gestureClaimed && (Math.abs(totalX) > slop || Math.abs(totalY) > slop)) {
+                gestureClaimed = true;
+                horizontalGesture = Math.abs(totalX) > Math.abs(totalY) * 1.15f;
+                if (getParent() != null) {
+                    getParent().requestDisallowInterceptTouchEvent(horizontalGesture);
+                }
+            }
+            if (horizontalGesture) {
+                renderer.drag(x - lastX, y - lastY);
+            }
+            lastX = x;
+            lastY = y;
+            // A vertical gesture belongs to the enclosing lesson ScrollView.
+            return true;
+        }
+        if (action == MotionEvent.ACTION_UP) {
+            if (horizontalGesture) renderer.nextStep();
+            if (getParent() != null) getParent().requestDisallowInterceptTouchEvent(false);
+            return true;
+        }
+        if (action == MotionEvent.ACTION_CANCEL) {
+            if (getParent() != null) getParent().requestDisallowInterceptTouchEvent(false);
+            return true;
         }
         return true;
     }

@@ -9,7 +9,7 @@ android {
 
     defaultConfig {
         applicationId 'ru.znanie.next'
-        minSdk 23
+        minSdk 29 // Android 10 (API 29) is the minimum supported version
         targetSdk 35
         versionCode 9
         versionName '2.1.0'
@@ -25,6 +25,11 @@ android {
 }
 
 dependencies {
+    // Isolated 3D runtime prototype; native Android screens remain the app shell.
+    implementation 'org.godotengine:godot:4.7.2.stable'
+    // Godot publishes Fragment as a runtime-only dependency, but GodotActivity
+    // extends FragmentActivity and exposes AndroidX Activity APIs at compile time.
+    implementation 'androidx.fragment:fragment:1.8.6'
     implementation 'androidx.security:security-crypto:1.1.0-alpha06'
     testImplementation 'junit:junit:4.13.2'
 }

@@ -2,18 +2,32 @@ appId: ru.znanie.next
 ---
 - launchApp:
     clearState: true
-- assertVisible: "Выбери программу татарского языка"
-- tapOn: "Татарский как родной • обучение преимущественно на русском"
 - tapOn: "☰"
 - tapOn: "Школьная программа"
-- assertVisible: "Класс 1"
+- assertVisible: "Класс 1 • темы и уроки только этого класса"
 - assertVisible: "Математика"
 - tapOn: "Открыть темы"
 - assertVisible: "Отрезок, луч, многоугольник и величины"
 - tapOn: "Отрезок, луч, многоугольник и величины"
 - assertVisible: "ОБЪЯСНЕНИЕ"
-- assertVisible: "Луч начинается в одной точке"
+# The explanation is rendered as one complete paragraph TextView, so assert the
+# full visible paragraph instead of a fragment that is not a standalone UI node.
+- scrollUntilVisible:
+    element: "Точка показывает место. Отрезок — часть прямой с двумя концами. Луч начинается в одной точке и продолжается бесконечно в одном направлении. У треугольника три стороны, у четырёхугольника четыре."
+    direction: DOWN
+    timeout: 10000
+- assertVisible: "Точка показывает место. Отрезок — часть прямой с двумя концами. Луч начинается в одной точке и продолжается бесконечно в одном направлении. У треугольника три стороны, у четырёхугольника четыре."
+- scrollUntilVisible:
+    element: "ПОПРОБУЙ САМ"
+    direction: DOWN
+    timeout: 10000
 - assertVisible: "ПОПРОБУЙ САМ"
+- scrollUntilVisible:
+    element: "ОТВЕТ И РАЗБОР"
+    direction: DOWN
+    timeout: 10000
 - assertVisible: "ОТВЕТ И РАЗБОР"
-- assertVisible: "4 см > 3 см"
-- assertVisible: "3D-практика для этой темы готовится"
+- assertVisible: "Луч имеет одну начальную точку и продолжается в одну сторону; отрезок — 4 см; 4 см > 3 см; фигуры — треугольник и четырёхугольник."
+# No disabled practice CTA is shown for a lesson without a matching interactive mechanic.
+- assertNotVisible: "3D-практика для этой темы готовится"
+- assertNotVisible: "Открыть 3D-практику"

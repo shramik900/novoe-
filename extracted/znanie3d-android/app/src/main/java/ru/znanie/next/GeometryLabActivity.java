@@ -39,7 +39,9 @@ public final class GeometryLabActivity extends Activity {
         root.setBackgroundColor(Color.rgb(246,249,255));
 
         TextView heading = new TextView(this);
-        heading.setText("✧  3D-лаборатория геометрии");
+        heading.setText("3D-лаборатория геометрии");
+        heading.setContentDescription("3D-лаборатория геометрии");
+        heading.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_YES);
         heading.setTextColor(Color.rgb(31,48,78));
         heading.setTextSize(22);
         heading.setTypeface(null, android.graphics.Typeface.BOLD);
@@ -143,6 +145,8 @@ public final class GeometryLabActivity extends Activity {
         String[] names={"КУБ  •  6 квадратных граней","ТЕТРАЭДР  •  4 треугольные грани",
                 "ТРИУГОЛЬНАЯ ПРИЗМА  •  5 граней","ЧЕТЫРЁХУГОЛЬНАЯ ПИРАМИДА  •  5 граней"};
         title.setText(names[shape]);
+        title.setContentDescription(names[shape].split("  •")[0]);
+        title.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_YES);
         question.setText(String.format(Locale.getDefault(),
                 "Сколько у этой фигуры %s?", factName()));
         scoreView.setText("Верно: "+score+" из "+answered);
@@ -150,10 +154,17 @@ public final class GeometryLabActivity extends Activity {
     private void check(int value) {
         answered++;
         if(value==correct()) {
-            score++; feedback.setText("✓ Верно! У фигуры "+correct()+" "+factName()+".");
+            score++;
+            String result = "✓ Верно! У фигуры "+correct()+" "+factName()+".";
+            feedback.setText(result);
+            feedback.setContentDescription(result);
+            feedback.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_YES);
             feedback.setTextColor(Color.rgb(35,137,91));
         } else {
-            feedback.setText("Пока нет. Посчитай "+factName()+" на вращающейся модели ещё раз.");
+            String result = "Пока нет. Посчитай "+factName()+" на вращающейся модели ещё раз.";
+            feedback.setText(result);
+            feedback.setContentDescription(result);
+            feedback.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_YES);
             feedback.setTextColor(Color.rgb(190,93,65));
         }
         scoreView.setText("Верно: "+score+" из "+answered);

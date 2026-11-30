@@ -1,0 +1,34 @@
+appId: ru.znanie.next
+---
+- launchApp:
+    clearState: true
+- tapOn: "☰"
+- tapOn: "Бот-фармер"
+- assertVisible: "БОТ-ФАРМЕР"
+- assertVisible: "Шахта"
+- assertVisible: "Ферма"
+- scrollUntilVisible:
+    element: "Лаборатория"
+    direction: DOWN
+    timeout: 10000
+- assertVisible: "Лаборатория"
+- scrollUntilVisible:
+    element: "КАРТА ТОЧЕК ДОБЫЧИ"
+    direction: UP
+    timeout: 10000
+- assertVisible: "КАРТА ТОЧЕК ДОБЫЧИ"
+- scrollUntilVisible:
+    element: "УЛУЧШЕНИЯ БОТА"
+    direction: DOWN
+    timeout: 10000
+- assertVisible: "УЛУЧШЕНИЯ БОТА"
+- scrollUntilVisible:
+    element: "ПРАВИЛА ОФЛАЙН-ДОБЫЧИ"
+    direction: DOWN
+    timeout: 10000
+- assertVisible: "• Старт: 1 слот и 8 часов накопления.\n• Скорость растёт на 20% за улучшение.\n• Капа увеличивается на 2 часа за улучшение, максимум 24 часа.\n• Если приложение закрыто дольше капы, лишнее время не начисляется.\n• Данные и таймер хранятся на устройстве."
+- scrollUntilVisible:
+    element: "Забрать добычу  ✓"
+    direction: UP
+    timeout: 10000
+- assertVisible: "Забрать добычу  ✓"

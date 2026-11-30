@@ -39,9 +39,17 @@ public class AlgebraBalanceActivity extends Activity {
         root.setBackgroundColor(Color.rgb(246,249,255));
         String lessonTopic=getIntent().getStringExtra("lesson_topic");
         TextView title=new TextView(this);
-        title.setText("⚖  Алгебраические весы"+(lessonTopic==null?"":"\\n"+lessonTopic));
+        title.setText("⚖  Алгебраические весы");
         title.setTextColor(Color.rgb(31,48,78)); title.setTextSize(23); title.setGravity(Gravity.CENTER_VERTICAL);
         title.setTypeface(null,android.graphics.Typeface.BOLD); root.addView(title);
+        if (lessonTopic != null && !lessonTopic.trim().isEmpty()) {
+            TextView topicLabel = new TextView(this);
+            topicLabel.setText(lessonTopic);
+            topicLabel.setTextColor(Color.rgb(91,108,137));
+            topicLabel.setTextSize(14);
+            topicLabel.setPadding(0, dp(2), 0, dp(8));
+            root.addView(topicLabel);
+        }
         Button graphButton=new Button(this);graphButton.setText("Открыть интерактивный график функции");graphButton.setAllCaps(false);root.addView(graphButton,new LinearLayout.LayoutParams(-1,dp(46)));graphButton.setOnClickListener(v->startActivity(new Intent(this,AlgebraGraphActivity.class)));
         Button geometryButton=new Button(this);geometryButton.setText("Открыть 3D-лабораторию геометрии");geometryButton.setAllCaps(false);root.addView(geometryButton,new LinearLayout.LayoutParams(-1,dp(46)));geometryButton.setOnClickListener(v->startActivity(new Intent(this,GeometryLabActivity.class)));
         TextView intro=new TextView(this);
