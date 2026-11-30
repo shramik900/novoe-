@@ -218,7 +218,7 @@ public class MainActivity extends Activity {
             heroScene = null;
         }
         current = screen;
-        boolean wideLayout = getResources().getConfiguration().screenWidthDp >= 720;
+        boolean wideLayout = getResources().getConfiguration().orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE\n                || getResources().getConfiguration().screenWidthDp >= 720;
         LinearLayout shell = row();
         shell.setBackgroundColor(BG);
         if (wideLayout) {
