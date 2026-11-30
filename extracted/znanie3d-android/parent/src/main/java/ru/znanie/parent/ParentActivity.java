@@ -376,6 +376,7 @@ public class ParentActivity extends Activity {
                     dailyLimitInput.setError("Допустимо от 0 до 300 минут");
                     return;
                 }
+                final int selectedLimit = requested;
                 saveLimit.setEnabled(false);
                 learning.setEnabled(false);
                 games.setEnabled(false);
@@ -385,7 +386,7 @@ public class ParentActivity extends Activity {
                         .put("allowLearning", values[0])
                         .put("allowGames", values[1])
                         .put("allowOlympiads", values[2])
-                        .put("dailyLimitMinutes", requested);
+                        .put("dailyLimitMinutes", selectedLimit);
                     CloudSyncClient.saveFamilySettings(this, update, (result, saveError) -> {
                         saveLimit.setEnabled(true);
                         learning.setEnabled(true);
@@ -395,10 +396,10 @@ public class ParentActivity extends Activity {
                             status.setText("Не удалось сохранить лимит: " + saveError);
                             return;
                         }
-                        dailyLimit[0] = requested;
-                        status.setText(requested == 0
+                        dailyLimit[0] = selectedLimit;
+                        status.setText(selectedLimit == 0
                             ? "Дневной лимит отключён."
-                            : "Дневной лимит сохранён: " + requested + " мин. в день.");
+                            : "Дневной лимит сохранён: " + selectedLimit + " мин. в день.");
                     });
                 } catch (Exception exception) {
                     saveLimit.setEnabled(true);
