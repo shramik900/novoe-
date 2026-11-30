@@ -15,6 +15,8 @@ import java.net.HttpURLConnection;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.util.UUID;
+import java.util.HashSet;
+import java.util.Set;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
@@ -24,6 +26,7 @@ public final class CloudSyncClient {
     private static final String BASE_URL = BuildConfig.CLOUD_GATEWAY_URL;
     private static final ExecutorService IO_POOL = Executors.newSingleThreadExecutor();
     private static final Handler MAIN = new Handler(Looper.getMainLooper());
+    private static final Object OUTBOX_LOCK = new Object();
     private static Context appContext;
     private static final Runnable childRetry = new Runnable() {
         @Override public void run() {
@@ -133,15 +136,17 @@ public final class CloudSyncClient {
                 .put("type", type)
                 .put("payload", payload);
             SharedPreferences p = prefs(context);
-            JSONArray pending;
-            try { pending = new JSONArray(p.getString("pending_events", "[]")); } catch (Exception e) { pending = new JSONArray(); }
-            if (pending.length() >= 100) {
-                JSONArray trimmed = new JSONArray();
-                for (int i = Math.max(0, pending.length() - 99); i < pending.length(); i++) trimmed.put(pending.get(i));
-                pending = trimmed;
+            synchronized (OUTBOX_LOCK) {
+                JSONArray pending;
+                try { pending = new JSONArray(p.getString("pending_events", "[]")); } catch (Exception e) { pending = new JSONArray(); }
+                if (pending.length() >= 100) {
+                    JSONArray trimmed = new JSONArray();
+                    for (int i = Math.max(0, pending.length() - 99); i < pending.length(); i++) trimmed.put(pending.get(i));
+                    pending = trimmed;
+                }
+                pending.put(event);
+                p.edit().putString("pending_events", pending.toString()).apply();
             }
-            pending.put(event);
-            p.edit().putString("pending_events", pending.toString()).apply();
             flushPending(context);
         } catch (Exception ignored) { }
     }
@@ -152,10 +157,28 @@ public final class CloudSyncClient {
                 SharedPreferences p = prefs(context);
                 String token = p.getString(key("child", "token"), "");
                 if (token.isEmpty()) return;
-                JSONArray pending = new JSONArray(p.getString("pending_events", "[]"));
+                JSONArray pending;
+                synchronized (OUTBOX_LOCK) {
+                    pending = new JSONArray(p.getString("pending_events", "[]"));
+                }
                 if (pending.length() == 0) return;
+                Set<String> sentIds = new HashSet<>();
+                for (int i = 0; i < pending.length(); i++) {
+                    JSONObject sent = pending.optJSONObject(i);
+                    if (sent != null) sentIds.add(sent.optString("eventId", ""));
+                }
                 JSONObject response = request("POST", "/v1/sync/events", token, new JSONObject().put("events", pending));
-                if (response.optInt("accepted", -1) >= 0) p.edit().putString("pending_events", "[]").apply();
+                if (response.optInt("accepted", -1) >= 0) {
+                    synchronized (OUTBOX_LOCK) {
+                        JSONArray latest = new JSONArray(p.getString("pending_events", "[]"));
+                        JSONArray remaining = new JSONArray();
+                        for (int i = 0; i < latest.length(); i++) {
+                            JSONObject queued = latest.optJSONObject(i);
+                            if (queued == null || !sentIds.contains(queued.optString("eventId", ""))) remaining.put(latest.get(i));
+                        }
+                        p.edit().putString("pending_events", remaining.toString()).apply();
+                    }
+                }
             } catch (Exception ignored) { }
         });
     }
