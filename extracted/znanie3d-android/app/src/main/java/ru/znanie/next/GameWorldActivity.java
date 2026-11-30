@@ -259,13 +259,19 @@ public final class GameWorldActivity extends Activity {
                 draw(sphere,0,.55f,0,.75f,.65f,.62f,0,0,0,0,.88f,.69f,.35f);
                 draw(sphere,0,-.55f,0,.75f,.65f,.62f,0,0,0,0,.76f,.48f,.22f);
                 for(int i=0;i<5;i++)draw(cube,(i-2)*.85f,-1.25f,0,.45f,.22f,.35f,0,1,0,t*15+i*12,.25f+.1f*i,.48f,.8f);
-            }else{ // Informatics: animated robot with cube limbs
+            }else if(world==5){ // Informatics: animated robot with cube limbs
                 draw(cube,0,-.05f,0,.9f,1.05f,.65f,0,1,0,t*20,.22f,.55f,.86f);
                 draw(cube,0,.85f,0,.82f,.7f,.7f,0,1,0,t*20,.38f,.68f,.94f);
                 draw(sphere,-.2f,.9f,.38f,.10f,.10f,.08f,0,0,0,0,1,.9f,.35f);draw(sphere,.2f,.9f,.38f,.10f,.10f,.08f,0,0,0,0,1,.9f,.35f);
                 draw(cube,-.68f,-.05f,0,.3f,.95f,.32f,0,0,1,(float)Math.sin(t*3)*18,.28f,.43f,.75f);
                 draw(cube,.68f,-.05f,0,.3f,.95f,.32f,0,0,1,-(float)Math.sin(t*3)*18,.28f,.43f,.75f);
                 draw(cube,-.25f,-.9f,0,.32f,.8f,.35f,0,0,0,0,.17f,.28f,.5f);draw(cube,.25f,-.9f,0,.32f,.8f,.35f,0,0,0,0,.17f,.28f,.5f);
+            }else{ // Literature: open 3D book with animated page markers
+                draw(cube,-.72f,0,0,.72f,1.05f,.12f,0,0,1,-7+userRotation,.91f,.82f,.62f);
+                draw(cube,.72f,0,0,.72f,1.05f,.12f,0,0,1,7+userRotation,.98f,.91f,.76f);
+                draw(cube,0,0,.08f,.12f,1.08f,.16f,0,0,0,0,.55f,.25f,.18f);
+                for(int i=0;i<5;i++){float y=.68f-i*.31f;draw(cube,-.72f,y,.14f,.43f,.018f,.018f,0,0,1,-7,.45f,.37f,.29f);draw(cube,.72f,y,.14f,.43f,.018f,.018f,0,0,1,7,.45f,.37f,.29f);}
+                for(int i=0;i<3;i++){float a=t*38+i*120;draw(sphere,(i-1)*.62f,(float)Math.sin(t+i)*.12f,.45f,.12f,.12f,.12f,0,1,0,a,.92f,.61f,.28f);}
             }
         }
         void draw(Mesh m,float x,float y,float z,float sx,float sy,float sz,float rx,float ry,float rz,float a,float cr,float cg,float cb){
