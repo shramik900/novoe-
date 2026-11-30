@@ -75,6 +75,10 @@ async function googleAccessToken(serviceAccountJson) {
   return tokenCache.token;
 }
 
+function accountProjectId(serviceAccountJson) {
+  return JSON.parse(serviceAccountJson).project_id || "";
+}
+
 async function synthesizeGoogleSpeech(text, profile, serviceAccountJson) {
   const voiceName = resolveGoogleVoice(profile);
   if (!voiceName) throw new Error("Unsupported Google voice profile");
@@ -83,7 +87,8 @@ async function synthesizeGoogleSpeech(text, profile, serviceAccountJson) {
     method: "POST",
     headers: {
       authorization: "Bearer " + token,
-      "content-type": "application/json"
+      "content-type": "application/json",
+      "x-goog-user-project": accountProjectId(serviceAccountJson)
     },
     body: JSON.stringify({
       input: { text },
