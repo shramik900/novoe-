@@ -41,16 +41,40 @@ appId: ru.znanie.next
 - assertVisible: "Отправить"
 - back
 - tapOn: "☰"
+- scrollUntilVisible:
+    element: "Знайка Premium"
+    direction: DOWN
+    timeout: 10000
 - tapOn: "Знайка Premium"
+- scrollUntilVisible:
+    element: "ЕЖЕДНЕВНАЯ ЦЕЛЬ"
+    direction: DOWN
+    timeout: 10000
 - assertVisible: "ЕЖЕДНЕВНАЯ ЦЕЛЬ"
 - tapOn: "Ежедневный вызов"
 - assertVisible: "Сколько будет 7 × 8?"
 - tapOn: "54"
+- scrollUntilVisible:
+    element: "Пока не так.\n\n7 × 8 = 56: умножение означает сложение семи восьмёрок.\nПравильный ответ: 56"
+    direction: DOWN
+    timeout: 10000
 - assertVisible: "Пока не так.\n\n7 × 8 = 56: умножение означает сложение семи восьмёрок.\nПравильный ответ: 56"
 - assertVisible: "Правильный ответ: 56"
 - assertNotVisible: "Твой прогресс"
+- scrollUntilVisible:
+    element: "Повторить вопрос"
+    direction: DOWN
+    timeout: 10000
 - tapOn: "Повторить вопрос"
 - assertVisible: "Сколько будет 7 × 8?"
+- scrollUntilVisible:
+    element: "56"
+    direction: DOWN
+    timeout: 10000
 - tapOn: "56"
+- scrollUntilVisible:
+    element: "✓ Верно! +10 баллов.\n\n7 × 8 = 56: умножение означает сложение семи восьмёрок."
+    direction: DOWN
+    timeout: 10000
 - assertVisible: "✓ Верно! +10 баллов.\n\n7 × 8 = 56: умножение означает сложение семи восьмёрок."
 - assertNotVisible: "Твой прогресс"
