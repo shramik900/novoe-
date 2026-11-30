@@ -190,6 +190,12 @@ public class MainActivity extends Activity {
             Toast.makeText(this, "Этот раздел временно ограничен родителем.", Toast.LENGTH_LONG).show();
             screen = "home";
         }
+        // Launch the curriculum as a separate Activity without replacing the
+        // underlying dashboard with an empty screen. Back returns to this exact screen.
+        if ("programs".equals(screen)) {
+            startActivity(new Intent(this, SchoolProgramActivity.class));
+            return;
+        }
         // Stop the previous OpenGL surface before replacing the dashboard view tree.
         // This avoids a detached 3D renderer continuing to consume battery on other screens.
         if (heroScene != null) {
@@ -239,7 +245,6 @@ public class MainActivity extends Activity {
         else if ("teacherClass".equals(screen)) teacherClass();
         else if ("premium".equals(screen)) premium();
         else if ("olympiads".equals(screen)) olympiads();
-        else if ("programs".equals(screen)) programs();
         else if ("fgos".equals(screen)) fgos();
         else if ("cards".equals(screen)) cards();
         else if ("notebook".equals(screen)) notebook();
