@@ -10,6 +10,19 @@ appId: ru.znanie.next
 - assertNotVisible: "Родительский кабинет"
 - tapOn: "Школьные предметы"
 - assertVisible: "Школьные предметы · подборка"
+# Tatar subjects are listed even when a local question deck has not been published.
+- scrollUntilVisible:
+    element: "Татарский язык"
+    direction: DOWN
+    timeout: 10000
+- assertVisible: "Татарский язык"
+- assertVisible: "0 подготовленных заданий в локальной подборке"
+- tapOn: "Открыть тренажёр  →"
+- assertVisible: "Материалы готовятся"
+- assertVisible: "Здесь пока нет заданий"
+- assertVisible: "Вернуться в раздел"
+- tapOn: "Вернуться в раздел"
+- assertVisible: "Школьные предметы · подборка"
 - tapOn: "Профиль"
 - scrollUntilVisible:
     element: "СВЯЗЬ С РОДИТЕЛЕМ"
@@ -26,3 +39,18 @@ appId: ru.znanie.next
 - tapOn: "Чат с родителем"
 - assertVisible: "Чат с родителем"
 - assertVisible: "Отправить"
+- back
+- tapOn: "☰"
+- tapOn: "Знайка Premium"
+- assertVisible: "Ежедневная цель"
+- tapOn: "Ежедневный вызов"
+- assertVisible: "Сколько будет 7 × 8?"
+- tapOn: "54"
+- assertVisible: "Пока не так."
+- assertVisible: "Правильный ответ: 56"
+- assertNotVisible: "Твой прогресс"
+- tapOn: "Повторить вопрос"
+- assertVisible: "Сколько будет 7 × 8?"
+- tapOn: "56"
+- assertVisible: "Верно! +10 баллов."
+- assertNotVisible: "Твой прогресс"
