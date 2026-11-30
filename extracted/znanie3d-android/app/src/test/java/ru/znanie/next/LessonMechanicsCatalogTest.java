@@ -34,6 +34,33 @@ public class LessonMechanicsCatalogTest {
     }
 
     @Test
+    public void mapsLiteratureCompositionToInteractiveBookWorld() {
+        LessonMechanicsCatalog.Profile p = LessonMechanicsCatalog.resolve(
+            7, "Литература", "Сюжет и композиция произведения");
+        assertNotNull(p);
+        assertEquals("literature", p.mode);
+        assertTrue(p.instruction.toLowerCase().contains("кульминация"));
+    }
+
+    @Test
+    public void mapsTatarLiteratureThemeToTextStructureWorld() {
+        LessonMechanicsCatalog.Profile p = LessonMechanicsCatalog.resolve(
+            5, "Татарская литература", "Әсәрнең темасы һәм идеясе");
+        assertNotNull(p);
+        assertEquals("literature", p.mode);
+    }
+
+    @Test
+    public void routesSolidGeometryTopicsOnlyToGeometryLab() {
+        assertTrue(LessonMechanicsCatalog.supportsSolidGeometryPractice(
+            "Геометрия", "Многогранники. Призма и пирамида"));
+        assertTrue(LessonMechanicsCatalog.supportsSolidGeometryPractice(
+            "Математика", "Объём тел"));
+        assertFalse(LessonMechanicsCatalog.supportsSolidGeometryPractice(
+            "Математика", "Сложение и вычитание"));
+    }
+
+    @Test
     public void doesNotMapTatarLanguageToRussianWordPuzzle() {
         assertNull(LessonMechanicsCatalog.resolve(
             2, "Татарский язык", "Исем һәм фигыль"));
