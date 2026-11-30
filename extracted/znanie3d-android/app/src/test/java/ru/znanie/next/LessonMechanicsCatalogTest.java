@@ -43,6 +43,11 @@ public class LessonMechanicsCatalogTest {
     }
 
     @Test
+    public void literatureWorldUsesCompositionPrompt() {
+        assertTrue(GameMechanicsPanel.prompt("literature", 0).toLowerCase().contains("композицию"));
+    }
+
+    @Test
     public void mapsTatarLiteratureThemeToTextStructureWorld() {
         LessonMechanicsCatalog.Profile p = LessonMechanicsCatalog.resolve(
             5, "Татарская литература", "Әсәрнең темасы һәм идеясе");
