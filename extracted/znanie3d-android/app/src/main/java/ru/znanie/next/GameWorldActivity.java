@@ -98,6 +98,17 @@ public final class GameWorldActivity extends Activity {
         TextView title=text(TITLES[idx],19,INK,true);title.setPadding(dp(12),0,0,0);top.addView(title,new LinearLayout.LayoutParams(0,dp(46),1));
         top.addView(text("КЛАСС "+grade,10,BLUE,true));root.addView(top);
         TextView subtitle=text(SUBS[idx]+(lessonTopic==null?"":"\\nТЕМА УРОКА: "+lessonTopic),12,MUTED,false);subtitle.setPadding(dp(3),dp(6),dp(3),dp(6));root.addView(subtitle);
+        Button adventureVoice = new Button(this);
+        adventureVoice.setText("🔊  Голос приключений — Kore");
+        adventureVoice.setAllCaps(false);
+        adventureVoice.setTextColor(Color.WHITE);
+        adventureVoice.setBackground(bg(BLUE, 13));
+        root.addView(adventureVoice, new LinearLayout.LayoutParams(-1, dp(44)));
+        adventureVoice.setOnClickListener(v -> VoicePlayback.speak(this,
+            "Добро пожаловать в мир приключений! Исследуй локацию, выполняй задания и открывай новые знания!",
+            "adventure_kore", "ru", error -> {
+                if (error != null) Toast.makeText(this, error, Toast.LENGTH_LONG).show();
+            }));
         gl=new GLSurfaceView(this);gl.setEGLContextClientVersion(2);worldRenderer=new WorldRenderer(idx);gl.setRenderer(worldRenderer);gl.setRenderMode(GLSurfaceView.RENDERMODE_CONTINUOUSLY);
         gl.setOnTouchListener((view,event)->{
             if(event.getAction()==MotionEvent.ACTION_DOWN){lastTouchX=event.getX();return true;}
