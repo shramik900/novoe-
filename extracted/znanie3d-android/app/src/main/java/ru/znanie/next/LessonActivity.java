@@ -150,7 +150,7 @@ public final class LessonActivity extends Activity {
             String spoken = topic + ". " + (lesson == null
                     ? "Материал для этой темы ещё готовится."
                     : lesson.objective + ". " + lesson.explanation + ". " + lesson.keyIdea + ". " + lesson.workedExample + ". " + lesson.practice + ". " + lesson.answer + ". " + lesson.check);
-            String voice = getSharedPreferences("znayka_profile", MODE_PRIVATE).getString("voice_profile", "warm_female");
+            String voice = getSharedPreferences("znayka_profile", MODE_PRIVATE).getString("voice_profile", "lesson_aoede");
             speak.setEnabled(false);
             speak.setText("⏳  Готовим озвучку…");
             VoicePlayback.speak(this, spoken, voice, "ru", error -> {
