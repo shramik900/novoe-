@@ -311,7 +311,9 @@ public class ParentActivity extends Activity {
                 boolean nextLearning = button == learning ? checked : values[0];
                 boolean nextGames = button == games ? checked : values[1];
                 boolean nextOlympiads = button == olympiads ? checked : values[2];
-                button.setEnabled(false);
+                learning.setEnabled(false);
+                games.setEnabled(false);
+                olympiads.setEnabled(false);
                 try {
                     JSONObject update = new JSONObject()
                         .put("allowLearning", nextLearning)
@@ -319,7 +321,9 @@ public class ParentActivity extends Activity {
                         .put("allowOlympiads", nextOlympiads)
                         .put("dailyLimitMinutes", dailyLimit);
                     CloudSyncClient.saveFamilySettings(this, update, (result, saveError) -> {
-                        button.setEnabled(true);
+                        learning.setEnabled(true);
+                        games.setEnabled(true);
+                        olympiads.setEnabled(true);
                         if (saveError != null) {
                             button.setOnCheckedChangeListener(null);
                             button.setChecked(previous);
@@ -333,7 +337,9 @@ public class ParentActivity extends Activity {
                         status.setText("Изменения сохранены и синхронизированы.");
                     });
                 } catch (Exception exception) {
-                    button.setEnabled(true);
+                    learning.setEnabled(true);
+                    games.setEnabled(true);
+                    olympiads.setEnabled(true);
                     status.setText("Не удалось подготовить настройки.");
                 }
             };
