@@ -154,10 +154,17 @@ public final class GeometryLabActivity extends Activity {
     private void check(int value) {
         answered++;
         if(value==correct()) {
-            score++; feedback.setText("✓ Верно! У фигуры "+correct()+" "+factName()+".");
+            score++;
+            String result = "✓ Верно! У фигуры "+correct()+" "+factName()+".";
+            feedback.setText(result);
+            feedback.setContentDescription(result);
+            feedback.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_YES);
             feedback.setTextColor(Color.rgb(35,137,91));
         } else {
-            feedback.setText("Пока нет. Посчитай "+factName()+" на вращающейся модели ещё раз.");
+            String result = "Пока нет. Посчитай "+factName()+" на вращающейся модели ещё раз.";
+            feedback.setText(result);
+            feedback.setContentDescription(result);
+            feedback.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_YES);
             feedback.setTextColor(Color.rgb(190,93,65));
         }
         scoreView.setText("Верно: "+score+" из "+answered);
