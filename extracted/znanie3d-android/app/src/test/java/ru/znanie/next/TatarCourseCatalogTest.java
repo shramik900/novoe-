@@ -27,6 +27,29 @@ public class TatarCourseCatalogTest {
         }
     }
 
+    @Test public void nativeTatarLessonMetadataDoesNotLeakRussianTemplateLabels() {
+        for (int grade = 1; grade <= 11; grade++) {
+            for (String subject : new String[]{"Татарский язык", "Татарская литература"}) {
+                for (String topic : TatarCourseCatalog.topicTitles(grade, subject)) {
+                    LessonContentCatalog.Lesson lesson = TatarCourseCatalog.get(grade, subject, topic);
+                    assertNotNull(lesson);
+                    assertTrue(lesson.objective.startsWith("Дәрес темасы:"));
+                    assertTrue(lesson.keyIdea.startsWith("Төп материал һәм мисаллар:"));
+                    assertTrue(lesson.check.contains("темасы буенча"));
+                    assertFalse(lesson.objective.contains("Тема урока"));
+                    assertFalse(lesson.keyIdea.contains("Ключевой материал"));
+                    assertFalse(lesson.answer.contains("допустимые варианты"));
+                }
+            }
+        }
+    }
+
+    @Test public void fullyTatarPathwayUsesTatarSubjectLabels() {
+        assertTrue(TatarProgramProfile.displaySubject("Татарский язык", TatarProgramProfile.NATIVE_TATAR).startsWith("Татар теле"));
+        assertTrue(TatarProgramProfile.displaySubject("Татарская литература", TatarProgramProfile.NATIVE_TATAR).startsWith("Татар әдәбияты"));
+        assertTrue(TatarProgramProfile.displaySubject("Татарский язык", TatarProgramProfile.NATIVE_RUSSIAN).startsWith("Татарский язык"));
+    }
+
     @Test public void russianAndStatePathwaysDoNotSilentlyUseNativeTatarTrack() {
         String title = TatarCourseCatalog.topicTitles(11, "Татарский язык")[0];
         assertNull(TatarLessonCatalog.get(11, "Татарский язык", title, TatarProgramProfile.NATIVE_RUSSIAN));
