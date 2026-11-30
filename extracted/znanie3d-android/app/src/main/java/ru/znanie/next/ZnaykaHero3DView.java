@@ -120,7 +120,7 @@ public final class ZnaykaHero3DView extends GLSurfaceView {
         private final float[] view = new float[16];
         private final float[] model = new float[16];
         private final float[] mvp = new float[16];
-        private Mesh cube, sphere, cone;
+        private Mesh cube, sphere, cone, planetRing;
         private long started;
         private volatile float cameraYaw;
         private volatile float cameraDistance = 8.5f;
@@ -146,14 +146,19 @@ public final class ZnaykaHero3DView extends GLSurfaceView {
             colorLocation = GLES20.glGetUniformLocation(program, "uColor");
             cube = makeCube();
             sphere = makeSphere(24, 16);
-            cone = makeCone(24);
+            cone = makeCone(24);\n            planetRing = makeTorus(32, 8, 1.0f, 0.055f);
             started = System.currentTimeMillis();
         }
 
         @Override public void onSurfaceChanged(javax.microedition.khronos.opengles.GL10 gl, int w, int h) {
             GLES20.glViewport(0, 0, w, h);
             float aspect = (float) w / Math.max(1, h);
-            Matrix.frustumM(projection, 0, -aspect * 1.05f, aspect * 1.05f, -1.05f, 1.05f, 2.5f, 30f);
+            // Keep the full world composition visible on narrow portrait and wide landscape screens.
+            float halfWidth = 1.05f;
+            float halfHeight = 1.05f;
+            if (aspect < 1f) halfHeight = 1.05f / Math.max(0.45f, aspect);
+            else halfWidth = 1.05f * Math.min(2.2f, aspect);
+            Matrix.frustumM(projection, 0, -halfWidth, halfWidth, -halfHeight, halfHeight, 2.5f, 30f);
             updateCamera();
         }
 
@@ -200,6 +205,21 @@ public final class ZnaykaHero3DView extends GLSurfaceView {
             for (int i = 0; i < 3; i++) {
                 draw(cube, .95f + i * .72f, .73f, -1.30f, .19f, .27f, .07f, 0, 0, 0, .20f, .83f, 1f);
             }
+
+            // Four floating subject planets make the dashboard a navigable 3D world.
+            float orbit = t * 13f;
+            draw(sphere, -3.25f, 2.35f + (float)Math.sin(t * 1.1f) * .10f, -3.35f,
+                    .43f, .43f, .43f, 0, orbit, 0, .98f, .66f, .27f);
+            draw(planetRing, -3.25f, 2.35f, -3.35f, .62f, .62f, .62f, 66, orbit, 18, 1f, .84f, .48f);
+            draw(sphere, -1.85f, 2.72f + (float)Math.sin(t * 1.3f + 1f) * .09f, -3.65f,
+                    .48f, .48f, .48f, 0, -orbit * .7f, 0, .25f, .78f, .72f);
+            draw(planetRing, -1.85f, 2.72f, -3.65f, .67f, .67f, .67f, 72, -orbit * .7f, 24, .58f, .94f, .88f);
+            draw(sphere, 2.55f, 2.48f + (float)Math.sin(t * .9f + 2f) * .11f, -3.55f,
+                    .52f, .52f, .52f, 0, orbit * .55f, 0, .68f, .49f, .96f);
+            draw(planetRing, 2.55f, 2.48f, -3.55f, .72f, .72f, .72f, 62, orbit * .55f, 14, .84f, .72f, 1f);
+            draw(sphere, 3.75f, 1.95f + (float)Math.sin(t * 1.4f + 3f) * .08f, -2.6f,
+                    .34f, .34f, .34f, 0, -orbit, 0, .94f, .43f, .38f);
+            draw(planetRing, 3.75f, 1.95f, -2.6f, .49f, .49f, .49f, 68, -orbit, 20, 1f, .67f, .58f);
 
             // Friendly robot on the left.
             float robotBob = bob * .75f;
@@ -286,6 +306,37 @@ public final class ZnaykaHero3DView extends GLSurfaceView {
             GLES20.glDrawArrays(GLES20.GL_TRIANGLES, 0, mesh.count);
             GLES20.glDisableVertexAttribArray(position);
             GLES20.glDisableVertexAttribArray(normal);
+        }
+
+        private static Mesh makeTorus(int segments, int sides, float majorRadius, float minorRadius) {
+            ArrayList<Float> out = new ArrayList<>();
+            for (int i = 0; i < segments; i++) {
+                double a0 = 2.0 * Math.PI * i / segments;
+                double a1 = 2.0 * Math.PI * (i + 1) / segments;
+                for (int j = 0; j < sides; j++) {
+                    double b0 = 2.0 * Math.PI * j / sides;
+                    double b1 = 2.0 * Math.PI * (j + 1) / sides;
+                    torusVertex(out, a0, b0, majorRadius, minorRadius);
+                    torusVertex(out, a1, b0, majorRadius, minorRadius);
+                    torusVertex(out, a1, b1, majorRadius, minorRadius);
+                    torusVertex(out, a0, b0, majorRadius, minorRadius);
+                    torusVertex(out, a1, b1, majorRadius, minorRadius);
+                    torusVertex(out, a0, b1, majorRadius, minorRadius);
+                }
+            }
+            return new Mesh(toArray(out));
+        }
+
+        private static void torusVertex(ArrayList<Float> out, double a, double b,
+                                        float majorRadius, float minorRadius) {
+            float radial = majorRadius + minorRadius * (float)Math.cos(b);
+            float x = radial * (float)Math.cos(a);
+            float y = minorRadius * (float)Math.sin(b);
+            float z = radial * (float)Math.sin(a);
+            float nx = (float)Math.cos(b) * (float)Math.cos(a);
+            float ny = (float)Math.sin(b);
+            float nz = (float)Math.cos(b) * (float)Math.sin(a);
+            add(out, x, y, z, nx, ny, nz);
         }
 
         private static Mesh makeCube() {
