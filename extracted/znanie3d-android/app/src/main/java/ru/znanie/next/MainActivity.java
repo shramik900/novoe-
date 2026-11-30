@@ -143,7 +143,7 @@ public class MainActivity extends Activity {
     private void chooseTatarProgram() {
         String currentValue = prefs.getString(TatarProgramProfile.KEY, TatarProgramProfile.NATIVE_RUSSIAN);
         new AlertDialog.Builder(this)
-            .setTitle("Вариант татарской программы")
+            .setTitle("Язык изучения татарского")
             .setSingleChoiceItems(TatarProgramProfile.labels(), TatarProgramProfile.indexOf(currentValue), (dialog, which) -> {
                 String value = TatarProgramProfile.values()[which];
                 prefs.edit().putString(TatarProgramProfile.KEY, value).apply();
@@ -1324,14 +1324,14 @@ public class MainActivity extends Activity {
         space(c,10); Button save=action("Сохранить профиль",GOLD); c.addView(save);
         save.setOnClickListener(v->{String n=name.getText().toString().trim(); if(!n.isEmpty()){student=n;prefs.edit().putString("student",student).apply();Toast.makeText(this,"Профиль сохранён",Toast.LENGTH_SHORT).show();render("profile");}});
         LinearLayout tatarProgram = card();
-        tatarProgram.addView(label("ТАТАРСКАЯ ОБРАЗОВАТЕЛЬНАЯ ПРОГРАММА",10,GOLD,true));
+        tatarProgram.addView(label("ЯЗЫК ИЗУЧЕНИЯ ТАТАРСКОГО",10,GOLD,true));
         space(tatarProgram,7);
         String selectedTatarProgram = prefs.getString(TatarProgramProfile.KEY, TatarProgramProfile.NATIVE_RUSSIAN);
         tatarProgram.addView(label(TatarProgramProfile.label(selectedTatarProgram),14,TEXT,true));
         space(tatarProgram,6);
-        tatarProgram.addView(label("Отдельная программа и уровень объяснений для выбранной языковой модели.",12,MUTED,false));
+        tatarProgram.addView(label("Выбери, на каком языке проходить занятия по татарскому. Настройку можно изменить в любой момент.",12,MUTED,false));
         space(tatarProgram,10);
-        Button changeTatarProgram = action("Изменить вариант программы",CYAN);
+        Button changeTatarProgram = action("Выбрать язык обучения",CYAN);
         tatarProgram.addView(changeTatarProgram);
         changeTatarProgram.setOnClickListener(v -> chooseTatarProgram());
         if ("student".equals(role)) {
