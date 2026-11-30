@@ -12,6 +12,7 @@ import android.widget.Button;
 import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
+import android.widget.Switch;
 import android.widget.TextView;
 import android.widget.Toast;
 import org.json.JSONArray;
@@ -258,10 +259,89 @@ public class ParentActivity extends Activity {
             });
         });
 
-        LinearLayout note = card(content);
-        note.addView(text("УПРАВЛЕНИЕ ДОСТУПОМ", 11, ACCENT, true));
-        gap(note, 7);
-        note.addView(text("Настройки доступных предметов, игр и олимпиад появятся после добавления соответствующих защищённых методов на сервере. Сейчас приложение не показывает фиктивные переключатели.", 13, MUTED, false));
+        LinearLayout access = card(content);
+        access.addView(text("РОДИТЕЛЬСКИЙ КОНТРОЛЬ", 11, ACCENT, true));
+        gap(access, 5);
+        access.addView(text("Выбирайте, какие разделы будут доступны ребёнку в приложении «Знайка». Изменения синхронизируются с его телефоном.", 12, MUTED, false));
+        gap(access, 10);
+        Switch learning = new Switch(this);
+        learning.setText("Учебные предметы и уроки");
+        Switch games = new Switch(this);
+        games.setText("Обучающие игры и 3D-миры");
+        Switch olympiads = new Switch(this);
+        olympiads.setText("Олимпиады");
+        access.addView(learning);
+        access.addView(games);
+        access.addView(olympiads);
+        learning.setEnabled(false);
+        games.setEnabled(false);
+        olympiads.setEnabled(false);
+        TextView status = text("Загружаем настройки семейного доступа…", 12, MUTED, false);
+        gap(access, 8);
+        access.addView(status);
+        CloudSyncClient.loadFamilySettings(this, (data, error) -> {
+            if (isFinishing()) return;
+            if (error != null) {
+                status.setText(error.contains("device_not_paired")
+                    ? "Сначала подключите телефон ребёнка. Затем настройки станут доступны."
+                    : "Не удалось загрузить настройки: " + error);
+                return;
+            }
+            JSONObject saved = data == null ? null : data.optJSONObject("settings");
+            if (saved == null) {
+                status.setText("Сервер вернул неполные настройки.");
+                return;
+            }
+            boolean[] values = {
+                saved.optBoolean("allowLearning", true),
+                saved.optBoolean("allowGames", true),
+                saved.optBoolean("allowOlympiads", true)
+            };
+            learning.setChecked(values[0]);
+            games.setChecked(values[1]);
+            olympiads.setChecked(values[2]);
+            learning.setEnabled(true);
+            games.setEnabled(true);
+            olympiads.setEnabled(true);
+            status.setText("Настройки сохранены в семейном профиле.");
+            android.widget.CompoundButton.OnCheckedChangeListener listener = (button, checked) -> {
+                boolean previous = button == learning ? values[0] : button == games ? values[1] : values[2];
+                boolean nextLearning = button == learning ? checked : values[0];
+                boolean nextGames = button == games ? checked : values[1];
+                boolean nextOlympiads = button == olympiads ? checked : values[2];
+                button.setEnabled(false);
+                try {
+                    JSONObject update = new JSONObject()
+                        .put("allowLearning", nextLearning)
+                        .put("allowGames", nextGames)
+                        .put("allowOlympiads", nextOlympiads)
+                        .put("dailyLimitMinutes", saved.optInt("dailyLimitMinutes", 0));
+                    CloudSyncClient.saveFamilySettings(this, update, (result, saveError) -> {
+                        button.setEnabled(true);
+                        if (saveError != null) {
+                            button.setOnCheckedChangeListener(null);
+                            button.setChecked(previous);
+                            button.setOnCheckedChangeListener(listener);
+                            status.setText("Не удалось сохранить. Проверьте подключение и повторите.");
+                            return;
+                        }
+                        values[0] = nextLearning;
+                        values[1] = nextGames;
+                        values[2] = nextOlympiads;
+                        saved.put("allowLearning", nextLearning);
+                        saved.put("allowGames", nextGames);
+                        saved.put("allowOlympiads", nextOlympiads);
+                        status.setText("Изменения сохранены и синхронизированы.");
+                    });
+                } catch (Exception exception) {
+                    button.setEnabled(true);
+                    status.setText("Не удалось подготовить настройки.");
+                }
+            };
+            learning.setOnCheckedChangeListener(listener);
+            games.setOnCheckedChangeListener(listener);
+            olympiads.setOnCheckedChangeListener(listener);
+        });
     }
 
     private void renderChat() {
