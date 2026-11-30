@@ -41,6 +41,18 @@ appId: ru.znanie.next
 - tapOn: "Темаларны ачарга"
 - assertVisible: "Авазлар һәм хәрефләр"
 - tapOn: "Авазлар һәм хәрефләр"
+- assertVisible: "ДӘРЕСНЕҢ МАКСАТЫ"
+- scrollUntilVisible:
+    element: "АҢЛАТМА"
+    direction: DOWN
+    timeout: 10000
+- assertVisible: "АҢЛАТМА"
+- assertNotVisible: "ОБЪЯСНЕНИЕ"
+- scrollUntilVisible:
+    element: "МАТЕРИАЛ ТИКШЕРҮДӘ"
+    direction: DOWN
+    timeout: 10000
+- assertVisible: "МАТЕРИАЛ ТИКШЕРҮДӘ"
 - scrollUntilVisible:
     element: "Авазны әйтәбез һәм ишетәбез, хәрефне күрәбез һәм язабыз. Татар телендә сузык һәм тартык авазлар бар. Сузыклар калын һәм нечкә була."
     direction: DOWN
