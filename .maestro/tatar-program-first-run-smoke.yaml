@@ -6,6 +6,10 @@ appId: ru.znanie.next
 - assertNotVisible: "Выбери программу татарского языка"
 # The Tatar learning-language selector is inside Settings/Profile, not on first launch.
 - tapOn: "☰"
+- scrollUntilVisible:
+    element: "Профиль и настройки"
+    direction: DOWN
+    timeout: 10000
 - tapOn: "Профиль и настройки"
 - assertVisible: "Настройки и профиль"
 # The settings page is a long scrollable screen; bring the language card into view.
