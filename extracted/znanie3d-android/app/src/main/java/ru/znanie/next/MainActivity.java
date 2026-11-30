@@ -456,6 +456,13 @@ public class MainActivity extends Activity {
 
     private void cards() {
         heading("Обучающие 3D-миры","Выбирай учебные игры и отправляй бота за ресурсами.");
+        LinearLayout worldCard = card();
+        worldCard.addView(label("БОЛЬШОЙ 3D-МИР", 11, CYAN, true));
+        space(worldCard, 6);
+        worldCard.addView(label("Центральный город, интерактивные планеты и два режима камеры. Это первый технический прототип.", 13, TEXT, false));
+        Button worldOpen = action("Открыть большой 3D-мир  →", GOLD);
+        worldCard.addView(worldOpen);
+        worldOpen.setOnClickListener(v -> startActivity(new Intent(this, World3DActivity.class)));
         LinearLayout farmer = card();
         farmer.setOrientation(LinearLayout.HORIZONTAL);
         farmer.setGravity(Gravity.CENTER_VERTICAL);
