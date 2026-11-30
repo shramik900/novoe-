@@ -11,3 +11,7 @@ appId: ru.znanie.next
 - tapOn: "Профиль"
 - assertVisible: "СВЯЗЬ С РОДИТЕЛЕМ"
 - assertVisible: "Создать код привязки"
+- tapOn: "☰"
+- tapOn: "Чат с родителем"
+- assertVisible: "Чат с родителем"
+- assertVisible: "Отправить"
