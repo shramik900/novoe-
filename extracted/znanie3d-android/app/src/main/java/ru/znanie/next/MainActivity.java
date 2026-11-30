@@ -1596,6 +1596,8 @@ public class MainActivity extends Activity {
         space(c,10); Button save=action("Сохранить профиль",GOLD); c.addView(save);
         save.setOnClickListener(v->{String n=name.getText().toString().trim(); if(!n.isEmpty()){student=n;prefs.edit().putString("student",student).apply();Toast.makeText(this,"Профиль сохранён",Toast.LENGTH_SHORT).show();render("profile");}});
         space(page,10);
+        addVoiceSettingsCard();
+        space(page,10);
         LinearLayout tatarProgram = card();
         tatarProgram.addView(label("ЯЗЫК ИЗУЧЕНИЯ ТАТАРСКОГО",10,GOLD,true));
         space(tatarProgram,7);
@@ -1626,6 +1628,55 @@ public class MainActivity extends Activity {
         about.addView(label("Нативное Android-приложение • Режим: "+("teacher".equals(role)?"Учитель":"Ученик")+" • Локальное сохранение • Интернет-поиск",12,MUTED,false));
         space(about,10); about.addView(label("Версия 2.0 • Предварительная сборка",11,CYAN,true));
         // about is already attached by card().
+    }
+
+    private void addVoiceSettingsCard() {
+        LinearLayout voice = card();
+        voice.addView(label("ГОЛОС ЗНАЙКИ", 15, TEXT, true));
+        space(voice, 6);
+        voice.addView(label("Выбирай звучание помощника. Кнопка «Пример» воспроизводит настоящую облачную озвучку, а не системный голос Android.", 12, MUTED, false));
+        space(voice, 10);
+        String selected = prefs.getString("voice_profile", "warm_female");
+        String[][] options = {
+            {"warm_female", "🌷  Мягкий женский", "Тёплый, спокойный голос для уроков"},
+            {"bright_female", "✨  Энергичный женский", "Бодрый и выразительный"},
+            {"calm_male", "📘  Спокойный мужской", "Ровный, уверенный темп"},
+            {"friendly_male", "🚀  Дружелюбный мужской", "Живой и поддерживающий"}
+        };
+        for (String[] option : options) {
+            LinearLayout item = row();
+            item.setPadding(dp(9), dp(8), dp(5), dp(8));
+            LinearLayout info = column();
+            info.addView(label((selected.equals(option[0]) ? "✓  " : "") + option[1], 13, selected.equals(option[0]) ? CYAN : TEXT, true));
+            space(info, 3);
+            info.addView(label(option[2], 10, MUTED, false));
+            item.addView(info, new LinearLayout.LayoutParams(0, -2, 1));
+            Button choose = action(selected.equals(option[0]) ? "Выбран" : "Выбрать", selected.equals(option[0]) ? CYAN : PANEL2);
+            if (!selected.equals(option[0])) choose.setTextColor(TEXT);
+            item.addView(choose, new LinearLayout.LayoutParams(dp(88), dp(42)));
+            choose.setOnClickListener(v -> {
+                prefs.edit().putString("voice_profile", option[0]).apply();
+                Toast.makeText(this, "Голос Знайки сохранён", Toast.LENGTH_SHORT).show();
+                render("profile");
+            });
+            Button preview = action("▶", GOLD);
+            item.addView(preview, new LinearLayout.LayoutParams(dp(48), dp(42)));
+            preview.setOnClickListener(v -> VoicePlayback.speak(this,
+                "Привет! Я Знайка. Давай вместе узнавать новое, разбираться в сложных темах и радоваться каждому успеху!",
+                option[0], "ru", (error) -> {
+                    if (error != null) Toast.makeText(this, error, Toast.LENGTH_LONG).show();
+                }));
+            voice.addView(item);
+            View divider = new View(this);
+            divider.setBackgroundColor(Color.rgb(232, 237, 246));
+            voice.addView(divider, new LinearLayout.LayoutParams(-1, dp(1)));
+        }
+        space(voice, 8);
+        voice.addView(label("Татарская озвучка", 13, TEXT, true));
+        space(voice, 4);
+        voice.addView(label("Для татарского языка подключим отдельную озвучку с проверкой носителем языка. Пока не подменяем её русским произношением.", 11, MUTED, false));
+        space(voice, 8);
+        voice.addView(label("Для воспроизведения нужен ключ ElevenLabs в секретах Cloudflare Worker. Ключ хранится только на сервере и не попадёт в APK.", 10, MUTED, false));
     }
 
     private void premium() {
