@@ -20,10 +20,10 @@ public final class TatarProgramProfile {
             (subject.toLowerCase(java.util.Locale.ROOT).contains("литератур") ||
              subject.toLowerCase(java.util.Locale.ROOT).contains("чтение"));
         if (literature) {
-            if (NATIVE_TATAR.equals(variant)) return "Татарская литература • обучение на татарском";
+            if (NATIVE_TATAR.equals(variant)) return "Татар әдәбияты • татарча укыту";
             return "Литературное чтение на родном татарском";
         }
-        if (NATIVE_TATAR.equals(variant)) return "Татарский язык • обучение полностью на татарском";
+        if (NATIVE_TATAR.equals(variant)) return "Татар теле • тулысынча татарча укыту";
         return "Татарский язык • объяснения на русском";
     }
 
