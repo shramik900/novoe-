@@ -288,15 +288,35 @@ public class ParentActivity extends Activity {
         gap(access, 14);
         access.addView(limitTitle);
         gap(access, 5);
-        EditText dailyLimitInput = new EditText(this);
-        dailyLimitInput.setSingleLine(true);
-        dailyLimitInput.setInputType(2);
-        dailyLimitInput.setHint("0 — без ограничения, максимум 1440 минут");
-        dailyLimitInput.setTextColor(TEXT);
-        dailyLimitInput.setHintTextColor(MUTED);
-        dailyLimitInput.setPadding(dp(12), dp(10), dp(12), dp(10));
-        dailyLimitInput.setBackground(shape(BG, 12));
-        access.addView(dailyLimitInput);
+        LinearLayout limitInputs = new LinearLayout(this);
+        limitInputs.setOrientation(LinearLayout.HORIZONTAL);
+        EditText limitHoursInput = new EditText(this);
+        limitHoursInput.setSingleLine(true);
+        limitHoursInput.setInputType(2);
+        limitHoursInput.setHint("Часы");
+        limitHoursInput.setText("3");
+        limitHoursInput.setTextColor(TEXT);
+        limitHoursInput.setHintTextColor(MUTED);
+        limitHoursInput.setPadding(dp(12), dp(10), dp(12), dp(10));
+        limitHoursInput.setBackground(shape(BG, 12));
+        limitInputs.addView(limitHoursInput, new LinearLayout.LayoutParams(0, -2, 1));
+        TextView hoursSuffix = text(" ч. ", 14, MUTED, true);
+        limitInputs.addView(hoursSuffix, new LinearLayout.LayoutParams(-2, dp(48)));
+        EditText limitMinutesInput = new EditText(this);
+        limitMinutesInput.setSingleLine(true);
+        limitMinutesInput.setInputType(2);
+        limitMinutesInput.setHint("Минуты");
+        limitMinutesInput.setText("30");
+        limitMinutesInput.setTextColor(TEXT);
+        limitMinutesInput.setHintTextColor(MUTED);
+        limitMinutesInput.setPadding(dp(12), dp(10), dp(12), dp(10));
+        limitMinutesInput.setBackground(shape(BG, 12));
+        limitInputs.addView(limitMinutesInput, new LinearLayout.LayoutParams(0, -2, 1));
+        TextView minutesSuffix = text(" мин.", 14, MUTED, true);
+        limitInputs.addView(minutesSuffix, new LinearLayout.LayoutParams(-2, dp(48)));
+        access.addView(limitInputs);
+        gap(access, 5);
+        access.addView(text("От 0 до 24 часов. 0 ч. 0 мин. — без ограничения.", 11, MUTED, false));
         gap(access, 8);
         Button saveLimit = button("Сохранить дневной лимит");
         access.addView(saveLimit);
@@ -323,7 +343,8 @@ public class ParentActivity extends Activity {
                 saved.optBoolean("allowOlympiads", true)
             };
             int[] dailyLimit = {Math.max(0, Math.min(1440, saved.optInt("dailyLimitMinutes", 0)))};
-            dailyLimitInput.setText(dailyLimit[0] == 0 ? "" : String.valueOf(dailyLimit[0]));
+            limitHoursInput.setText(String.valueOf(dailyLimit[0] / 60));
+            limitMinutesInput.setText(String.valueOf(dailyLimit[0] % 60));
             saveLimit.setEnabled(true);
             learning.setChecked(values[0]);
             games.setChecked(values[1]);
@@ -371,20 +392,30 @@ public class ParentActivity extends Activity {
                 }
             };
             saveLimit.setOnClickListener(v -> {
-                String raw = dailyLimitInput.getText().toString().trim();
-                int requested = 0;
-                if (!raw.isEmpty()) {
-                    try { requested = Integer.parseInt(raw); }
-                    catch (NumberFormatException ignored) {
-                        dailyLimitInput.setError("Введите число от 0 до 300");
-                        return;
-                    }
-                }
-                if (requested < 0 || requested > 1440) {
-                    dailyLimitInput.setError("Допустимо от 0 до 1440 минут");
+                String rawHours = limitHoursInput.getText().toString().trim();
+                String rawMinutes = limitMinutesInput.getText().toString().trim();
+                int hours;
+                int minutes;
+                try {
+                    hours = rawHours.isEmpty() ? 0 : Integer.parseInt(rawHours);
+                    minutes = rawMinutes.isEmpty() ? 0 : Integer.parseInt(rawMinutes);
+                } catch (NumberFormatException ignored) {
+                    limitHoursInput.setError("Введите целое число часов");
                     return;
                 }
-                final int selectedLimit = requested;
+                if (hours < 0 || hours > 24) {
+                    limitHoursInput.setError("Допустимо от 0 до 24 часов");
+                    return;
+                }
+                if (minutes < 0 || minutes > 59) {
+                    limitMinutesInput.setError("Минуты должны быть от 0 до 59");
+                    return;
+                }
+                if (hours == 24 && minutes != 0) {
+                    limitMinutesInput.setError("При 24 часах минуты должны быть равны 0");
+                    return;
+                }
+                final int selectedLimit = hours * 60 + minutes;
                 saveLimit.setEnabled(false);
                 learning.setEnabled(false);
                 games.setEnabled(false);
@@ -407,7 +438,7 @@ public class ParentActivity extends Activity {
                         dailyLimit[0] = selectedLimit;
                         status.setText(selectedLimit == 0
                             ? "Дневной лимит отключён."
-                            : "Дневной лимит сохранён: " + selectedLimit + " мин. в день.");
+                            : "Дневной лимит сохранён: " + hours + " ч. " + minutes + " мин. (" + selectedLimit + " минут в Cloudflare).");
                     });
                 } catch (Exception exception) {
                     saveLimit.setEnabled(true);
