@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { normalizeFamilySettings } from "../src/family-settings.js";
+import { normalizeFamilySettings, validateFamilySettingsInput } from "../src/family-settings.js";
 
 test("uses safe defaults when no settings are stored", () => {
   assert.deepEqual(normalizeFamilySettings(null), {
@@ -37,4 +37,34 @@ test("clamps malformed or out-of-range values to safe defaults", () => {
     allowOlympiads: true,
     dailyLimitMinutes: 0
   });
+});
+
+test("accepts a complete parent policy update", () => {
+  assert.deepEqual(validateFamilySettingsInput({
+    allowLearning: false,
+    allowGames: true,
+    allowOlympiads: false,
+    dailyLimitMinutes: 60
+  }), {
+    allowLearning: false,
+    allowGames: true,
+    allowOlympiads: false,
+    dailyLimitMinutes: 60
+  });
+});
+
+test("rejects partial, non-boolean, and out-of-range policy updates", () => {
+  assert.equal(validateFamilySettingsInput({ allowLearning: true }), null);
+  assert.equal(validateFamilySettingsInput({
+    allowLearning: "false",
+    allowGames: true,
+    allowOlympiads: true,
+    dailyLimitMinutes: 0
+  }), null);
+  assert.equal(validateFamilySettingsInput({
+    allowLearning: true,
+    allowGames: true,
+    allowOlympiads: true,
+    dailyLimitMinutes: 301
+  }), null);
 });
