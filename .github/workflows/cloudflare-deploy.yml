@@ -3,6 +3,7 @@ name: Deploy Cloudflare Worker and D1
 on:
   push:
     branches:
+      - feature/znayka-full-3d-redesign
       - feature/znayka-split-parent-app
     paths:
       - "cloudflare-gateway/**"
