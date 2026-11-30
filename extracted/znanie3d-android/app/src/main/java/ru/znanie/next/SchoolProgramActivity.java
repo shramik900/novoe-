@@ -76,7 +76,13 @@ public final class SchoolProgramActivity extends Activity {
         for(String subject:CurriculumCatalog.subjects(grade)){
             if (!focusSubject.isEmpty()) {
                 boolean match = subject.equalsIgnoreCase(focusSubject)
-                        || ("Математика".equals(focusSubject) && (subject.equals("Алгебра") || subject.equals("Геометрия")));
+                        || ("Математика".equals(focusSubject) && (subject.equals("Алгебра") || subject.equals("Геометрия")))
+                        || (grade <= 4 && ("Химия".equals(focusSubject) || "Физика".equals(focusSubject)
+                            || "Биология".equals(focusSubject) || "История".equals(focusSubject)
+                            || "География".equals(focusSubject)) && subject.equals("Окружающий мир"))
+                        || (grade >= 5 && grade <= 6 && ("Химия".equals(focusSubject) || "Физика".equals(focusSubject))
+                            && subject.equals("Естествознание"))
+                        || (grade >= 5 && grade <= 6 && "История".equals(focusSubject) && subject.equals("История"));
                 if (!match) continue;
             }
             boolean isTatar = subject.toLowerCase(java.util.Locale.ROOT).contains("татар");
