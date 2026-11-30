@@ -732,19 +732,6 @@ public class MainActivity extends Activity {
         quick.addView(quickHomeTile("🎮", "Игры", "learn", Color.rgb(130, 79, 220)), new LinearLayout.LayoutParams(0, dp(92), 1));
         page.addView(quick);
 
-        space(page, 7);
-        LinearLayout olympiad = column();
-        olympiad.setPadding(dp(17), dp(16), dp(17), dp(16));
-        olympiad.setBackground(gradient(Color.rgb(31, 102, 180), Color.rgb(86, 67, 170), 22));
-        olympiad.setElevation(dp(4));
-        olympiad.addView(label("🏆  ОЛИМПИАДА «ЭВЕРЕСТ»", 16, Color.WHITE, true));
-        space(olympiad, 5);
-        olympiad.addView(label("Проверь свои знания и открой новые вершины!", 12, Color.rgb(237, 241, 255), false));
-        space(olympiad, 10);
-        Button join = action("Участвовать  →", Color.rgb(255, 195, 55));
-        olympiad.addView(join);
-        join.setOnClickListener(v -> render("olympiads"));
-        page.addView(olympiad, new LinearLayout.LayoutParams(-1, -2));
     }
 
     private void chooseGrade() {
@@ -1240,8 +1227,29 @@ public class MainActivity extends Activity {
         info.addView(label("В этой сборке Premium-функции доступны в демонстрационном режиме. Оплата, подписка и серверная синхронизация пока не подключены.",12,MUTED,false));
     }
     private void olympiads() {
-        heading("Олимпиады и конкурсы","Каталог направлений из znanie-3d-modules. Названия и возрастные диапазоны — справочная подборка; сроки и официальный статус проверяй у организатора.");
+        heading("Олимпиады и конкурсы","Выбирай соревнование и готовься по предметам. Сроки и правила участия уточняй у организатора.");
+        LinearLayout everest = column();
+        everest.setPadding(dp(18), dp(18), dp(18), dp(18));
+        everest.setBackground(gradient(Color.rgb(25, 100, 190), Color.rgb(91, 67, 176), 22));
+        everest.setElevation(dp(4));
+        everest.addView(label("🏆  ГЛАВНАЯ ОЛИМПИАДА", 10, Color.rgb(255, 222, 125), true));
+        space(everest, 7);
+        everest.addView(label("Эверест", 24, Color.WHITE, true));
+        space(everest, 5);
+        everest.addView(label("1–11 классы • все основные школьные предметы • тренировка и личный прогресс", 12, Color.rgb(235, 242, 255), false));
+        space(everest, 12);
+        Button everestTrain = action("Выбрать предмет и тренироваться  →", Color.rgb(255, 195, 55));
+        everest.addView(everestTrain);
+        everestTrain.setOnClickListener(v -> {
+            nativeCardIndex = 0;
+            render("cards");
+        });
+        page.addView(everest, new LinearLayout.LayoutParams(-1, -2));
+        space(page, 12);
+        page.addView(label("ВСЕ ОЛИМПИАДЫ И КОНКУРСЫ", 13, TEXT, true));
+        space(page, 8);
         for(String[] item:NativeContent.OLYMPIADS) {
+            if (item[0].toLowerCase(java.util.Locale.ROOT).contains("эверест")) continue;
             LinearLayout c=card();
             c.addView(label("ОЛИМПИАДНЫЙ КАТАЛОГ",10,GOLD,true)); space(c,6);
             c.addView(label(item[0],17,TEXT,true)); space(c,4);
