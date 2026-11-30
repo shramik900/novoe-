@@ -50,7 +50,16 @@ public final class SchoolProgramActivity extends Activity {
         LinearLayout top=new LinearLayout(this);top.setGravity(Gravity.CENTER_VERTICAL);
         Button back=new Button(this);back.setText("‹");back.setTextSize(24);back.setBackground(shape(Color.WHITE,14));
         top.addView(back,new LinearLayout.LayoutParams(dp(48),dp(44)));back.setOnClickListener(v->finish());
-        TextView title=label(fullyTatar ? "Мәктәп программасы" : "Школьная программа",19,INK,true);title.setPadding(dp(12),0,0,0);top.addView(title);root.addView(top);
+        TextView title=label(fullyTatar ? "Мәктәп программасы" : "Школьная программа",19,INK,true);title.setPadding(dp(12),0,0,0);
+        top.addView(title,new LinearLayout.LayoutParams(0,-2,1));
+        Button profile=new Button(this);profile.setText(fullyTatar ? "Профиль" : "Профиль");profile.setAllCaps(false);profile.setTextSize(11);profile.setBackground(shape(Color.WHITE,12));
+        top.addView(profile,new LinearLayout.LayoutParams(dp(86),dp(42)));
+        profile.setOnClickListener(v->{
+            Intent intent=new Intent(this,MainActivity.class);
+            intent.setData(android.net.Uri.parse("znayka://open/profile"));
+            startActivity(intent);
+        });
+        root.addView(top);
         header=label("",12,MUTED,false);header.setPadding(dp(4),dp(8),dp(4),dp(10));root.addView(header);
         HorizontalScrollView hs=new HorizontalScrollView(this);hs.setHorizontalScrollBarEnabled(false);
         gradeRow=new LinearLayout(this);gradeRow.setOrientation(LinearLayout.HORIZONTAL);hs.addView(gradeRow);root.addView(hs);
