@@ -50,7 +50,7 @@ public class LessonMechanicsCatalogTest {
     @Test
     public void mapsTatarLiteratureThemeToTextStructureWorld() {
         LessonMechanicsCatalog.Profile p = LessonMechanicsCatalog.resolve(
-            5, "Татарская литература", "Әсәрнең темасы һәм идеясе");
+            5, "Татарская литература", "Татар халык әкиятләре һәм риваятьләр");
         assertNotNull(p);
         assertEquals("literature", p.mode);
     }
