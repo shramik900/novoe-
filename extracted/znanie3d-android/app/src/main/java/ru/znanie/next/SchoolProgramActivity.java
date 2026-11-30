@@ -76,7 +76,7 @@ public final class SchoolProgramActivity extends Activity {
             card.addView(label("КЛАСС "+grade+"  •  УЧЕБНЫЙ ПРЕДМЕТ",10,BLUE,true));
             TextView h=label(displaySubject,16,INK,true);h.setPadding(0,dp(5),0,dp(3));card.addView(h);
             card.addView(label(topics.length+" тематических разделов • уроки • примеры • практика",12,MUTED,false));
-            Button open=new Button(this);open.setText("Открыть темы  →");open.setAllCaps(false);
+            Button open=new Button(this);open.setText("Открыть темы  →");open.setContentDescription("Открыть темы");open.setImportantForAccessibility(android.view.View.IMPORTANT_FOR_ACCESSIBILITY_YES);open.setAllCaps(false);
             open.setTextColor(Color.WHITE);open.setBackground(shape(BLUE,13));
             LinearLayout.LayoutParams bp=new LinearLayout.LayoutParams(-1,dp(44));bp.topMargin=dp(10);card.addView(open,bp);
             open.setOnClickListener(v->showTopics(subject,displaySubject,topics));
