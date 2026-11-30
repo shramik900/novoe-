@@ -93,6 +93,20 @@ public final class CloudSyncClient {
     public static void createPairCode(Context context, Callback callback) {
         withToken(context, "child", "/v1/pair/create", "POST", new JSONObject(), callback);
     }
+    public static void loadChatMessages(Context context, long after, Callback callback) {
+        withToken(context, "child", "/v1/chat/messages?after=" + Math.max(0, after), "GET", null, callback);
+    }
+    public static void sendChatMessage(Context context, String message, Callback callback) {
+        try {
+            JSONObject payload = new JSONObject()
+                .put("messageId", UUID.randomUUID().toString().replace("-", ""))
+                .put("body", message == null ? "" : message);
+            withToken(context, "child", "/v1/chat/messages", "POST", payload, callback);
+        } catch (Exception e) {
+            callback.done(null, e.getMessage());
+        }
+    }
+
     public static void sendProgress(Context context, String student, int points, int lessons) {
         try {
             JSONObject payload = new JSONObject().put("student", student).put("points", points).put("lessons", lessons);
