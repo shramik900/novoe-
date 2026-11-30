@@ -1007,10 +1007,14 @@ public class MainActivity extends Activity {
         experiment.addView(reaction,new LinearLayout.LayoutParams(-1,dp(230)));
         space(experiment,10);
         TextView status=label("Готово к запуску • виртуальная модель",12,CYAN,true);
-        experiment.addView(status); space(experiment,8);
+        experiment.addView(status); space(experiment,5);
+        TextView stage=label("Реакция идёт: образуются пузырьки CO₂…",12,CYAN,true);
+        stage.setVisibility(View.GONE);
+        experiment.addView(stage); space(experiment,8);
         Button run=action("▶  Запустить реакцию",GOLD); experiment.addView(run);
         run.setOnClickListener(v->{
-            status.setText("Реакция идёт: образуются пузырьки CO₂…");
+            stage.setVisibility(View.VISIBLE);
+            status.setText("Реакция началась • наблюдай за образованием газа.");
             run.setEnabled(false); run.setText("Реакция выполняется…");
             reaction.startReaction(()->{
                 status.setText("Опыт завершён! Выделился углекислый газ CO₂.");
