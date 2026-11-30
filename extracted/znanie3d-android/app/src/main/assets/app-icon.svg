@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#4059a8"/><stop offset=".58" stop-color="#7146a8"/><stop offset="1" stop-color="#b14b8a"/></linearGradient><linearGradient id="planet" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#8ff1e0"/><stop offset="1" stop-color="#3976c8"/></linearGradient></defs>
+<rect width="512" height="512" rx="112" fill="#10172f"/><rect x="22" y="22" width="468" height="468" rx="100" fill="url(#bg)"/>
+<circle cx="250" cy="254" r="132" fill="url(#planet)"/><path d="M124 255c65-90 187-122 268-55M127 294c89 65 193 60 258-8" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="16" stroke-linecap="round"/>
+<path d="M337 96l18 42 45 4-34 30 10 44-39-23-39 23 10-44-34-30 45-4z" fill="#ffd166"/>
+<path d="M91 125l10 23 25 2-19 17 6 24-22-13-22 13 6-24-19-17 25-2z" fill="#fff" opacity=".9"/>
+<text x="256" y="438" text-anchor="middle" font-family="Arial,sans-serif" font-size="54" font-weight="900" fill="#fff">3D</text></svg>

@@ -1,0 +1,18 @@
+appId: ru.znanie.parent
+---
+- launchApp:
+    clearState: true
+- assertVisible: "ЗНАЙКА • РОДИТЕЛЯМ"
+- assertVisible: "Главная"
+- tapOn: "Ребёнок"
+- assertVisible: "ПРОФИЛЬ РЕБЁНКА"
+- assertVisible: "Подключить ребёнка"
+- tapOn: "Чат"
+- assertVisible: "СЕМЕЙНЫЙ ЧАТ"
+- assertVisible: "Отправить"
+- tapOn: "Отчёты"
+- assertVisible: "УЧЕБНАЯ АКТИВНОСТЬ"
+- tapOn: "Настройки"
+- assertVisible: "НАСТРОЙКИ СЕМЬИ"
+- tapOn: "Главная"
+- assertVisible: "Ваш семейный учебный центр"

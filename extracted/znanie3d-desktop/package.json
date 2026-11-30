@@ -1,0 +1,60 @@
+{
+  "name": "znanie-3d-desktop",
+  "version": "1.0.0",
+  "description": "Знание 3D — desktop app for Windows, macOS and Linux",
+  "main": "main.cjs",
+  "author": "Знание 3D",
+  "license": "UNLICENSED",
+  "scripts": {
+    "start": "electron .",
+    "build": "electron-builder",
+    "build:win": "electron-builder --win",
+    "build:mac": "electron-builder --mac",
+    "build:linux": "electron-builder --linux"
+  },
+  "devDependencies": {
+    "electron": "^35.0.0",
+    "electron-builder": "^26.0.0"
+  },
+  "build": {
+    "appId": "ru.znanie.desktop",
+    "productName": "Знание 3D",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.cjs"
+    ],
+    "asar": true,
+    "win": {
+      "target": [
+        "nsis",
+        "portable"
+      ]
+    },
+    "mac": {
+      "target": [
+        "dmg",
+        "zip"
+      ]
+    },
+    "linux": {
+      "target": [
+        "AppImage",
+        "deb"
+      ],
+      "category": "Education",
+      "maintainer": "Знание 3D"
+    },
+    "extraResources": [
+      {
+        "from": "../znanie3d-android/app/src/main/assets",
+        "to": "assets",
+        "filter": [
+          "**/*"
+        ]
+      }
+    ]
+  },
+  "homepage": "https://github.com/shramik900/novoe-"
+}

@@ -1,0 +1,26 @@
+appId: ru.znanie.next
+---
+- launchApp:
+    clearState: true
+- assertVisible: "Выбери программу татарского языка"
+- tapOn: "Татарский как родной • обучение преимущественно на русском"
+- tapOn: "☰"
+- tapOn: "Игры"
+- assertVisible: "Обучающие 3D-миры"
+- tapOn: "Играть: Весы и числа"
+- assertVisible: "Алгебраические весы"
+- tapOn: "Открыть 3D-лабораторию геометрии"
+- assertVisible: "3D-лаборатория геометрии"
+- tapOn: "Призма"
+- assertVisible: "ТРИУГОЛЬНАЯ ПРИЗМА"
+- tapOn: "5"
+- assertVisible: "Верно!"
+- tapOn: "Следующий вопрос"
+- tapOn: "9"
+- assertVisible: "Верно!"
+- tapOn: "Пирамида"
+- assertVisible: "ЧЕТЫРЁХУГОЛЬНАЯ ПИРАМИДА"
+- tapOn: "Следующий вопрос"
+- tapOn: "Следующий вопрос"
+- tapOn: "5"
+- assertVisible: "Верно!"

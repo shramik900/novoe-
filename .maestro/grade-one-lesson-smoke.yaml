@@ -1,0 +1,17 @@
+appId: ru.znanie.next
+---
+- launchApp:
+    clearState: true
+- tapOn: "☰"
+- tapOn: "Школьная программа"
+- assertVisible: "Класс 1"
+- assertVisible: "Математика"
+- tapOn: "Открыть темы"
+- assertVisible: "Отрезок, луч, многоугольник и величины"
+- tapOn: "Отрезок, луч, многоугольник и величины"
+- assertVisible: "ОБЪЯСНЕНИЕ"
+- assertVisible: "Луч начинается в одной точке"
+- assertVisible: "ПОПРОБУЙ САМ"
+- assertVisible: "ОТВЕТ И РАЗБОР"
+- assertVisible: "4 см > 3 см"
+- assertVisible: "3D-практика для этой темы готовится"

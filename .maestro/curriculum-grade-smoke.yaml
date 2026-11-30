@@ -1,0 +1,25 @@
+appId: ru.znanie.next
+---
+- launchApp:
+    clearState: true
+- tapOn: "☰"
+- tapOn: "Школьная программа"
+- assertVisible: "Школьная программа"
+- assertVisible: "Класс 1"
+- assertVisible: "Математика"
+- tapOn: "7"
+- assertVisible: "Класс 7"
+- assertVisible: "Алгебра"
+- assertVisible: "Физика"
+- tapOn: "Открыть темы"
+- assertVisible: "Линейные уравнения и задачи"
+- tapOn: "Линейные уравнения и задачи"
+- assertVisible: "ОБЪЯСНЕНИЕ"
+- assertVisible: "РАЗОБРАННЫЙ ПРИМЕР"
+- assertVisible: "ОТВЕТ И РАЗБОР"
+- assertVisible: "МАТЕРИАЛ ПРОХОДИТ ПРОВЕРКУ"
+- assertVisible: "x=4"
+- assertVisible: "Открыть 3D-практику"
+- tapOn: "Открыть 3D-практику"
+- assertVisible: "Алгебраические весы"
+- assertVisible: "Линейные уравнения и задачи"
