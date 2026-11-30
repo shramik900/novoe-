@@ -1556,7 +1556,7 @@ public class MainActivity extends Activity {
             if (spokenAnswer.isEmpty()) return;
             speakAnswer.setEnabled(false);
             speakAnswer.setText("⏳  Готовим голос…");
-            String voice = prefs.getString("voice_profile", "warm_female");
+            String voice = prefs.getString("voice_profile", "lesson_aoede");
             VoicePlayback.speak(this, spokenAnswer, voice, "ru", error -> {
                 speakAnswer.setEnabled(true);
                 speakAnswer.setText("🔊  Озвучить ответ");
@@ -1650,49 +1650,52 @@ public class MainActivity extends Activity {
         LinearLayout voice = card();
         voice.addView(label("ГОЛОС ЗНАЙКИ", 15, TEXT, true));
         space(voice, 6);
-        voice.addView(label("Выбирай звучание помощника. Кнопка «Пример» воспроизводит настоящую облачную озвучку, а не системный голос Android.", 12, MUTED, false));
+        voice.addView(label("Два отдельных голоса Google Chirp 3 HD: Aoede для обучения и Kore для приключений. Кнопки «Прослушать» проверяют настоящую облачную озвучку.", 12, MUTED, false));
         space(voice, 10);
-        String selected = prefs.getString("voice_profile", "warm_female");
-        String[][] options = {
-            {"warm_female", "🌷  Мягкий женский", "Тёплый, спокойный голос для уроков"},
-            {"bright_female", "✨  Энергичный женский", "Бодрый и выразительный"},
-            {"calm_male", "📘  Спокойный мужской", "Ровный, уверенный темп"},
-            {"friendly_male", "🚀  Дружелюбный мужской", "Живой и поддерживающий"}
-        };
-        for (String[] option : options) {
-            LinearLayout item = row();
-            item.setPadding(dp(9), dp(8), dp(5), dp(8));
-            LinearLayout info = column();
-            info.addView(label((selected.equals(option[0]) ? "✓  " : "") + option[1], 13, selected.equals(option[0]) ? CYAN : TEXT, true));
-            space(info, 3);
-            info.addView(label(option[2], 10, MUTED, false));
-            item.addView(info, new LinearLayout.LayoutParams(0, -2, 1));
-            Button choose = action(selected.equals(option[0]) ? "Выбран" : "Выбрать", selected.equals(option[0]) ? CYAN : PANEL2);
-            if (!selected.equals(option[0])) choose.setTextColor(TEXT);
-            item.addView(choose, new LinearLayout.LayoutParams(dp(88), dp(42)));
-            choose.setOnClickListener(v -> {
-                prefs.edit().putString("voice_profile", option[0]).apply();
-                Toast.makeText(this, "Голос Знайки сохранён", Toast.LENGTH_SHORT).show();
-                render("profile");
-            });
-            Button preview = action("▶", GOLD);
-            item.addView(preview, new LinearLayout.LayoutParams(dp(48), dp(42)));
-            preview.setOnClickListener(v -> VoicePlayback.speak(this,
-                "Привет! Я Знайка. Давай вместе узнавать новое, разбираться в сложных темах и радоваться каждому успеху!",
-                option[0], "ru", (error) -> {
-                    if (error != null) Toast.makeText(this, error, Toast.LENGTH_LONG).show();
-                }));
-            voice.addView(item);
-            View divider = new View(this);
-            divider.setBackgroundColor(Color.rgb(232, 237, 246));
-            voice.addView(divider, new LinearLayout.LayoutParams(-1, dp(1)));
-        }
-        space(voice, 8);
+
+        LinearLayout lessonRow = row();
+        LinearLayout lessonInfo = column();
+        lessonInfo.addView(label("📘  Aoede — голос уроков", 14, TEXT, true));
+        space(lessonInfo, 3);
+        lessonInfo.addView(label("Объяснения, правила, примеры и ответы помощника", 10, MUTED, false));
+        lessonRow.addView(lessonInfo, new LinearLayout.LayoutParams(0, -2, 1));
+        Button lessonPreview = action("▶ Прослушать", GOLD);
+        lessonRow.addView(lessonPreview);
+        lessonPreview.setOnClickListener(v -> VoicePlayback.speak(this,
+            "Привет! Сегодня мы изучим новую тему. Сначала разберём правило, затем посмотрим примеры и выполним интересные задания.",
+            "lesson_aoede", "ru", error -> {
+                if (error != null) Toast.makeText(this, error, Toast.LENGTH_LONG).show();
+            }));
+        voice.addView(lessonRow);
+
+        View divider = new View(this);
+        divider.setBackgroundColor(Color.rgb(232, 237, 246));
+        LinearLayout.LayoutParams dividerParams = new LinearLayout.LayoutParams(-1, dp(1));
+        dividerParams.topMargin = dp(10);
+        dividerParams.bottomMargin = dp(10);
+        voice.addView(divider, dividerParams);
+
+        LinearLayout adventureRow = row();
+        LinearLayout adventureInfo = column();
+        adventureInfo.addView(label("🚀  Kore — голос приключений", 14, TEXT, true));
+        space(adventureInfo, 3);
+        adventureInfo.addView(label("Игровые миры, открытия, победы и награды", 10, MUTED, false));
+        adventureRow.addView(adventureInfo, new LinearLayout.LayoutParams(0, -2, 1));
+        Button adventurePreview = action("▶ Прослушать", GOLD);
+        adventureRow.addView(adventurePreview);
+        adventurePreview.setOnClickListener(v -> VoicePlayback.speak(this,
+            "Ура! Мы отправляемся в новое приключение! Впереди загадки, сокровища и удивительные открытия! Вперёд!",
+            "adventure_kore", "ru", error -> {
+                if (error != null) Toast.makeText(this, error, Toast.LENGTH_LONG).show();
+            }));
+        voice.addView(adventureRow);
+
+        space(voice, 10);
         voice.addView(label("Татарская озвучка", 13, TEXT, true));
         space(voice, 4);
-        voice.addView(label("Для татарского языка подключим отдельную озвучку с проверкой носителем языка. Пока не подменяем её русским произношением.", 11, MUTED, false));
+        voice.addView(label("Для татарского языка подключим отдельную озвучку с проверкой носителем языка. Русский голос вместо неё не включаем.", 11, MUTED, false));
         space(voice, 8);
-        voice.addView(label("Для воспроизведения нужен ключ ElevenLabs в секретах Cloudflare Worker. Ключ хранится только на сервере и не попадёт в APK.", 10, MUTED, false));
+        voice.addView(label("Google service-account хранится только в Cloudflare Worker и не попадает в APK.", 10, MUTED, false));
     }
 
     private void premium() {
