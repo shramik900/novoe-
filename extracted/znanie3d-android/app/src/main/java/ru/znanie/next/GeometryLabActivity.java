@@ -164,7 +164,12 @@ public final class GeometryLabActivity extends Activity {
 
     private final class ShapeView extends GLSurfaceView {
         private final ShapeRenderer renderer;
-        private float lastX,lastY;
+        private float lastX,lastY,lastSpan;
+        private float span(MotionEvent e) {
+            if(e.getPointerCount()<2) return 0f;
+            float dx=e.getX(0)-e.getX(1),dy=e.getY(0)-e.getY(1);
+            return (float)Math.sqrt(dx*dx+dy*dy);
+        }
         ShapeView() {
             super(GeometryLabActivity.this);
             setEGLContextClientVersion(2);
@@ -175,24 +180,36 @@ public final class GeometryLabActivity extends Activity {
         }
         void setShape(int value) { renderer.shape=value; }
         @Override public boolean onTouchEvent(MotionEvent e) {
-            if(e.getAction()==MotionEvent.ACTION_DOWN){lastX=e.getX();lastY=e.getY();return true;}
-            if(e.getAction()==MotionEvent.ACTION_MOVE){
-                float dx=e.getX()-lastX,dy=e.getY()-lastY;
-                renderer.rotate(dx,dy); lastX=e.getX();lastY=e.getY();return true;
+            int action=e.getActionMasked();
+            if(action==MotionEvent.ACTION_DOWN){lastX=e.getX();lastY=e.getY();lastSpan=0f;return true;}
+            if(action==MotionEvent.ACTION_POINTER_DOWN){lastSpan=span(e);return true;}
+            if(action==MotionEvent.ACTION_MOVE){
+                if(e.getPointerCount()>=2){
+                    float currentSpan=span(e);
+                    if(lastSpan>0f&&currentSpan>0f) renderer.zoom(lastSpan/currentSpan);
+                    lastSpan=currentSpan;
+                } else {
+                    float dx=e.getX()-lastX,dy=e.getY()-lastY;
+                    renderer.rotate(dx,dy);lastX=e.getX();lastY=e.getY();
+                }
+                return true;
             }
+            if(action==MotionEvent.ACTION_POINTER_UP){lastSpan=0f;return true;}
+            if(action==MotionEvent.ACTION_UP||action==MotionEvent.ACTION_CANCEL){lastSpan=0f;return true;}
             return true;
         }
     }
 
     private static final class ShapeRenderer implements GLSurfaceView.Renderer {
         volatile int shape=0;
-        volatile float yaw=24f,pitch=-18f;
+        volatile float yaw=24f,pitch=-18f,cameraDistance=5.6f;
         private FloatBuffer vertices;
         private int count,program,position,color,mvpLocation;
         private final float[] projection=new float[16],view=new float[16],model=new float[16],mvp=new float[16];
         private static final String VERTEX="attribute vec3 aPosition; uniform mat4 uMvp; void main(){gl_Position=uMvp*vec4(aPosition,1.0);}";
         private static final String FRAGMENT="precision mediump float; uniform vec4 uColor; void main(){gl_FragColor=uColor;}";
         void rotate(float dx,float dy){yaw+=dx*.65f;pitch=Math.max(-80f,Math.min(80f,pitch+dy*.65f));}
+        void zoom(float factor){cameraDistance=Math.max(3.8f,Math.min(9.0f,cameraDistance*factor));}
         @Override public void onSurfaceCreated(GL10 gl,EGLConfig config){
             GLES20.glClearColor(.91f,.94f,1f,1f); GLES20.glEnable(GLES20.GL_DEPTH_TEST);
             program=link(VERTEX,FRAGMENT);position=GLES20.glGetAttribLocation(program,"aPosition");
@@ -201,7 +218,7 @@ public final class GeometryLabActivity extends Activity {
         @Override public void onSurfaceChanged(GL10 gl,int w,int h){
             GLES20.glViewport(0,0,w,h);float ratio=(float)w/Math.max(1,h);
             Matrix.frustumM(projection,0,-ratio,ratio,-1,1,2,20);
-            Matrix.setLookAtM(view,0,0,0,5.6f,0,0,0,0,1,0);
+            Matrix.setLookAtM(view,0,0,0,cameraDistance,0,0,0,0,1,0);
         }
         @Override public void onDrawFrame(GL10 gl){
             GLES20.glClear(GLES20.GL_COLOR_BUFFER_BIT|GLES20.GL_DEPTH_BUFFER_BIT);
