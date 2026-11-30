@@ -19,6 +19,10 @@ appId: ru.znanie.next
     direction: DOWN
     timeout: 10000
 - assertVisible: "Точка показывает место. Отрезок — часть прямой с двумя концами. Луч начинается в одной точке и продолжается бесконечно в одном направлении. У треугольника три стороны, у четырёхугольника четыре."
+- scrollUntilVisible:
+    element: "ПОПРОБУЙ САМ"
+    direction: DOWN
+    timeout: 10000
 - assertVisible: "ПОПРОБУЙ САМ"
 - scrollUntilVisible:
     element: "ОТВЕТ И РАЗБОР"
