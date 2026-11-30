@@ -42,7 +42,7 @@ public class AlgebraBalanceActivity extends Activity {
         title.setText("⚖  Алгебраические весы"+(lessonTopic==null?"":"\\n"+lessonTopic));
         title.setTextColor(Color.rgb(31,48,78)); title.setTextSize(23); title.setGravity(Gravity.CENTER_VERTICAL);
         title.setTypeface(null,android.graphics.Typeface.BOLD); root.addView(title);
-        Button graphButton=new Button(this);graphButton.setText("Открыть интерактивный график функции");graphButton.setAllCaps(false);root.addView(graphButton,new LinearLayout.LayoutParams(-1,dp(46)));graphButton.setOnClickListener(v->startActivity(new Intent(this,AlgebraGraphActivity.class)));
+        Button graphButton=new Button(this);graphButton.setText("Открыть интерактивный график функции");graphButton.setAllCaps(false);root.addView(graphButton,new LinearLayout.LayoutParams(-1,dp(46)));graphButton.setOnClickListener(v->startActivity(new Intent(this,AlgebraGraphActivity.class)));\n        Button geometryButton=new Button(this);geometryButton.setText("Открыть 3D-лабораторию геометрии");geometryButton.setAllCaps(false);root.addView(geometryButton,new LinearLayout.LayoutParams(-1,dp(46)));geometryButton.setOnClickListener(v->startActivity(new Intent(this,GeometryLabActivity.class)));
         TextView intro=new TextView(this);
         intro.setText("Реши уравнение: перетащи −"+amount()+" сначала на одну чашу, затем на другую. Действие должно быть одинаковым!");
         intro.setTextColor(Color.rgb(91,108,137)); intro.setTextSize(14); intro.setPadding(0,dp(6),0,dp(8)); root.addView(intro);
