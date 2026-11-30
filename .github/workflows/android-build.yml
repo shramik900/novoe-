@@ -6,6 +6,9 @@ on:
   pull_request:
     branches: [main, feature/znayka-school-subjects-olympiads-flow]
   workflow_dispatch:
+  schedule:
+    # Weekly full Android build, unit tests, lint and emulator smoke tests.
+    - cron: '17 3 * * 1'
 
 permissions:
   contents: read
