@@ -29,6 +29,7 @@ public class ParentActivity extends Activity {
     private LinearLayout root;
     private LinearLayout content;
     private LinearLayout navigation;
+    private LinearLayout chatHistory;
     private int selectedTab = ParentTabState.HOME;
     private String latestSummary = "Подключите детское приложение, чтобы увидеть учебные события.";
 
@@ -181,7 +182,7 @@ public class ParentActivity extends Activity {
     private void renderTab() {
         switch (selectedTab) {
             case ParentTabState.CHILD: renderChild(); break;
-            case ParentTabState.CHAT: renderUnavailable("Чат", "Переписка появится после подключения защищённого API сообщений к Cloudflare."); break;
+            case ParentTabState.CHAT: renderChat(); break;
             case ParentTabState.REPORTS: renderReports(); break;
             case ParentTabState.SETTINGS: renderSettings(); break;
             default: renderHome();
@@ -263,6 +264,90 @@ public class ParentActivity extends Activity {
         note.addView(text("Настройки доступных предметов, игр и олимпиад появятся после добавления соответствующих защищённых методов на сервере. Сейчас приложение не показывает фиктивные переключатели.", 13, MUTED, false));
     }
 
+    private void renderChat() {
+        LinearLayout intro = card(content);
+        intro.addView(text("СЕМЕЙНЫЙ ЧАТ", 11, ACCENT, true));
+        gap(intro, 7);
+        intro.addView(text("Сообщения передаются через защищённый семейный канал Знайки. Не отправляйте пароли и коды привязки.", 13, MUTED, false));
+
+        chatHistory = column();
+        content.addView(chatHistory, new LinearLayout.LayoutParams(-1, -2));
+        loadChatMessages(chatHistory);
+
+        LinearLayout composer = card(content);
+        EditText message = new EditText(this);
+        message.setTextColor(TEXT);
+        message.setHintTextColor(MUTED);
+        message.setHint("Напишите сообщение…");
+        message.setMinLines(1);
+        message.setMaxLines(4);
+        message.setGravity(Gravity.TOP | Gravity.START);
+        message.setPadding(dp(12), dp(10), dp(12), dp(10));
+        message.setBackground(shape(BG, 12));
+        composer.addView(message, new LinearLayout.LayoutParams(-1, -2));
+        gap(composer, 9);
+        Button send = button("Отправить");
+        composer.addView(send);
+        send.setOnClickListener(v -> {
+            String value = message.getText().toString().trim();
+            if (value.isEmpty()) {
+                message.setError("Введите сообщение");
+                return;
+            }
+            if (value.length() > 4000) {
+                message.setError("Максимум 4000 символов");
+                return;
+            }
+            send.setEnabled(false);
+            CloudSyncClient.sendChatMessage(this, value, (data, error) -> {
+                send.setEnabled(true);
+                if (error != null) {
+                    String hint = error.contains("device_not_paired")
+                        ? "Сначала подключите детский телефон во вкладке «Ребёнок»."
+                        : "Не удалось отправить сообщение: " + error;
+                    Toast.makeText(this, hint, Toast.LENGTH_LONG).show();
+                    return;
+                }
+                message.setText("");
+                loadChatMessages(chatHistory);
+            });
+        });
+    }
+
+    private void loadChatMessages(LinearLayout target) {
+        if (target == null || selectedTab != ParentTabState.CHAT) return;
+        CloudSyncClient.loadChatMessages(this, 0, (data, error) -> {
+            if (isFinishing() || target != chatHistory || selectedTab != ParentTabState.CHAT) return;
+            target.removeAllViews();
+            if (error != null) {
+                String description = error.contains("device_not_paired")
+                    ? "Сначала привяжите детский телефон во вкладке «Ребёнок». После привязки здесь появится переписка."
+                    : "Не удалось загрузить сообщения: " + error;
+                LinearLayout notice = card(target);
+                notice.addView(text(description, 13, MUTED, false));
+                return;
+            }
+            JSONArray messages = data == null ? null : data.optJSONArray("messages");
+            if (messages == null || messages.length() == 0) {
+                LinearLayout empty = card(target);
+                empty.addView(text("Пока сообщений нет. Напишите ребёнку первое сообщение.", 13, MUTED, false));
+                return;
+            }
+            for (int i = 0; i < messages.length(); i++) {
+                JSONObject item = messages.optJSONObject(i);
+                if (item == null) continue;
+                boolean fromParent = "parent".equals(item.optString("senderRole"));
+                LinearLayout bubble = card(target);
+                bubble.setBackground(shape(fromParent ? ACCENT_SOFT : Color.WHITE, 16));
+                bubble.addView(text(fromParent ? "Вы" : "Ребёнок", 11, ACCENT, true));
+                gap(bubble, 5);
+                bubble.addView(text(item.optString("body", ""), 14, TEXT, false));
+                gap(bubble, 5);
+                bubble.addView(text(item.optString("createdAt", ""), 10, MUTED, false));
+            }
+        });
+    }
+
     private void renderReports() {
         LinearLayout report = card(content);
         report.addView(text("УЧЕБНАЯ АКТИВНОСТЬ", 11, ACCENT, true));
@@ -314,6 +399,8 @@ public class ParentActivity extends Activity {
         if (isFinishing() || content == null) return;
         if (selectedTab == ParentTabState.HOME || selectedTab == ParentTabState.REPORTS) {
             loadEvents(selectedTab == ParentTabState.REPORTS);
+        } else if (selectedTab == ParentTabState.CHAT) {
+            loadChatMessages(chatHistory);
         }
     }
 
