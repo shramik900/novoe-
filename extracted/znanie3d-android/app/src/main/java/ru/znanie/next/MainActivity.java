@@ -745,6 +745,35 @@ public class MainActivity extends Activity {
         return tile;
     }
 
+    private View statBox(String value, String caption) {
+        LinearLayout stat = column();
+        stat.setGravity(Gravity.CENTER);
+        stat.setPadding(dp(6), dp(7), dp(6), dp(7));
+        stat.setBackground(shape(Color.rgb(255,255,255), 15, Color.rgb(224,232,248)));
+        stat.setElevation(dp(2));
+        stat.addView(label(value, 19, Color.rgb(31,54,112), true));
+        space(stat, 2);
+        stat.addView(label(caption, 10, Color.rgb(91,105,145), false));
+        return stat;
+    }
+
+    private void feature(String icon, String title, String desc, String target) {
+        LinearLayout item = card();
+        item.setOrientation(LinearLayout.HORIZONTAL);
+        item.setGravity(Gravity.CENTER_VERTICAL);
+        TextView glyph = label(icon, 27, Color.rgb(91,100,210), true);
+        glyph.setGravity(Gravity.CENTER);
+        item.addView(glyph, new LinearLayout.LayoutParams(dp(48), dp(48)));
+        LinearLayout words = column();
+        words.setPadding(dp(12), 0, 0, 0);
+        words.addView(label(title, 16, TEXT, true));
+        space(words, 4);
+        words.addView(label(desc, 11, MUTED, false));
+        item.addView(words, new LinearLayout.LayoutParams(0, -2, 1));
+        item.addView(label("›", 27, MUTED, true));
+        item.setOnClickListener(v -> render(target));
+    }
+
     private void learn() {
         heading("Обучение · игровые миры","Выбирай предмет, открывай 3D-сцену и учись через действие. Материалы будут расширяться по классам.");
         String[][] games = {
