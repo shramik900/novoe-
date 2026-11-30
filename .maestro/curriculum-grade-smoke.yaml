@@ -18,10 +18,30 @@ appId: ru.znanie.next
 - assertVisible: "Линейные уравнения и задачи"
 - tapOn: "Линейные уравнения и задачи"
 - assertVisible: "ОБЪЯСНЕНИЕ"
+- scrollUntilVisible:
+    element: "РАЗОБРАННЫЙ ПРИМЕР"
+    direction: DOWN
+    timeout: 10000
 - assertVisible: "РАЗОБРАННЫЙ ПРИМЕР"
+- scrollUntilVisible:
+    element: "ОТВЕТ И РАЗБОР"
+    direction: DOWN
+    timeout: 10000
 - assertVisible: "ОТВЕТ И РАЗБОР"
+- scrollUntilVisible:
+    element: "МАТЕРИАЛ ПРОХОДИТ ПРОВЕРКУ"
+    direction: DOWN
+    timeout: 10000
 - assertVisible: "МАТЕРИАЛ ПРОХОДИТ ПРОВЕРКУ"
+- scrollUntilVisible:
+    element: "3x+6=21; 3x=15; x=5. Проверка: 3(5+2)=21."
+    direction: DOWN
+    timeout: 10000
 - assertVisible: "3x+6=21; 3x=15; x=5. Проверка: 3(5+2)=21."
+- scrollUntilVisible:
+    element: "Открыть 3D-практику"
+    direction: DOWN
+    timeout: 10000
 - assertVisible: "Открыть 3D-практику"
 - tapOn: "Открыть 3D-практику"
 - assertVisible: "⚖  Алгебраические весы"
