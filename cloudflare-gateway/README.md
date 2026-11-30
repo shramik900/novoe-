@@ -22,16 +22,11 @@
    `wrangler d1 create znayka-family`
    Если ты уже создал эту базу в Cloudflare, повторно создавать её не нужно.
 5. Проверь, что `database_id` и `database_name` в `cloudflare-gateway/wrangler.toml` совпадают с базой в твоём аккаунте. В текущем файле имя базы — `znayka-family`.
-6. Создай таблицы:
-   `wrangler --config cloudflare-gateway/wrangler.toml d1 execute znayka-family --remote --file=cloudflare-gateway/schema.sql`
-   После добавления новых таблиц повторно выполни эту команду: все определения используют `CREATE TABLE IF NOT EXISTS`, поэтому существующие таблицы сохраняются. Если таблица `family_settings` ещё не создана, сначала выполни `0002_family_settings.sql`, затем обязательно выполни `0003_expand_daily_limit.sql` в D1 → Console → Execute SQL. Миграция 0003 расширяет ограничение дневного лимита с 300 до 1440 минут и сохраняет существующие настройки.
-7. Опубликуй шлюз:
-   `wrangler deploy --config cloudflare-gateway/wrangler.toml`
-8. Проверь адрес, который Wrangler покажет после публикации:
-   `https://<имя-воркера>.<твой-аккаунт>.workers.dev/health`
-   Ответ должен содержать `"ok":true`.
-9. В настройках GitHub репозитория `shramik900/novoe-` открой Settings → Secrets and variables → Actions → Variables и добавь переменную `ZNAYKA_GATEWAY_URL` со значением опубликованного HTTPS-адреса без завершающего слеша.
-10. Запусти workflow Android build. Установи APK на оба телефона, выбери роли «Ученик» и «Родитель», создай код на телефоне ученика и введи его на телефоне родителя.
+6. В репозитории уже настроены миграции Wrangler: `0001_initial_schema.sql` (базовые таблицы), `0002_family_settings.sql` (настройки семьи), `0003_expand_daily_limit.sql` (лимит до 1440 минут). Первая миграция использует `IF NOT EXISTS`, поэтому подходит и для D1, где базовые таблицы были созданы вручную ранее. Wrangler сохраняет историю миграций в D1 и не запускает успешно применённые миграции повторно.
+7. Для автоматической публикации открой Cloudflare → Manage Account → API Tokens → Create Token → Custom. Выдай права только нужному аккаунту: Workers Scripts — Edit (для существующего Worker) и D1 — Edit (для применения миграций). Не включай права на другие продукты. Скопируй токен один раз; не отправляй его в чат и не добавляй в Git.
+8. В GitHub открой `https://github.com/shramik900/novoe-/settings/secrets/actions` и добавь два **Repository secrets**: `CLOUDFLARE_API_TOKEN` (токен из шага 7) и `CLOUDFLARE_ACCOUNT_ID` (Account ID Cloudflare). Это именно Secrets, не Variables.
+9. Workflow `.github/workflows/cloudflare-deploy.yml` запускается автоматически при изменениях в `cloudflare-gateway/**` в рабочей ветке `feature/znayka-split-parent-app`; также его можно запустить вручную через Actions → Deploy Cloudflare Worker and D1 → Run workflow. Он сначала запускает тесты, затем применяет удалённые миграции D1 и только после успеха публикует Worker.
+10. После запуска проверь результат в GitHub Actions. Workflow проверяет `https://znayka-cloud-gateway.shramik90067.workers.dev/health`; ответ должен содержать `"ok":true`.
 
 ## Проверка
 - `GET /health` — проверка доступности.
