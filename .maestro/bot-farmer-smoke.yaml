@@ -7,8 +7,20 @@ appId: ru.znanie.next
 - assertVisible: "БОТ-ФАРМЕР"
 - assertVisible: "Шахта"
 - assertVisible: "Ферма"
+- scrollUntilVisible:
+    element: "Лаборатория"
+    direction: DOWN
+    timeout: 10000
 - assertVisible: "Лаборатория"
 - assertVisible: "КАРТА ТОЧЕК ДОБЫЧИ"
+- scrollUntilVisible:
+    element: "ПРАВИЛА ОФЛАЙН-ДОБЫЧИ"
+    direction: DOWN
+    timeout: 10000
 - assertVisible: "УЛУЧШЕНИЯ БОТА"
 - assertVisible: "8 ч"
+- scrollUntilVisible:
+    element: "Забрать добычу  ✓"
+    direction: UP
+    timeout: 10000
 - assertVisible: "Забрать добычу"
