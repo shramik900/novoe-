@@ -23,6 +23,16 @@ public final class LessonMechanicsCatalog {
         }
     }
 
+    public static boolean supportsSolidGeometryPractice(String subject, String topic) {
+        if (subject == null || topic == null) return false;
+        String s = subject.toLowerCase(Locale.ROOT);
+        String t = topic.toLowerCase(Locale.ROOT);
+        return (s.contains("геометр") || s.contains("математ")) &&
+                (t.contains("многогран") || t.contains("параллелепипед") || t.contains("призм") ||
+                 t.contains("пирамид") || t.contains("объём тел") || t.contains("объем тел") ||
+                 t.contains("сфер") || t.contains("цилиндр") || t.contains("конус"));
+    }
+
     public static Profile resolve(int grade, String subject, String topic) {
         if (grade < 1 || grade > 11 || subject == null || topic == null) return null;
         String s = subject.toLowerCase(Locale.ROOT);
