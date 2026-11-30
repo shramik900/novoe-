@@ -46,6 +46,11 @@
             android:label="Знайка — графики функций"
             android:screenOrientation="unspecified" />
         <activity
+            android:name=".PhysicsLabActivity"
+            android:exported="false"
+            android:label="Знайка — физическая лаборатория"
+            android:screenOrientation="unspecified" />
+        <activity
             android:name=".GeometryLabActivity"
             android:exported="false"
             android:label="Знайка — 3D-геометрия"
