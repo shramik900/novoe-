@@ -115,7 +115,6 @@ public final class GameWorldActivity extends Activity {
     private Task task(){return TASKS[indexOf(mode)][(topicMechanic?mechanicRound:round)%3];}
     private void showTask(){
         if(round>=3){finishLevel();return;}
-        Task t=task();
         score.setText("⭐ "+correct+"  •  Прогресс "+round+"/3");
         choices.removeAllViews();
         if(topicMechanic && !wordMode){
@@ -139,6 +138,7 @@ public final class GameWorldActivity extends Activity {
             feedback.setText("Выполни опыт или практическое действие. Модель показывает результат.");
             return;
         }
+        Task t=task();
         prompt.setText(topicMechanic && mechanicTitle!=null
                 ? mechanicTitle+"  •  "+t.prompt
                 : "ЗАДАНИЕ "+(round+1)+"  •  "+t.prompt);
