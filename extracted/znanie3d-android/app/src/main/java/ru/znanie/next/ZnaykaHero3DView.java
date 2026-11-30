@@ -89,6 +89,17 @@ public final class ZnaykaHero3DView extends GLSurfaceView {
             draw(sphere, -3.1f, 1.8f, -2.7f, 1.0f, .34f, .25f, 0, 0, 0, .92f, .97f, 1f);
             draw(sphere, 2.9f, 2.0f, -2.5f, .9f, .3f, .24f, 0, 0, 0, .92f, .97f, 1f);
             draw(cube, 0f, -.55f, -1.0f, 7.4f, .22f, 4.0f, 0, 0, 0, .20f, .73f, .65f);
+            // Rounded trees, flower beds and stepping stones frame the school courtyard.
+            for (int i = 0; i < 4; i++) {
+                float tx = -3.1f + i * 1.05f;
+                draw(cube, tx, -.03f, -2.1f, .12f, .58f, .13f, 0, 0, 0, .43f, .25f, .16f);
+                draw(sphere, tx, .66f, -2.1f, .48f, .57f, .45f, 0, 0, 0,
+                        i % 2 == 0 ? .19f : .23f, .66f, .43f);
+            }
+            for (int i = 0; i < 5; i++) {
+                draw(sphere, -2.7f + i * 1.2f, -.37f, .20f, .20f, .055f, .15f, 0, 0, 0,
+                        .94f, .82f, .48f);
+            }
 
             // Fantasy school: central hall, side towers, roofs and glowing windows.
             draw(cube, 1.72f, .48f, -1.85f, 2.55f, 1.48f, .78f, 0, 0, 0, .94f, .73f, .43f);
@@ -116,11 +127,25 @@ public final class ZnaykaHero3DView extends GLSurfaceView {
             draw(sphere, -2.12f, .18f + robotBob, .10f, .18f, .18f, .18f, 0, 0, 0, .28f, .51f, .91f);
             draw(sphere, -.84f, .18f + robotBob, .10f, .18f, .18f, .18f, 0, 0, 0, .28f, .51f, .91f);
             draw(sphere, -1.48f, -.55f, .10f, .30f, .14f, .28f, 0, 0, 0, .20f, .40f, .72f);
+            // Robot chest panel, smile and articulated arms.
+            draw(cube, -1.48f, .05f + robotBob, .505f, .22f, .20f, .045f, 0, 0, 0, .12f, .72f, .94f);
+            draw(sphere, -1.48f, .79f + robotBob, .674f, .16f, .035f, .025f, 0, 0, 0, .10f, .92f, 1f);
+            draw(sphere, -2.22f, -.12f + robotBob, .12f, .13f, .37f, .14f, 0, 0, 0, .77f, .88f, .98f);
+            draw(sphere, -.74f, -.12f + robotBob, .12f, .13f, .37f, .14f, 0, 0, 0, .77f, .88f, .98f);
+            draw(sphere, -2.26f, -.40f + robotBob, .17f, .16f, .14f, .17f, 0, 0, 0, .25f, .53f, .94f);
+            draw(sphere, -.70f, -.40f + robotBob, .17f, .16f, .14f, .17f, 0, 0, 0, .25f, .53f, .94f);
 
             // Student: blue hoodie, face, hair, eyes and waving arm.
             draw(sphere, -.05f, -.10f + bob, .35f, .64f, .75f, .43f, 0, 0, 0, .12f, .47f, .91f);
             draw(sphere, -.05f, .83f + bob, .40f, .55f, .62f, .48f, 0, 0, 0, .96f, .67f, .48f);
             draw(sphere, -.05f, 1.28f + bob, .35f, .57f, .28f, .48f, 0, 0, 0, .20f, .095f, .055f);
+            // Layered hair tufts, ears and hoodie details add a more character-like silhouette.
+            draw(sphere, -.43f, 1.39f + bob, .47f, .23f, .22f, .20f, 0, 0, 0, .22f, .105f, .055f);
+            draw(sphere, -.19f, 1.52f + bob, .39f, .24f, .22f, .22f, 0, 0, 0, .24f, .11f, .06f);
+            draw(sphere, .08f, 1.53f + bob, .39f, .24f, .23f, .22f, 0, 0, 0, .22f, .095f, .05f);
+            draw(sphere, .33f, 1.42f + bob, .43f, .22f, .19f, .19f, 0, 0, 0, .18f, .075f, .04f);
+            draw(sphere, -.58f, .83f + bob, .39f, .10f, .15f, .10f, 0, 0, 0, .94f, .58f, .42f);
+            draw(sphere, .49f, .83f + bob, .39f, .10f, .15f, .10f, 0, 0, 0, .94f, .58f, .42f);
             draw(sphere, -.42f, 1.11f + bob, .52f, .17f, .22f, .08f, 0, 0, 0, .18f, .08f, .04f);
             draw(sphere, .31f, 1.13f + bob, .52f, .16f, .20f, .08f, 0, 0, 0, .18f, .08f, .04f);
             draw(sphere, -.23f, .89f + bob, .82f, .11f, .14f, .055f, 0, 0, 0, 1f, 1f, 1f);
@@ -131,8 +156,15 @@ public final class ZnaykaHero3DView extends GLSurfaceView {
             draw(sphere, -.62f, -.22f + bob, .35f, .22f, .53f, .22f, 0, 0, 0, .13f, .43f, .88f);
             draw(sphere, .55f, -.15f + bob, .34f, .22f, .51f, .22f, 0, 0, 0, .13f, .43f, .88f);
             // Raised hand and small school badge.
-            draw(sphere, .76f, .38f + bob, .40f, .19f, .20f, .18f, 0, 0, 0, .96f, .67f, .48f);
+            float wave = (float)Math.sin(t * 3.0f) * 9f;
+            draw(sphere, .70f, .12f + bob, .35f, .19f, .43f, .19f, 0, 0, wave, .13f, .43f, .88f);
+            draw(sphere, .83f, .40f + bob, .40f, .19f, .20f, .18f, 0, 0, 0, .96f, .67f, .48f);
+            draw(sphere, .77f, .59f + bob, .42f, .075f, .19f, .07f, 0, 0, wave, .96f, .67f, .48f);
+            draw(sphere, .88f, .58f + bob, .42f, .065f, .16f, .06f, 0, 0, wave, .96f, .67f, .48f);
+            draw(sphere, .98f, .53f + bob, .42f, .06f, .13f, .055f, 0, 0, wave, .96f, .67f, .48f);
             draw(sphere, -.05f, -.20f + bob, .80f, .15f, .16f, .06f, 0, 0, 0, .98f, .86f, .34f);
+            draw(cube, -.05f, .04f + bob, .77f, .18f, .22f, .055f, 0, 0, 0, .95f, .85f, .30f);
+            draw(sphere, -.05f, -.44f + bob, .38f, .31f, .12f, .29f, 0, 0, 0, .10f, .34f, .76f);
 
             // Soft, moving light orb gives the scene a lively focal point.
             float pulse = 1f + .08f * (float)Math.sin(t * 2.5f);
