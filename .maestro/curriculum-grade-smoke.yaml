@@ -12,6 +12,10 @@ appId: ru.znanie.next
 - tapOn: "7"
 - assertVisible: "Класс 7 • темы и уроки только этого класса"
 - assertVisible: "Алгебра"
+- scrollUntilVisible:
+    element: "Физика"
+    direction: DOWN
+    timeout: 15000
 - assertVisible: "Физика"
 - tapOn: "Открыть темы"
 - assertVisible: "Линейные уравнения и задачи"
