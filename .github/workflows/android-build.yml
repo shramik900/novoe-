@@ -84,8 +84,11 @@ jobs:
             # visibly instead of blocking the APK publication steps indefinitely.
             run_maestro() {
               echo "::group::Maestro flow: $1"
-              timeout --signal=INT --kill-after=20s 240s maestro test "$1"
-              result=$?
+              if timeout --signal=INT --kill-after=20s 240s maestro test "$1"; then
+                result=0
+              else
+                result=$?
+              fi
               echo "::endgroup::"
               return "$result"
             }
