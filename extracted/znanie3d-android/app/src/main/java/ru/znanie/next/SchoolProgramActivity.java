@@ -118,7 +118,8 @@ public final class SchoolProgramActivity extends Activity {
             final String topic = topics[i];
             Button item = new Button(this);
             item.setAllCaps(false);
-            item.setText((i+1)+".  "+topic+"   ›");
+            item.setText(topic);
+            item.setContentDescription(topic);
             item.setTextSize(13);
             item.setTextColor(INK);
             item.setGravity(Gravity.CENTER_VERTICAL);
