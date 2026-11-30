@@ -16,12 +16,48 @@ import java.util.ArrayList;
  * rendered locally on the device (not a static screenshot).
  */
 public final class ZnaykaHero3DView extends GLSurfaceView {
+    private final HeroRenderer heroRenderer;
+    private float lastTouchX;
+    private float cameraYaw;
+
     public ZnaykaHero3DView(Context context) {
         super(context);
         setEGLContextClientVersion(2);
-        setRenderer(new HeroRenderer());
+        heroRenderer = new HeroRenderer();
+        setRenderer(heroRenderer);
         setRenderMode(GLSurfaceView.RENDERMODE_CONTINUOUSLY);
         setPreserveEGLContextOnPause(true);
+        setFocusable(true);
+        setClickable(true);
+    }
+
+    /** Drag horizontally to inspect the school courtyard from another angle. */
+    @Override public boolean onTouchEvent(android.view.MotionEvent event) {
+        switch (event.getActionMasked()) {
+            case android.view.MotionEvent.ACTION_DOWN:
+                lastTouchX = event.getX();
+                return true;
+            case android.view.MotionEvent.ACTION_MOVE:
+                float x = event.getX();
+                float delta = x - lastTouchX;
+                lastTouchX = x;
+                cameraYaw = Math.max(-0.75f, Math.min(0.75f, cameraYaw + delta / Math.max(1f, getWidth()) * 2.4f));
+                final float yaw = cameraYaw;
+                queueEvent(() -> heroRenderer.setCameraYaw(yaw));
+                return true;
+            case android.view.MotionEvent.ACTION_UP:
+                performClick();
+                return true;
+            case android.view.MotionEvent.ACTION_CANCEL:
+                return true;
+            default:
+                return true;
+        }
+    }
+
+    @Override public boolean performClick() {
+        super.performClick();
+        return true;
     }
 
     private static final class Mesh {
@@ -54,6 +90,11 @@ public final class ZnaykaHero3DView extends GLSurfaceView {
         private final float[] mvp = new float[16];
         private Mesh cube, sphere, cone;
         private long started;
+        private volatile float cameraYaw;
+
+        void setCameraYaw(float yaw) {
+            cameraYaw = yaw;
+        }
 
         @Override public void onSurfaceCreated(javax.microedition.khronos.opengles.GL10 gl,
                                                 javax.microedition.khronos.egl.EGLConfig config) {
@@ -76,10 +117,17 @@ public final class ZnaykaHero3DView extends GLSurfaceView {
             GLES20.glViewport(0, 0, w, h);
             float aspect = (float) w / Math.max(1, h);
             Matrix.frustumM(projection, 0, -aspect * 1.05f, aspect * 1.05f, -1.05f, 1.05f, 2.5f, 30f);
-            Matrix.setLookAtM(view, 0, 0f, 2.2f, 8.5f, 0f, 0.55f, 0f, 0f, 1f, 0f);
+            updateCamera();
+        }
+
+        private void updateCamera() {
+            float eyeX = (float) Math.sin(cameraYaw) * 8.5f;
+            float eyeZ = (float) Math.cos(cameraYaw) * 8.5f;
+            Matrix.setLookAtM(view, 0, eyeX, 2.2f, eyeZ, 0f, 0.55f, 0f, 0f, 1f, 0f);
         }
 
         @Override public void onDrawFrame(javax.microedition.khronos.opengles.GL10 gl) {
+            updateCamera();
             GLES20.glClear(GLES20.GL_COLOR_BUFFER_BIT | GLES20.GL_DEPTH_BUFFER_BIT);
             GLES20.glUseProgram(program);
             float t = (System.currentTimeMillis() - started) / 1000f;
