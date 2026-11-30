@@ -141,6 +141,58 @@ public final class CloudSyncClient {
         }
     }
 
+    public interface AudioCallback { void done(byte[] audio, String error); }
+
+    /** Requests branded speech audio from the Cloudflare gateway; Android only plays the returned file. */
+    public static void synthesizeSpeech(Context context, String text, String voice, String language, AudioCallback callback) {
+        if (!configured()) { callback.done(null, "Голосовой сервер ещё не настроен."); return; }
+        IO_POOL.execute(() -> {
+            HttpURLConnection conn = null;
+            try {
+                String token = prefs(context).getString(key("child", "token"), "");
+                if (token.isEmpty()) throw new Exception("Устройство ещё регистрируется. Повтори через несколько секунд.");
+                JSONObject payload = new JSONObject()
+                    .put("text", text == null ? "" : text)
+                    .put("voice", voice == null ? "warm_female" : voice)
+                    .put("language", language == null ? "ru" : language);
+                conn = (HttpURLConnection) new URL(BASE_URL + "/v1/voice/synthesize").openConnection();
+                conn.setRequestMethod("POST");
+                conn.setConnectTimeout(15000);
+                conn.setReadTimeout(60000);
+                conn.setRequestProperty("Accept", "audio/mpeg");
+                conn.setRequestProperty("Authorization", "Bearer " + token);
+                conn.setRequestProperty("Content-Type", "application/json; charset=utf-8");
+                conn.setDoOutput(true);
+                try (OutputStream os = conn.getOutputStream()) {
+                    os.write(payload.toString().getBytes(StandardCharsets.UTF_8));
+                }
+                int status = conn.getResponseCode();
+                if (status < 200 || status >= 300) {
+                    java.io.InputStream err = conn.getErrorStream();
+                    StringBuilder message = new StringBuilder();
+                    if (err != null) try (BufferedReader reader = new BufferedReader(new InputStreamReader(err, StandardCharsets.UTF_8))) {
+                        String line; while ((line = reader.readLine()) != null) message.append(line);
+                    }
+                    JSONObject problem = message.length() == 0 ? new JSONObject() : new JSONObject(message.toString());
+                    throw new Exception(problem.optString("message", problem.optString("error", "Не удалось создать озвучку (HTTP " + status + ").")));
+                }
+                byte[] audio;
+                try (java.io.InputStream input = conn.getInputStream(); java.io.ByteArrayOutputStream output = new java.io.ByteArrayOutputStream()) {
+                    byte[] buffer = new byte[8192]; int count;
+                    while ((count = input.read(buffer)) != -1) output.write(buffer, 0, count);
+                    audio = output.toByteArray();
+                }
+                if (audio.length == 0) throw new Exception("Сервис вернул пустую аудиозапись.");
+                MAIN.post(() -> callback.done(audio, null));
+            } catch (Exception e) {
+                String error = e.getMessage() == null ? "Ошибка голосового сервиса." : e.getMessage();
+                MAIN.post(() -> callback.done(null, error));
+            } finally {
+                if (conn != null) conn.disconnect();
+            }
+        });
+    }
+
     public static void sendProgress(Context context, String student, int points, int lessons) {
         try {
             JSONObject payload = new JSONObject().put("student", student).put("points", points).put("lessons", lessons);
