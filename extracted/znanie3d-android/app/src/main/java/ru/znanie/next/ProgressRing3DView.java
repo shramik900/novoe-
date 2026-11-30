@@ -49,7 +49,7 @@ public final class ProgressRing3DView extends GLSurfaceView {
 
         @Override public void onSurfaceCreated(javax.microedition.khronos.opengles.GL10 gl,
                                                 javax.microedition.khronos.egl.EGLConfig config) {
-            GLES20.glClearColor(0f,0f,0f,0f);
+            GLES20.glClearColor(1f,1f,1f,1f);
             GLES20.glEnable(GLES20.GL_DEPTH_TEST);
             GLES20.glEnable(GLES20.GL_BLEND);
             GLES20.glBlendFunc(GLES20.GL_SRC_ALPHA,GLES20.GL_ONE_MINUS_SRC_ALPHA);
@@ -84,12 +84,12 @@ public final class ProgressRing3DView extends GLSurfaceView {
         }
 
         private void rebuild() {
-            baseVertices=torus(1f); baseCount=baseVertices.limit()/6;
-            fillVertices=torus(progress/100f); fillCount=fillVertices.limit()/6;
+            baseVertices=torus(1f,1f); baseCount=baseVertices.limit()/6;
+            fillVertices=torus(progress/100f,1.025f); fillCount=fillVertices.limit()/6;
             builtProgress=progress;
         }
 
-        private FloatBuffer torus(float fraction) {
+        private FloatBuffer torus(float fraction,float radiusScale) {
             final int around=120, tube=14;
             int steps=Math.max(1,(int)Math.ceil(around*fraction));
             float[] data=new float[steps*tube*6*6];
@@ -99,8 +99,8 @@ public final class ProgressRing3DView extends GLSurfaceView {
                 float a1=(float)(-Math.PI/2+2*Math.PI*Math.min(around*fraction,i+1)/around);
                 for(int j=0;j<tube;j++) {
                     float b0=(float)(2*Math.PI*j/tube), b1=(float)(2*Math.PI*(j+1)/tube);
-                    k=vertex(data,k,a0,b0); k=vertex(data,k,a1,b0); k=vertex(data,k,a1,b1);
-                    k=vertex(data,k,a0,b0); k=vertex(data,k,a1,b1); k=vertex(data,k,a0,b1);
+                    k=vertex(data,k,a0,b0,radiusScale); k=vertex(data,k,a1,b0,radiusScale); k=vertex(data,k,a1,b1,radiusScale);
+                    k=vertex(data,k,a0,b0,radiusScale); k=vertex(data,k,a1,b1,radiusScale); k=vertex(data,k,a0,b1,radiusScale);
                 }
             }
             FloatBuffer out=ByteBuffer.allocateDirect(k*4).order(ByteOrder.nativeOrder()).asFloatBuffer();
@@ -108,13 +108,13 @@ public final class ProgressRing3DView extends GLSurfaceView {
             return out;
         }
 
-        private int vertex(float[] out,int k,float a,float b) {
+        private int vertex(float[] out,int k,float a,float b,float radiusScale) {
             float ca=(float)Math.cos(a), sa=(float)Math.sin(a);
             float cb=(float)Math.cos(b), sb=(float)Math.sin(b);
             float nx=ca*cb, ny=sa*cb, nz=sb;
-            out[k++]=ca*(0.68f+0.18f*cb);
-            out[k++]=sa*(0.68f+0.18f*cb);
-            out[k++]=0.18f*sb;
+            out[k++]=ca*(0.68f+0.18f*cb)*radiusScale;
+            out[k++]=sa*(0.68f+0.18f*cb)*radiusScale;
+            out[k++]=0.18f*sb*radiusScale;
             out[k++]=nx; out[k++]=ny; out[k++]=nz;
             return k;
         }
