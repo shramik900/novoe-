@@ -191,6 +191,7 @@ public class MainActivity extends Activity {
             {"◔","Мой прогресс","progress",""},
             {"👨‍🏫","Кабинет учителя","teacherTasks",""},
             {"⭐","Знайка Premium","premium",""},
+            {"✉","Чат с родителем","familyChat",""},
             {"⚙","Профиль и настройки","profile",""}
         };
         PopupWindow[] holder = new PopupWindow[1];
@@ -214,7 +215,14 @@ public class MainActivity extends Activity {
                 badge.setBackground(shape(PANEL2,14,0));
                 line.addView(badge);
             }
-            line.setOnClickListener(v->{if(holder[0]!=null)holder[0].dismiss();render(item[2]);});
+            line.setOnClickListener(v->{
+                if(holder[0]!=null)holder[0].dismiss();
+                if("familyChat".equals(item[2])) {
+                    startActivity(new Intent(this, FamilyChatActivity.class));
+                } else {
+                    render(item[2]);
+                }
+            });
             entries.addView(line);
             View divider=new View(this); divider.setBackgroundColor(Color.rgb(37,52,82));
             entries.addView(divider,new LinearLayout.LayoutParams(-1,dp(1)));
