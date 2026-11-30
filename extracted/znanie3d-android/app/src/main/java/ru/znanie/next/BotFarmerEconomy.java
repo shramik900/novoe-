@@ -82,7 +82,10 @@ final class BotFarmerEconomy {
             p.edit().putInt(MASK, mask & ~(1 << node)).apply();
             return true;
         }
-        if (Integer.bitCount(mask) >= p.getInt(SLOTS, 1)) return false;
+        if (Integer.bitCount(mask) >= p.getInt(SLOTS, 1)) {
+            // With a full roster, reassign the oldest active slot to the tapped location.
+            mask &= ~Integer.lowestOneBit(mask);
+        }
         p.edit().putInt(MASK, mask | (1 << node)).apply();
         return true;
     }

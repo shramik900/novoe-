@@ -24,6 +24,7 @@ public class BotFarmerActivity extends Activity {
     private TextView wallet, level, claimSummary;
     private final TextView[] timers=new TextView[3];
     private final ProgressBar[] bars=new ProgressBar[3];
+    private final Button[] assignmentButtons=new Button[3];
     private final int[] nodeColors={Color.rgb(220,154,53),Color.rgb(55,166,118),Color.rgb(77,139,220)};
     private final String[] nodeNames={"Шахта","Ферма","Лаборатория"};
     private final String[] nodeIcons={"⛏","🌱","⚗"};
@@ -76,7 +77,7 @@ public class BotFarmerActivity extends Activity {
         LinearLayout top=row();TextView icon=text(nodeIcons[node],27,nodeColors[node],true);icon.setGravity(Gravity.CENTER);top.addView(icon,new LinearLayout.LayoutParams(dp(44),dp(46)));
         LinearLayout labels=col();labels.addView(text(nodeNames[node],16,TEXT,true));labels.addView(text(nodeDetails[node],11,MUTED,false));top.addView(labels,new LinearLayout.LayoutParams(0,-2,1));c.addView(top);
         timers[node]=text("",11,nodeColors[node],true);c.addView(timers[node]);bars[node]=new ProgressBar(this,null,android.R.attr.progressBarStyleHorizontal);bars[node].setMax(1000);bars[node].setProgressTintList(android.content.res.ColorStateList.valueOf(nodeColors[node]));c.addView(bars[node],new LinearLayout.LayoutParams(-1,dp(8)));
-        Button assign=button("Назначить бота");assign.setTextColor(Color.WHITE);c.addView(assign);
+        Button assign=button("Назначить бота");assign.setTextColor(Color.WHITE);assignmentButtons[node]=assign;c.addView(assign);
         assign.setOnClickListener(v->{BotFarmerEconomy.collect(this,System.currentTimeMillis());boolean changed=BotFarmerEconomy.toggleNode(this,node);if(!changed)Toast.makeText(this,"Нет свободного слота. Купи дополнительный слот или освободи текущий.",Toast.LENGTH_LONG).show();render();});
     }
     private void addUpgrade(LinearLayout parent,String name,String detail,int cost,boolean maxed,java.util.concurrent.Callable<Boolean> purchase){
@@ -97,6 +98,7 @@ public class BotFarmerActivity extends Activity {
             int progress=active?(int)(s.elapsedMs*1000L/Math.max(1L,s.capMs)):0;
             bars[i].setProgress(progress);
             timers[i].setText((active?"● Бот работает":"○ Свободная точка")+"  •  "+(active?"до капы: "+format(remaining):"назначь бота для запуска"));
+            assignmentButtons[i].setText(active?"Снять бота":"Назначить бота");
         }
     }
     private String format(long ms){long sec=Math.max(0,ms/1000);long h=sec/3600,m=(sec%3600)/60;return h+" ч "+m+" мин";}

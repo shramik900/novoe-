@@ -137,7 +137,7 @@ public class MainActivity extends Activity {
                 .apply();
             boolean currentBlocked =
                 ("olympiads".equals(current) && !parentAllowOlympiads) ||
-                ("cards".equals(current) && !parentAllowGames) ||
+                (("cards".equals(current) || "botFarmer".equals(current)) && !parentAllowGames) ||
                 (("fgos".equals(current) || "programs".equals(current) || "homework".equals(current) || "learn".equals(current)) && !parentAllowLearning);
             if (currentBlocked) render("home");
         });
@@ -187,7 +187,7 @@ public class MainActivity extends Activity {
     }
     private void render(String screen) {
         if (("olympiads".equals(screen) && !parentAllowOlympiads) ||
-            ("cards".equals(screen) && !parentAllowGames) ||
+            (("cards".equals(screen) || "botFarmer".equals(screen)) && !parentAllowGames) ||
             (("fgos".equals(screen) || "programs".equals(screen) || "homework".equals(screen) || "learn".equals(screen)) && !parentAllowLearning)) {
             Toast.makeText(this, "Этот раздел временно ограничен родителем.", Toast.LENGTH_LONG).show();
             screen = "home";
@@ -336,7 +336,7 @@ public class MainActivity extends Activity {
         PopupWindow[] holder = new PopupWindow[1];
         for(String[] item:items) {
             if (!parentAllowLearning && ("fgos".equals(item[2]) || "learn".equals(item[2]) || "programs".equals(item[2]) || "homework".equals(item[2]))) continue;
-            if (!parentAllowGames && "cards".equals(item[2])) continue;
+            if (!parentAllowGames && ("cards".equals(item[2]) || "botFarmer".equals(item[2]))) continue;
             if (!parentAllowLearning && ("physicsLab".equals(item[2]) || "chemistryLab".equals(item[2]))) continue;
             if (!parentAllowOlympiads && "olympiads".equals(item[2])) continue;
             if ("parent".equals(item[2]) && !"parent".equals(role) && !"student".equals(role)) continue;
@@ -452,7 +452,23 @@ public class MainActivity extends Activity {
     }
 
     private void cards() {
-        heading("Обучающие 3D-миры","Не только карточки с ответами: исследуй объекты, собирай, вращай и запускай учебные сценарии.");
+        heading("Игры и обучающие 3D-миры","Выбирай учебные игры и отправляй бота за ресурсами.");
+        LinearLayout farmer = card();
+        farmer.setOrientation(LinearLayout.HORIZONTAL);
+        farmer.setGravity(Gravity.CENTER_VERTICAL);
+        TextView farmerIcon = label("🤖", 32, GOLD, true);
+        farmerIcon.setGravity(Gravity.CENTER);
+        farmer.addView(farmerIcon, new LinearLayout.LayoutParams(dp(58), dp(64)));
+        LinearLayout farmerInfo = column();
+        farmerInfo.addView(label("Бот-фармер", 16, TEXT, true));
+        space(farmerInfo, 4);
+        farmerInfo.addView(label("Офлайн-добыча монет, XP и значков", 11, MUTED, false));
+        farmer.addView(farmerInfo, new LinearLayout.LayoutParams(0, -2, 1));
+        Button farmerOpen = action("Открыть  →", GOLD);
+        farmer.addView(farmerOpen);
+        farmerOpen.setOnClickListener(v -> startActivity(new Intent(this, BotFarmerActivity.class)));
+        farmer.setOnClickListener(v -> startActivity(new Intent(this, BotFarmerActivity.class)));
+        String[][] items={{"math","⚖","Весы и числа","Уравнения через равновесие"},{"language","🚂","Конструктор слов","Собирай слово из букв и частей"},{"science","⚗","Лаборатория открытий","Меняй состояние вещества"},{"biology","🧬","Древо жизни","Изучай уровни строения"},{"geography","🌍","Карта-пазл","Ищи объекты на карте"},{"history","⌛","Машина времени","Собирай события по порядку"},{"informatics","🤖","Робот-алгоритм","Прокладывай путь командами"}};
         String[][] items={{"math","⚖","Весы и числа","Уравнения через равновесие"},{"language","🚂","Конструктор слов","Собирай слово из букв и частей"},{"science","⚗","Лаборатория открытий","Меняй состояние вещества"},{"biology","🧬","Древо жизни","Изучай уровни строения"},{"geography","🌍","Карта-пазл","Ищи объекты на карте"},{"history","⌛","Машина времени","Собирай события по порядку"},{"informatics","🤖","Робот-алгоритм","Прокладывай путь командами"}};
         for(String[] item:items) {
             LinearLayout c=card(); c.setOrientation(LinearLayout.HORIZONTAL); c.setGravity(Gravity.CENTER_VERTICAL);
