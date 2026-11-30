@@ -92,6 +92,7 @@ public class MainActivity extends Activity {
             parentAllowLearning = settings.optBoolean("allowLearning", true);
             parentAllowGames = settings.optBoolean("allowGames", true);
             parentAllowOlympiads = settings.optBoolean("allowOlympiads", true);
+            FamilyUsageMonitor.setDailyLimit(this, settings.optInt("dailyLimitMinutes", 0));
             prefs.edit()
                 .putBoolean("parent_allow_learning", parentAllowLearning)
                 .putBoolean("parent_allow_games", parentAllowGames)
