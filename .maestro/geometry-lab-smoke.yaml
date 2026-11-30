@@ -14,7 +14,7 @@ appId: ru.znanie.next
 - tapOn: "Призма"
 - assertVisible: "ТРИУГОЛЬНАЯ ПРИЗМА"
 - tapOn: "5"
-- assertVisible: "Верно!"
+- assertVisible: "✓ Верно! У фигуры 5 граней."
 - tapOn: "Следующий вопрос"
 - tapOn: "9"
 - assertVisible: "Верно!"
