@@ -6,6 +6,12 @@ import android.os.Handler;
 import android.os.Looper;
 import androidx.security.crypto.EncryptedSharedPreferences;
 import androidx.security.crypto.MasterKey;
+import androidx.work.Constraints;
+import androidx.work.ExistingWorkPolicy;
+import androidx.work.NetworkType;
+import androidx.work.OneTimeWorkRequest;
+import androidx.work.PeriodicWorkRequest;
+import androidx.work.WorkManager;
 import org.json.JSONArray;
 import org.json.JSONObject;
 import okhttp3.MediaType;
@@ -42,13 +48,6 @@ public final class CloudSyncClient {
     private static final Object OUTBOX_LOCK = new Object();
     private static Context appContext;
     private static volatile boolean registrationInFlight;
-    private static final Runnable childRetry = new Runnable() {
-        @Override public void run() {
-            if (appContext == null) return;
-            flushPending(appContext);
-            MAIN.postDelayed(this, 30000);
-        }
-    };
     private CloudSyncClient() {}
 
     public interface Callback { void done(JSONObject data, String error); }
@@ -86,7 +85,7 @@ public final class CloudSyncClient {
         Context applicationContext = context.getApplicationContext();
         SharedPreferences p = prefs(applicationContext);
         String token = p.getString(key(role, "token"), "");
-        if (!token.isEmpty()) { appContext = applicationContext; flushPending(applicationContext); MAIN.removeCallbacks(childRetry); MAIN.postDelayed(childRetry, 30000); return; }
+        if (!token.isEmpty()) { appContext = applicationContext; scheduleSync(applicationContext); schedulePeriodicSync(applicationContext); return; }
         if (registrationInFlight) return;
         registrationInFlight = true;
         IO_POOL.execute(() -> {
@@ -103,9 +102,8 @@ public final class CloudSyncClient {
                 p.edit().putString(key(role, "token"), newToken).apply();
                 registered = true;
                 appContext = applicationContext;
-                flushPending(applicationContext);
-                MAIN.removeCallbacks(childRetry);
-                MAIN.postDelayed(childRetry, 30000);
+                scheduleSync(applicationContext);
+                schedulePeriodicSync(applicationContext);
             } catch (Exception ignored) {
             } finally {
                 registrationInFlight = false;
@@ -232,40 +230,70 @@ public final class CloudSyncClient {
                 pending.put(event);
                 p.edit().putString("pending_events", pending.toString()).apply();
             }
-            flushPending(context);
+            scheduleSync(context);
         } catch (Exception ignored) { }
     }
-    private static void flushPending(Context context) {
+    private static void scheduleSync(Context context) {
         if (!configured()) return;
-        IO_POOL.execute(() -> {
-            try {
-                SharedPreferences p = prefs(context);
-                String token = p.getString(key("child", "token"), "");
-                if (token.isEmpty()) return;
-                JSONArray pending;
-                synchronized (OUTBOX_LOCK) {
-                    pending = new JSONArray(p.getString("pending_events", "[]"));
-                }
-                if (pending.length() == 0) return;
-                Set<String> sentIds = new HashSet<>();
-                for (int i = 0; i < pending.length(); i++) {
-                    JSONObject sent = pending.optJSONObject(i);
-                    if (sent != null) sentIds.add(sent.optString("eventId", ""));
-                }
-                JSONObject response = request("POST", "/v1/sync/events", token, new JSONObject().put("events", pending));
-                if (response.optInt("accepted", -1) >= 0) {
-                    synchronized (OUTBOX_LOCK) {
-                        JSONArray latest = new JSONArray(p.getString("pending_events", "[]"));
-                        JSONArray remaining = new JSONArray();
-                        for (int i = 0; i < latest.length(); i++) {
-                            JSONObject queued = latest.optJSONObject(i);
-                            if (queued == null || !sentIds.contains(queued.optString("eventId", ""))) remaining.put(latest.get(i));
-                        }
-                        p.edit().putString("pending_events", remaining.toString()).apply();
+        Constraints constraints = new Constraints.Builder()
+            .setRequiredNetworkType(NetworkType.CONNECTED)
+            .build();
+        OneTimeWorkRequest work = new OneTimeWorkRequest.Builder(CloudSyncWorker.class)
+            .setConstraints(constraints)
+            .build();
+        WorkManager.getInstance(context.getApplicationContext())
+            .enqueueUniqueWork("znayka-cloud-outbox", ExistingWorkPolicy.KEEP, work);
+    }
+
+    private static void schedulePeriodicSync(Context context) {
+        if (!configured()) return;
+        Constraints constraints = new Constraints.Builder()
+            .setRequiredNetworkType(NetworkType.CONNECTED)
+            .build();
+        PeriodicWorkRequest work = new PeriodicWorkRequest.Builder(
+            CloudSyncWorker.class, 15, java.util.concurrent.TimeUnit.MINUTES)
+            .setConstraints(constraints)
+            .build();
+        WorkManager.getInstance(context.getApplicationContext())
+            .enqueueUniquePeriodicWork("znayka-cloud-periodic-sync",
+                androidx.work.ExistingPeriodicWorkPolicy.KEEP, work);
+    }
+
+    /** Synchronous worker entry point. Returns false so WorkManager applies exponential retry. */
+    public static boolean flushPendingNow(Context context) {
+        if (!configured()) return true;
+        try {
+            SharedPreferences p = prefs(context.getApplicationContext());
+            String token = p.getString(key("child", "token"), "");
+            if (token.isEmpty()) return false;
+            JSONArray pending;
+            synchronized (OUTBOX_LOCK) {
+                pending = new JSONArray(p.getString("pending_events", "[]"));
+            }
+            if (pending.length() == 0) return true;
+            Set<String> sentIds = new HashSet<>();
+            for (int i = 0; i < pending.length(); i++) {
+                JSONObject sent = pending.optJSONObject(i);
+                if (sent != null) sentIds.add(sent.optString("eventId", ""));
+            }
+            JSONObject response = request("POST", "/v1/sync/events", token,
+                new JSONObject().put("events", pending));
+            if (response.optInt("accepted", -1) < 0) return false;
+            synchronized (OUTBOX_LOCK) {
+                JSONArray latest = new JSONArray(p.getString("pending_events", "[]"));
+                JSONArray remaining = new JSONArray();
+                for (int i = 0; i < latest.length(); i++) {
+                    JSONObject queued = latest.optJSONObject(i);
+                    if (queued == null || !sentIds.contains(queued.optString("eventId", ""))) {
+                        remaining.put(latest.get(i));
                     }
                 }
-            } catch (Exception ignored) { }
-        });
+                p.edit().putString("pending_events", remaining.toString()).apply();
+            }
+            return true;
+        } catch (Exception ignored) {
+            return false;
+        }
     }
     private static void withToken(Context context, String role, String path, String method, JSONObject body, Callback callback) {
         if (!configured()) { callback.done(null, "Сервер ещё не настроен"); return; }
