@@ -276,6 +276,23 @@ public class ParentActivity extends Activity {
         learning.setEnabled(false);
         games.setEnabled(false);
         olympiads.setEnabled(false);
+        TextView limitTitle = text("ДНЕВНОЙ ЛИМИТ ВРЕМЕНИ", 11, ACCENT, true);
+        gap(access, 14);
+        access.addView(limitTitle);
+        gap(access, 5);
+        EditText dailyLimitInput = new EditText(this);
+        dailyLimitInput.setSingleLine(true);
+        dailyLimitInput.setInputType(2);
+        dailyLimitInput.setHint("0 — без ограничения, максимум 300 минут");
+        dailyLimitInput.setTextColor(TEXT);
+        dailyLimitInput.setHintTextColor(MUTED);
+        dailyLimitInput.setPadding(dp(12), dp(10), dp(12), dp(10));
+        dailyLimitInput.setBackground(shape(BG, 12));
+        access.addView(dailyLimitInput);
+        gap(access, 8);
+        Button saveLimit = button("Сохранить дневной лимит");
+        access.addView(saveLimit);
+        saveLimit.setEnabled(false);
         TextView status = text("Загружаем настройки семейного доступа…", 12, MUTED, false);
         gap(access, 8);
         access.addView(status);
@@ -297,7 +314,9 @@ public class ParentActivity extends Activity {
                 saved.optBoolean("allowGames", true),
                 saved.optBoolean("allowOlympiads", true)
             };
-            int dailyLimit = saved.optInt("dailyLimitMinutes", 0);
+            int[] dailyLimit = {Math.max(0, Math.min(300, saved.optInt("dailyLimitMinutes", 0)))};
+            dailyLimitInput.setText(dailyLimit[0] == 0 ? "" : String.valueOf(dailyLimit[0]));
+            saveLimit.setEnabled(true);
             learning.setChecked(values[0]);
             games.setChecked(values[1]);
             olympiads.setChecked(values[2]);
@@ -319,7 +338,7 @@ public class ParentActivity extends Activity {
                         .put("allowLearning", nextLearning)
                         .put("allowGames", nextGames)
                         .put("allowOlympiads", nextOlympiads)
-                        .put("dailyLimitMinutes", dailyLimit);
+                        .put("dailyLimitMinutes", dailyLimit[0]);
                     CloudSyncClient.saveFamilySettings(this, update, (result, saveError) -> {
                         learning.setEnabled(true);
                         games.setEnabled(true);
@@ -343,6 +362,52 @@ public class ParentActivity extends Activity {
                     status.setText("Не удалось подготовить настройки.");
                 }
             };
+            saveLimit.setOnClickListener(v -> {
+                String raw = dailyLimitInput.getText().toString().trim();
+                int requested = 0;
+                if (!raw.isEmpty()) {
+                    try { requested = Integer.parseInt(raw); }
+                    catch (NumberFormatException ignored) {
+                        dailyLimitInput.setError("Введите число от 0 до 300");
+                        return;
+                    }
+                }
+                if (requested < 0 || requested > 300) {
+                    dailyLimitInput.setError("Допустимо от 0 до 300 минут");
+                    return;
+                }
+                saveLimit.setEnabled(false);
+                learning.setEnabled(false);
+                games.setEnabled(false);
+                olympiads.setEnabled(false);
+                try {
+                    JSONObject update = new JSONObject()
+                        .put("allowLearning", values[0])
+                        .put("allowGames", values[1])
+                        .put("allowOlympiads", values[2])
+                        .put("dailyLimitMinutes", requested);
+                    CloudSyncClient.saveFamilySettings(this, update, (result, saveError) -> {
+                        saveLimit.setEnabled(true);
+                        learning.setEnabled(true);
+                        games.setEnabled(true);
+                        olympiads.setEnabled(true);
+                        if (saveError != null) {
+                            status.setText("Не удалось сохранить лимит: " + saveError);
+                            return;
+                        }
+                        dailyLimit[0] = requested;
+                        status.setText(requested == 0
+                            ? "Дневной лимит отключён."
+                            : "Дневной лимит сохранён: " + requested + " мин. в день.");
+                    });
+                } catch (Exception exception) {
+                    saveLimit.setEnabled(true);
+                    learning.setEnabled(true);
+                    games.setEnabled(true);
+                    olympiads.setEnabled(true);
+                    status.setText("Не удалось подготовить дневной лимит.");
+                }
+            });
             learning.setOnCheckedChangeListener(listenerHolder[0]);
             games.setOnCheckedChangeListener(listenerHolder[0]);
             olympiads.setOnCheckedChangeListener(listenerHolder[0]);
