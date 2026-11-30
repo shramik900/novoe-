@@ -472,7 +472,6 @@ public class MainActivity extends Activity {
         farmerOpen.setOnClickListener(v -> startActivity(new Intent(this, BotFarmerActivity.class)));
         farmer.setOnClickListener(v -> startActivity(new Intent(this, BotFarmerActivity.class)));
         String[][] items={{"math","⚖","Весы и числа","Уравнения через равновесие"},{"language","🚂","Конструктор слов","Собирай слово из букв и частей"},{"science","⚗","Лаборатория открытий","Меняй состояние вещества"},{"biology","🧬","Древо жизни","Изучай уровни строения"},{"geography","🌍","Карта-пазл","Ищи объекты на карте"},{"history","⌛","Машина времени","Собирай события по порядку"},{"informatics","🤖","Робот-алгоритм","Прокладывай путь командами"}};
-        String[][] items={{"math","⚖","Весы и числа","Уравнения через равновесие"},{"language","🚂","Конструктор слов","Собирай слово из букв и частей"},{"science","⚗","Лаборатория открытий","Меняй состояние вещества"},{"biology","🧬","Древо жизни","Изучай уровни строения"},{"geography","🌍","Карта-пазл","Ищи объекты на карте"},{"history","⌛","Машина времени","Собирай события по порядку"},{"informatics","🤖","Робот-алгоритм","Прокладывай путь командами"}};
         for(String[] item:items) {
             LinearLayout c=card(); c.setOrientation(LinearLayout.HORIZONTAL); c.setGravity(Gravity.CENTER_VERTICAL);
             TextView art=label(item[1],30,GOLD,true); art.setGravity(Gravity.CENTER);
