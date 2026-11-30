@@ -59,7 +59,6 @@ appId: ru.znanie.next
     direction: DOWN
     timeout: 10000
 - assertVisible: "Пока не так.\n\n7 × 8 = 56: умножение означает сложение семи восьмёрок.\nПравильный ответ: 56"
-- assertVisible: "Правильный ответ: 56"
 - assertNotVisible: "Твой прогресс"
 - scrollUntilVisible:
     element: "Повторить вопрос"
