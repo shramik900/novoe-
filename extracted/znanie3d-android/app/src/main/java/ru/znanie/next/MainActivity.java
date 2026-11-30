@@ -55,6 +55,7 @@ public class MainActivity extends Activity {
     private String quizSubject = "Математика";
     private String selectedHomeSubject = "Математика";
     private int nativeCardIndex = 0;
+    private String nativeCardOriginScreen = "fgos";
     private String selectedLearningGame = "math";
     private int learningGameStep = 0;
     private boolean parentAllowLearning = true;
@@ -243,6 +244,13 @@ public class MainActivity extends Activity {
         else if ("cards".equals(screen)) cards();
         else if ("notebook".equals(screen)) notebook();
         else if ("homework".equals(screen)) homework();
+        else if ("learningGame".equals(screen)) learningGame();
+        else {
+            heading("Раздел пока недоступен", "Не удалось открыть выбранный экран. Вернись на главную — остальные разделы останутся доступны.");
+            Button homeButton = action("На главную", GOLD);
+            page.addView(homeButton);
+            homeButton.setOnClickListener(v -> render("home"));
+        }
     }
     private View buildWideNavigationRail() {
         LinearLayout rail = column();
@@ -396,7 +404,7 @@ public class MainActivity extends Activity {
             c.addView(label(subject,16,TEXT,true)); space(c,4);
             c.addView(label(count+" подготовленных заданий в локальной подборке",11,MUTED,false));
             Button open=action("Открыть тренажёр  →",GOLD); c.addView(open);
-            open.setOnClickListener(v->{nativeCardIndex=0;quizSubject=subject;runNativeCards(subject);});
+            open.setOnClickListener(v->{nativeCardIndex=0;nativeCardOriginScreen="fgos";quizSubject=subject;runNativeCards(subject);});
             if ("Химия".equals(subject)) {
                 Button lab=action("⚗  Виртуальная химическая лаборатория",Color.rgb(225,242,255));
                 lab.setTextColor(Color.rgb(42,112,166)); c.addView(lab);
@@ -530,8 +538,33 @@ public class MainActivity extends Activity {
     private void runNativeCards(String subject) {
         java.util.ArrayList<NativeContent.Question> deck=new java.util.ArrayList<>();
         for(NativeContent.Question q:NativeContent.FGOS) if(subject==null || q.subject.equals(subject)) deck.add(q);
-        if(deck.isEmpty()){Toast.makeText(this,"Для этого предмета материалы добавляются",Toast.LENGTH_SHORT).show();render("fgos");return;}
-        if(nativeCardIndex>=deck.size()) {Toast.makeText(this,"Тренировка завершена!",Toast.LENGTH_LONG).show();render("progress");return;}
+        if(deck.isEmpty()) {
+            heading("Материалы готовятся", subject + " • для этого предмета пока нет опубликованных карточек в локальной подборке.");
+            LinearLayout empty = card();
+            empty.addView(label("Здесь пока нет заданий", 16, TEXT, true));
+            space(empty, 7);
+            empty.addView(label("Ты остаёшься в текущем разделе. Когда проверенные материалы будут добавлены, они появятся здесь.", 12, MUTED, false));
+            Button back = action("Вернуться в раздел", PANEL2);
+            back.setTextColor(TEXT);
+            empty.addView(back);
+            back.setOnClickListener(v -> render(nativeCardOriginScreen));
+            return;
+        }
+        if(nativeCardIndex>=deck.size()) {
+            heading("Тренировка завершена!", subject == null ? "Олимпиадная подборка пройдена." : subject + " • все карточки пройдены.");
+            LinearLayout done = card();
+            done.addView(label("Отличная работа!", 18, TEXT, true));
+            space(done, 7);
+            done.addView(label("Баллы и результаты сохранены. Ты можешь повторить тренировку или вернуться туда, откуда начал.", 12, MUTED, false));
+            Button retry = action("Повторить тренировку", GOLD);
+            done.addView(retry);
+            retry.setOnClickListener(v -> { nativeCardIndex = 0; runNativeCards(subject); });
+            Button back = action("Вернуться в раздел", PANEL2);
+            back.setTextColor(TEXT);
+            done.addView(back);
+            back.setOnClickListener(v -> render(nativeCardOriginScreen));
+            return;
+        }
         NativeContent.Question q=deck.get(nativeCardIndex);
         heading("Билет "+(nativeCardIndex+1)+" из "+deck.size(),q.subject+" • "+points+" баллов");
         LinearLayout c=card(); animateTicket(c);
@@ -1258,13 +1291,41 @@ public class MainActivity extends Activity {
         c.addView(new Learning3DView(this,learningModeForSubject(quizSubject)),new LinearLayout.LayoutParams(-1,dp(150)));
         space(c,12);
         c.addView(label(question,20,TEXT,true)); space(c,14);
+        TextView answerFeedback = label("", 13, TEXT, false);
+        answerFeedback.setGravity(Gravity.TOP);
+        answerFeedback.setPadding(dp(12), dp(10), dp(12), dp(10));
+        answerFeedback.setBackground(shape(PANEL2, 14, 0));
+        answerFeedback.setVisibility(View.GONE);
+        c.addView(answerFeedback);
+        java.util.ArrayList<Button> answerButtons = new java.util.ArrayList<>();
+        String explanation = "7 × 8 = 56: умножение означает сложение семи восьмёрок.";
+        if ("Русский язык".equals(quizSubject)) explanation = "Слово «ночь» пишется с мягким знаком на конце после шипящей у существительного женского рода третьего склонения.";
+        else if ("Информатика".equals(quizSubject)) explanation = "Один байт состоит из восьми битов.";
+        else if ("Химия".equals(quizSubject)) explanation = "При реакции пищевой соды с уксусной кислотой выделяется углекислый газ CO₂.";
+        else if ("Естествознание".equals(quizSubject)) explanation = "При нормальном атмосферном давлении вода замерзает при температуре 0 °C.";
+        else if ("Логика и мышление".equals(quizSubject)) explanation = "Каждое следующее число в последовательности в два раза больше предыдущего: 16 × 2 = 32.";
+        final String answerExplanation = explanation;
         for(String option:options) {
             Button b=action(option,Color.rgb(41,58,96)); b.setTextColor(TEXT); animateTicket(b);
             LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,dp(48)); p.bottomMargin=dp(8); c.addView(b,p);
+            answerButtons.add(b);
             b.setOnClickListener(v->{
-                if(correctAnswer.equals(option)) {points+=10;completed++;prefs.edit().putInt("points",points).putInt("completed",completed).apply();CloudSyncClient.sendProgress(this, student, points, completed);Toast.makeText(this,"Верно! +10 баллов",Toast.LENGTH_SHORT).show();}
-                else Toast.makeText(this,"Попробуй ещё раз. Правильный ответ: "+correctAnswer,Toast.LENGTH_SHORT).show();
-                render("progress");
+                for (Button answerButton : answerButtons) answerButton.setEnabled(false);
+                boolean correct = correctAnswer.equals(option);
+                if(correct) {
+                    points+=10;
+                    prefs.edit().putInt("points",points).apply();
+                    CloudSyncClient.sendProgress(this, student, points, completed);
+                    answerFeedback.setText("✓ Верно! +10 баллов.\n\n" + answerExplanation);
+                    answerFeedback.setTextColor(Color.rgb(22,134,92));
+                } else {
+                    answerFeedback.setText("Пока не так.\n\n" + answerExplanation + "\nПравильный ответ: " + correctAnswer);
+                    answerFeedback.setTextColor(Color.rgb(179,90,69));
+                }
+                answerFeedback.setVisibility(View.VISIBLE);
+                Button retry = action("Повторить вопрос", GOLD);
+                c.addView(retry);
+                retry.setOnClickListener(again -> render("quiz"));
             });
         }
         space(page,8); Button back=action("← К предметам",GOLD); back.setOnClickListener(v->render("learn")); page.addView(back);
@@ -1401,6 +1462,7 @@ public class MainActivity extends Activity {
         everest.addView(everestTrain);
         everestTrain.setOnClickListener(v -> {
             nativeCardIndex = 0;
+            nativeCardOriginScreen = "olympiads";
             render("cards");
         });
         page.addView(everest, new LinearLayout.LayoutParams(-1, -2));
@@ -1414,7 +1476,7 @@ public class MainActivity extends Activity {
             c.addView(label(item[0],17,TEXT,true)); space(c,4);
             c.addView(label(item[1],12,MUTED,false)); space(c,10);
             Button train=action("Тренироваться  →",GOLD); c.addView(train);
-            train.setOnClickListener(v->{nativeCardIndex=0;runNativeCards(null);});
+            train.setOnClickListener(v->{nativeCardIndex=0;nativeCardOriginScreen="olympiads";runNativeCards(null);});
         }
         LinearLayout prep=card();
         prep.addView(label("ПОДГОТОВКА ПО ПРЕДМЕТАМ",15,TEXT,true)); space(prep,7);
