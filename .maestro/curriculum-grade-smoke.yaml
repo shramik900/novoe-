@@ -42,3 +42,10 @@ appId: ru.znanie.next
 - tapOn: "Открыть 3D-практику"
 - assertVisible: "⚖  Алгебраические весы"
 - assertVisible: "Линейные уравнения и задачи"
+# Back must unwind the real activity stack: practice -> lesson -> curriculum -> dashboard.
+- back
+- assertVisible: "Открыть 3D-практику"
+- back
+- assertVisible: "Класс 7 • темы и уроки только этого класса"
+- back
+- assertVisible: "✦  ЗНАЙКА"
