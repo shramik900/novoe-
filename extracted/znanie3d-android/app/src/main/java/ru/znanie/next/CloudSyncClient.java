@@ -28,6 +28,7 @@ public final class CloudSyncClient {
     private static final Handler MAIN = new Handler(Looper.getMainLooper());
     private static final Object OUTBOX_LOCK = new Object();
     private static Context appContext;
+    private static volatile boolean registrationInFlight;
     private static final Runnable childRetry = new Runnable() {
         @Override public void run() {
             if (appContext == null) return;
@@ -74,10 +75,14 @@ public final class CloudSyncClient {
     public static void ensureRegistered(Context context, String appRole) {
         if (!configured() || !"student".equals(appRole)) return;
         String role = "child";
-        SharedPreferences p = prefs(context);
+        Context applicationContext = context.getApplicationContext();
+        SharedPreferences p = prefs(applicationContext);
         String token = p.getString(key(role, "token"), "");
-        if (!token.isEmpty()) { appContext = context.getApplicationContext(); flushPending(context); MAIN.removeCallbacks(childRetry); MAIN.postDelayed(childRetry, 30000); return; }
+        if (!token.isEmpty()) { appContext = applicationContext; flushPending(applicationContext); MAIN.removeCallbacks(childRetry); MAIN.postDelayed(childRetry, 30000); return; }
+        if (registrationInFlight) return;
+        registrationInFlight = true;
         IO_POOL.execute(() -> {
+            boolean registered = false;
             try {
                 String deviceId = p.getString(key(role, "device"), "");
                 if (deviceId.isEmpty()) {
@@ -88,11 +93,18 @@ public final class CloudSyncClient {
                 JSONObject result = request("POST", "/v1/devices/register", null, body);
                 String newToken = result.getString("deviceToken");
                 p.edit().putString(key(role, "token"), newToken).apply();
-                appContext = context.getApplicationContext(); flushPending(context); MAIN.removeCallbacks(childRetry); MAIN.postDelayed(childRetry, 30000);
-            } catch (Exception ignored) { }
+                registered = true;
+                appContext = applicationContext;
+                flushPending(applicationContext);
+                MAIN.removeCallbacks(childRetry);
+                MAIN.postDelayed(childRetry, 30000);
+            } catch (Exception ignored) {
+            } finally {
+                registrationInFlight = false;
+                if (!registered) MAIN.postDelayed(() -> ensureRegistered(applicationContext, appRole), 30000);
+            }
         });
     }
-
     public static void createPairCode(Context context, Callback callback) {
         withToken(context, "child", "/v1/pair/create", "POST", new JSONObject(), callback);
     }
