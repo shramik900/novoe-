@@ -1012,7 +1012,6 @@ public class MainActivity extends Activity {
         stage.setVisibility(View.GONE);
         experiment.addView(stage); space(experiment,8);
         Button run=action("Запустить реакцию",GOLD);
-        run.setContentDescription("Запустить реакцию");
         run.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_YES);
         experiment.addView(run);
         run.setOnClickListener(v->{
