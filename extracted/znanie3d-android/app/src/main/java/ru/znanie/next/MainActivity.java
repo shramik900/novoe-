@@ -273,6 +273,12 @@ public class MainActivity extends Activity {
         }
     }
     private View buildWideNavigationRail() {
+        // The landscape/tablet navigation must scroll independently from the page.
+        // Without this ScrollView, lower destinations are clipped on short displays.
+        ScrollView railScroll = new ScrollView(this);
+        railScroll.setFillViewport(true);
+        railScroll.setVerticalScrollBarEnabled(false);
+        railScroll.setOverScrollMode(View.OVER_SCROLL_IF_CONTENT_SCROLLS);
         LinearLayout rail = column();
         rail.setPadding(dp(13), dp(18), dp(13), dp(14));
         rail.setBackground(gradient(Color.WHITE, Color.rgb(239,243,255), 0));
@@ -304,9 +310,9 @@ public class MainActivity extends Activity {
             item.setOnClickListener(v -> render(link[2]));
             rail.addView(item, new LinearLayout.LayoutParams(-1, -2));
         }
-        View spacer = new View(this);
-        rail.addView(spacer, new LinearLayout.LayoutParams(1, 0, 1));
-        return rail;
+        space(rail, 18);
+        railScroll.addView(rail, new ScrollView.LayoutParams(-1, -2));
+        return railScroll;
     }
 
     private void openSideMenu(View anchor) {
