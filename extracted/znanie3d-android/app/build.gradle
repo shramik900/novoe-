@@ -9,7 +9,7 @@ android {
 
     defaultConfig {
         applicationId 'ru.znanie.next'
-        minSdk 24 // Godot 4.7.2 Android library requires API 24+
+        minSdk 29 // Android 10 (API 29) is the minimum supported version
         targetSdk 35
         versionCode 9
         versionName '2.1.0'
