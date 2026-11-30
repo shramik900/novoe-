@@ -17,8 +17,16 @@ appId: ru.znanie.next
 - assertVisible: "Татарский язык"
 - assertVisible: "0 подготовленных заданий в локальной подборке"
 - tapOn: "Открыть тренажёр  →"
+- scrollUntilVisible:
+    element: "Здесь пока нет заданий"
+    direction: DOWN
+    timeout: 10000
 - assertVisible: "Материалы готовятся"
 - assertVisible: "Здесь пока нет заданий"
+- scrollUntilVisible:
+    element: "Вернуться в раздел"
+    direction: DOWN
+    timeout: 10000
 - assertVisible: "Вернуться в раздел"
 - tapOn: "Вернуться в раздел"
 - assertVisible: "Школьные предметы · подборка"
