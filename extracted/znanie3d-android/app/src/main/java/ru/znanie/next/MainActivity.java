@@ -47,6 +47,7 @@ public class MainActivity extends Activity {
     private int points;
     private int completed;
     private int selectedGrade = 7;
+    private ZnaykaHero3DView heroScene;
     private String student = "Ученик";
     private String role = "student";
     private int taskCount;
@@ -96,6 +97,7 @@ public class MainActivity extends Activity {
     @Override protected void onResume() {
         super.onResume();
         policyRefreshActive = true;
+        if (heroScene != null) heroScene.onResume();
         refreshParentAccessPolicy();
         policyHandler.removeCallbacks(policyRefreshTicker);
         policyHandler.postDelayed(policyRefreshTicker, 30000L);
@@ -103,6 +105,7 @@ public class MainActivity extends Activity {
 
     @Override protected void onPause() {
         policyRefreshActive = false;
+        if (heroScene != null) heroScene.onPause();
         policyHandler.removeCallbacks(policyRefreshTicker);
         super.onPause();
     }
@@ -600,6 +603,21 @@ public class MainActivity extends Activity {
         welcomeStats.addView(statGap, new LinearLayout.LayoutParams(dp(8), 1));
         welcomeStats.addView(statBox("🏆 " + Math.max(0, completed / 2), "достижений"), new LinearLayout.LayoutParams(0, dp(62), 1));
         welcome.addView(welcomeStats);
+
+        space(page, 12);
+        FrameLayout heroFrame = new FrameLayout(this);
+        heroFrame.setBackground(gradient(Color.rgb(104, 183, 255), Color.rgb(107, 111, 231), 24));
+        heroFrame.setClipToOutline(true);
+        heroFrame.setElevation(dp(5));
+        heroScene = new ZnaykaHero3DView(this);
+        heroFrame.addView(heroScene, new FrameLayout.LayoutParams(-1, -1));
+        TextView heroCaption = label("3D МИР ЗНАЙКИ  •  УЧИСЬ И ИССЛЕДУЙ", 11, Color.WHITE, true);
+        heroCaption.setPadding(dp(13), dp(9), dp(13), dp(9));
+        heroCaption.setBackground(shape(Color.argb(150, 21, 48, 105), 15, 0));
+        FrameLayout.LayoutParams captionParams = new FrameLayout.LayoutParams(-2, -2, Gravity.TOP | Gravity.START);
+        captionParams.setMargins(dp(10), dp(10), dp(10), dp(10));
+        heroFrame.addView(heroCaption, captionParams);
+        page.addView(heroFrame, new LinearLayout.LayoutParams(-1, dp(218)));
 
         space(page, 13);
         LinearLayout gradeCard = card();
