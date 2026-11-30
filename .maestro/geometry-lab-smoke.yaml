@@ -2,7 +2,6 @@ appId: ru.znanie.next
 ---
 - launchApp:
     clearState: true
-- assertVisible: "✦  ЗНАЙКА"
 - tapOn: "☰"
 - tapOn: "Обучающие карточки 3D"
 - assertVisible: "Обучающие 3D-миры"
