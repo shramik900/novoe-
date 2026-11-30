@@ -24,6 +24,10 @@ appId: ru.znanie.next
 - assertVisible: "Русский вариант — объяснения и обучение на русском"
 - assertVisible: "Татарский вариант — полностью на татарском"
 - tapOn: "Татарский вариант — полностью на татарском"
+- scrollUntilVisible:
+    element: "Выбрать язык обучения"
+    direction: DOWN
+    timeout: 10000
 - assertVisible: "Обучение полностью на татарском языке"
 # Reopen the selector to verify the choice is persisted in Settings.
 - tapOn: "Выбрать язык обучения"
