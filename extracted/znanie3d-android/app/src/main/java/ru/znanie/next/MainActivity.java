@@ -198,6 +198,12 @@ public class MainActivity extends Activity {
             Toast.makeText(this, "Этот раздел временно ограничен родителем.", Toast.LENGTH_LONG).show();
             screen = "home";
         }
+        // Stop the previous OpenGL surface before replacing the dashboard view tree.
+        // This avoids a detached 3D renderer continuing to consume battery on other screens.
+        if (heroScene != null) {
+            heroScene.onPause();
+            heroScene = null;
+        }
         current = screen;
         boolean wideLayout = getResources().getConfiguration().screenWidthDp >= 720;
         LinearLayout shell = row();
