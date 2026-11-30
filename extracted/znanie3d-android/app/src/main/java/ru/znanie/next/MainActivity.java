@@ -745,6 +745,57 @@ public class MainActivity extends Activity {
         quick.addView(quickHomeTile("🎮", "Игры", "learn", Color.rgb(130, 79, 220)), new LinearLayout.LayoutParams(0, dp(92), 1));
         page.addView(quick);
 
+        space(page, 13);
+        LinearLayout favoriteHeader = row();
+        favoriteHeader.addView(label("⭐ ИЗБРАННОЕ", 13, TEXT, true), new LinearLayout.LayoutParams(0, -2, 1));
+        TextView favoriteAll = label("Все  →", 11, Color.rgb(87, 100, 215), true);
+        favoriteHeader.addView(favoriteAll);
+        favoriteAll.setOnClickListener(v -> render("learn"));
+        page.addView(favoriteHeader);
+        space(page, 8);
+        LinearLayout favorite = card();
+        favorite.setOrientation(LinearLayout.HORIZONTAL);
+        favorite.setGravity(Gravity.CENTER_VERTICAL);
+        TextView planet = label("🌍", 34, Color.WHITE, true);
+        planet.setGravity(Gravity.CENTER);
+        planet.setBackground(gradient(Color.rgb(38, 158, 220), Color.rgb(64, 91, 211), 18));
+        favorite.addView(planet, new LinearLayout.LayoutParams(dp(66), dp(66)));
+        LinearLayout favoriteText = column();
+        favoriteText.setPadding(dp(12), 0, 0, 0);
+        favoriteText.addView(label("Путешествие по планете", 14, TEXT, true));
+        space(favoriteText, 4);
+        favoriteText.addView(label("География • исследуй мир", 10, MUTED, false));
+        favorite.addView(favoriteText, new LinearLayout.LayoutParams(0, -2, 1));
+        TextView playFavorite = label("▶", 18, Color.WHITE, true);
+        playFavorite.setGravity(Gravity.CENTER);
+        playFavorite.setBackground(shape(Color.rgb(125, 75, 220), 30, 0));
+        favorite.addView(playFavorite, new LinearLayout.LayoutParams(dp(42), dp(42)));
+        favorite.setOnClickListener(v -> { selectedHomeSubject = "География"; render("learn"); });
+        page.addView(favorite);
+
+        space(page, 12);
+        LinearLayout olympiad = column();
+        olympiad.setPadding(dp(16), dp(14), dp(16), dp(14));
+        olympiad.setBackground(gradient(Color.rgb(27, 119, 213), Color.rgb(87, 80, 194), 22));
+        olympiad.setElevation(dp(6));
+        olympiad.setOnClickListener(v -> render("olymp"));
+        LinearLayout olympiadTop = row();
+        TextView cup = label("🏆", 35, Color.WHITE, true);
+        olympiadTop.addView(cup, new LinearLayout.LayoutParams(dp(52), dp(50)));
+        LinearLayout olympiadCopy = column();
+        olympiadCopy.addView(label("Олимпиада «Эверест»", 16, Color.WHITE, true));
+        space(olympiadCopy, 3);
+        olympiadCopy.addView(label("Проверь свои знания и собери награды!", 11, Color.rgb(232, 241, 255), false));
+        olympiadTop.addView(olympiadCopy, new LinearLayout.LayoutParams(0, -2, 1));
+        olympiadTop.addView(label("➜", 23, Color.WHITE, true));
+        olympiad.addView(olympiadTop);
+        space(olympiad, 9);
+        TextView olympiadAction = label("УЧАСТВОВАТЬ  →", 11, Color.rgb(39, 48, 96), true);
+        olympiadAction.setGravity(Gravity.CENTER);
+        olympiadAction.setPadding(dp(15), dp(9), dp(15), dp(9));
+        olympiadAction.setBackground(shape(Color.rgb(255, 202, 66), 18, 0));
+        olympiad.addView(olympiadAction, new LinearLayout.LayoutParams(-2, -2));
+
     }
 
     private void chooseGrade() {
@@ -793,6 +844,16 @@ public class MainActivity extends Activity {
         space(tile, 8);
         tile.addView(label("Открыть  →", 10, accent, true));
         tile.setOnClickListener(v -> { quizSubject = subject; render("cards"); });
+        tile.setOnTouchListener((view, event) -> {
+            if (event.getAction() == android.view.MotionEvent.ACTION_DOWN) {
+                view.animate().scaleX(.96f).scaleY(.96f).translationY(dp(3)).setDuration(90).start();
+            } else if (event.getAction() == android.view.MotionEvent.ACTION_UP
+                    || event.getAction() == android.view.MotionEvent.ACTION_CANCEL) {
+                view.animate().scaleX(1f).scaleY(1f).translationY(0).setDuration(150).start();
+            }
+            return false;
+        });
+        tile.setElevation(dp(8));
         return tile;
     }
 
