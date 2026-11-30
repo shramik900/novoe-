@@ -48,6 +48,7 @@ public class MainActivity extends Activity {
     private int completed;
     private int selectedGrade = 1;
     private ZnaykaHero3DView heroScene;
+    private ProgressRing3DView progressRingScene;
     private String student = "Ученик";
     private String role = "student";
     private int taskCount;
@@ -100,6 +101,7 @@ public class MainActivity extends Activity {
         // Keep the dashboard grade in sync when returning from the separate curriculum screen.
         selectedGrade = Math.max(1, Math.min(11, prefs.getInt("selected_grade", prefs.getInt("grade", 1))));
         if (heroScene != null) heroScene.onResume();
+        if (progressRingScene != null) progressRingScene.onResume();
         refreshParentAccessPolicy();
         policyHandler.removeCallbacks(policyRefreshTicker);
         policyHandler.postDelayed(policyRefreshTicker, 30000L);
@@ -108,6 +110,7 @@ public class MainActivity extends Activity {
     @Override protected void onPause() {
         policyRefreshActive = false;
         if (heroScene != null) heroScene.onPause();
+        if (progressRingScene != null) progressRingScene.onPause();
         policyHandler.removeCallbacks(policyRefreshTicker);
         super.onPause();
     }
@@ -205,6 +208,10 @@ public class MainActivity extends Activity {
         if (heroScene != null) {
             heroScene.onPause();
             heroScene = null;
+        }
+        if (progressRingScene != null) {
+            progressRingScene.onPause();
+            progressRingScene = null;
         }
         current = screen;
         boolean wideLayout = getResources().getConfiguration().screenWidthDp >= 720;
@@ -709,14 +716,24 @@ public class MainActivity extends Activity {
         progressHead.addView(label(Math.min(100, completed * 10) + "%", 17, Color.rgb(21, 174, 111), true));
         progressCard.addView(progressHead);
         space(progressCard, 9);
-        android.widget.ProgressBar progressBar = new android.widget.ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
-        progressBar.setMax(100);
-        progressBar.setProgress(Math.min(100, completed * 10));
-        progressBar.setProgressTintList(android.content.res.ColorStateList.valueOf(Color.rgb(31, 190, 123)));
-        progressBar.setProgressBackgroundTintList(android.content.res.ColorStateList.valueOf(Color.rgb(231, 238, 247)));
-        progressCard.addView(progressBar, new LinearLayout.LayoutParams(-1, dp(9)));
-        space(progressCard, 8);
-        progressCard.addView(label("Пройдено уроков: " + completed + "   •   Продолжай учиться каждый день", 11, MUTED, false));
+        LinearLayout progressBody = row();
+        FrameLayout ringFrame = new FrameLayout(this);
+        ringFrame.setBackground(shape(Color.WHITE, 50, Color.rgb(235, 240, 249)));
+        progressRingScene = new ProgressRing3DView(this);
+        progressRingScene.setProgress(Math.min(100, completed * 10));
+        ringFrame.addView(progressRingScene, new FrameLayout.LayoutParams(-1, -1));
+        progressBody.addView(ringFrame, new LinearLayout.LayoutParams(dp(96), dp(96)));
+        LinearLayout progressCopy = column();
+        progressCopy.setPadding(dp(13), 0, 0, 0);
+        progressCopy.addView(label("Уже пройдено", 12, MUTED, false));
+        space(progressCopy, 5);
+        progressCopy.addView(label(completed + " уроков", 20, TEXT, true));
+        space(progressCopy, 4);
+        progressCopy.addView(label("Каждый урок приближает к новой награде!", 11, MUTED, false));
+        progressBody.addView(progressCopy, new LinearLayout.LayoutParams(0, -2, 1));
+        progressCard.addView(progressBody);
+        space(progressCard, 7);
+        progressCard.addView(label("Прогресс сохраняется в профиле и синхронизируется с родителем", 10, MUTED, false));
 
         space(page, 5);
         LinearLayout subjectsHeader = row();
