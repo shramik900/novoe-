@@ -159,7 +159,8 @@ public final class LessonActivity extends Activity {
         boolean available = mechanic != null || algebraPractice;
         practice.setEnabled(available);
         practice.setAlpha(available ? 1f : .55f);
-        practice.setText(available ? "Открыть 3D-практику  →" : "3D-практика для этой темы готовится");
+        practice.setText(available ? "Открыть 3D-практику" : "3D-практика для этой темы готовится");
+        practice.setContentDescription(available ? "Открыть 3D-практику" : "3D-практика для этой темы готовится");
         footer.addView(practice, new LinearLayout.LayoutParams(-1, dp(52)));
         practice.setOnClickListener(v -> openPractice());
     }
