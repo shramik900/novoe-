@@ -70,3 +70,37 @@ appId: ru.znanie.next
 - tapOn: "Играть: Робот-алгоритм"
 - assertVisible: "Робот-алгоритм"
 - assertVisible: "Робот • запрограммируй маршрут к цели"
+- back
+- tapOn: "☰"
+- tapOn: "Обучающие карточки 3D"
+- scrollUntilVisible:
+    element:
+      text: "Играть: Книжная лаборатория"
+    direction: DOWN
+    timeout: 10000
+- tapOn: "Играть: Книжная лаборатория"
+- assertVisible: "Книжная лаборатория"
+- assertVisible: "Книжная лаборатория • восстанови композицию произведения"
+- assertVisible: "Проверить композицию"
+- back
+- tapOn: "☰"
+- tapOn: "Обучающие карточки 3D"
+- scrollUntilVisible:
+    element:
+      text: "Играть: Атомная лаборатория"
+    direction: DOWN
+    timeout: 10000
+- tapOn: "Играть: Атомная лаборатория"
+- assertVisible: "Атомная лаборатория"
+- assertVisible: "Атом водорода • собери нейтральный атом"
+- assertVisible: "Проверить строение атома"
+- back
+- tapOn: "☰"
+- tapOn: "Обучающие карточки 3D"
+- scrollUntilVisible:
+    element:
+      text: "Играть: 3D-геометрия"
+    direction: DOWN
+    timeout: 10000
+- tapOn: "Играть: 3D-геометрия"
+- assertVisible: "3D-лаборатория геометрии"
