@@ -102,7 +102,7 @@ public final class PhysicsLabActivity extends Activity {
             "Измени напряжение источника. Замкни цепь и проследи, загорится ли лампа.",
             "Измени угол наклона. Наблюдай, как меняется движение бруска по плоскости."
         };
-        String[] formulas={"T = 2π √(L / g)    •    g ≈ 9,81 м/с²","I = U / R    •    ток появляется только в замкнутой цепи","F вдоль плоскости = m g sin(α)"};
+        String[] formulas={"T = 2π √(L / g)    •    g ≈ 9,81 м/с²","I = U / R, R = 10 Ом    •    ток появляется только в замкнутой цепи","F вдоль плоскости = m g sin(α)"};
         heading.setText(titles[mode]);instruction.setText(instructions[mode]);formula.setText(formulas[mode]);
         slider.setMax(maximum()-minimum());slider.setProgress(value-minimum());
         actionButton.setText(mode==1?"Замкнуть цепь":"Запустить опыт");
@@ -110,19 +110,19 @@ public final class PhysicsLabActivity extends Activity {
     }
     private void updateReadout(){
         if(mode==0){
-            double period=2*Math.PI*Math.sqrt((value/100.0)/9.81);
+            double period=PhysicsLabMath.pendulumPeriodSeconds(value);
             reading.setText(String.format(Locale.getDefault(),"Длина нити: %d см   •   период: %.2f с",value,period));
         }else if(mode==1){
-            double current=circuitClosed?value/10.0:0;
+            double current=PhysicsLabMath.circuitCurrentAmps(value,circuitClosed,10.0);
             reading.setText(String.format(Locale.getDefault(),"Напряжение: %d В   •   ток: %.2f А   •   %s",value,current,circuitClosed?"цепь замкнута":"цепь разомкнута"));
         }else{
-            double force=2.0*9.81*Math.sin(Math.toRadians(value));
+            double force=PhysicsLabMath.inclineForceNewtons(2.0,value);
             reading.setText(String.format(Locale.getDefault(),"Угол: %d°   •   сила вдоль плоскости: %.1f Н",value,force));
         }
         experiment.invalidate();
     }
     private void verifyExperiment(){
-        boolean ok=mode==0?value>=75:mode==1?circuitClosed&&value>=5:value>=35&&value<=50;
+        boolean ok=PhysicsLabMath.experimentPassed(mode,value,circuitClosed);
         if(!ok){
             feedback.setText(mode==0?"Увеличь длину нити как минимум до 75 см и сравни период.":mode==1?"Замкни цепь и установи напряжение не менее 5 В.":"Выбери угол от 35° до 50° и сравни движение.");
             feedback.setTextColor(0xffb65d48);return;
