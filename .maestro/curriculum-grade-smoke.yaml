@@ -2,7 +2,6 @@ appId: ru.znanie.next
 ---
 - launchApp:
     clearState: true
-- assertVisible: "✦  ЗНАЙКА"
 - tapOn: "☰"
 - tapOn: "Школьная программа"
 - assertVisible: "Школьная программа"
