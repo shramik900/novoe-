@@ -1011,7 +1011,10 @@ public class MainActivity extends Activity {
         TextView stage=label("Реакция идёт: образуются пузырьки CO₂…",12,CYAN,true);
         stage.setVisibility(View.GONE);
         experiment.addView(stage); space(experiment,8);
-        Button run=action("▶  Запустить реакцию",GOLD); experiment.addView(run);
+        Button run=action("Запустить реакцию",GOLD);
+        run.setContentDescription("Запустить реакцию");
+        run.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_YES);
+        experiment.addView(run);
         run.setOnClickListener(v->{
             stage.setVisibility(View.VISIBLE);
             status.setText("Реакция началась • наблюдай за образованием газа.");
