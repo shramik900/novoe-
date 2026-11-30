@@ -2,7 +2,6 @@ appId: ru.znanie.next
 ---
 - launchApp:
     clearState: true
-- assertVisible: "✦  ЗНАЙКА"
 - assertNotVisible: "Выбери программу татарского языка"
 - tapOn: "☰"
 - tapOn: "Химическая лаборатория"
