@@ -99,7 +99,46 @@ public class MainActivity extends Activity {
         if (!prefs.contains(TatarProgramProfile.KEY)) {
             prefs.edit().putString(TatarProgramProfile.KEY, TatarProgramProfile.NATIVE_RUSSIAN).apply();
         }
-        render("home");
+        String launchRoute = routeFromDeepLink(getIntent());
+        render(launchRoute == null ? "home" : launchRoute);
+    }
+
+    @Override protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        String route = routeFromDeepLink(intent);
+        if (route != null) render(route);
+    }
+
+    private String routeFromDeepLink(Intent intent) {
+        if (intent == null || intent.getData() == null) return null;
+        Uri data = intent.getData();
+        if (!"znayka".equals(data.getScheme()) || !"open".equals(data.getHost())) return null;
+        String path = data.getLastPathSegment();
+        if (path == null) return null;
+        if (path.startsWith("subject-")) path = path.substring("subject-".length());
+        switch (path) {
+            case "home": return "home";
+            case "school": return "programs";
+            case "olympiads": return "olympiads";
+            case "games": return "cards";
+            case "tickets": return "quiz";
+            case "progress": return "progress";
+            case "profile": return "profile";
+            case "settings": return "profile";
+            case "math":
+            case "science":
+            case "language":
+            case "history":
+            case "biology":
+            case "geography":
+            case "informatics":
+            case "physics":
+            case "literature":
+                selectedLearningGame = path;
+                return "learn";
+            default: return null;
+        }
     }
 
     @Override protected void onResume() {
@@ -788,24 +827,23 @@ public class MainActivity extends Activity {
         bottomHud.setPadding(dp(12), dp(10), dp(12), dp(10));
         bottomHud.setBackground(shape(Color.argb(215, 18, 35, 69), 22,
                 Color.argb(100, 220, 235, 255)));
-        TextView instruction = label("ВРАЩАЙ ГОРОД ПАЛЬЦЕМ  •  ПРИБЛИЖАЙ ДВУМЯ",
+        TextView instruction = label("ВХОДИ В 3D-МИР  •  ВЫБИРАЙ ЗДАНИЯ И ПЛАНЕТЫ",
                 9, Color.rgb(199, 222, 255), true);
         instruction.setGravity(Gravity.CENTER);
         bottomHud.addView(instruction);
         space(bottomHud, 8);
-        LinearLayout portals = row();
-        portals.setGravity(Gravity.CENTER);
-        addWorldPortal(portals, "⌂", "Школа", () -> render("programs"));
-        addWorldPortal(portals, "✦", "Предметы", () -> render("learn"));
-        addWorldPortal(portals, "◎", "Планеты 3D", () -> {
+        Button exploreWorld = action("ОТКРЫТЬ ПОЛНЫЙ 3D-ГОРОД  →", Color.rgb(255, 190, 73));
+        exploreWorld.setTextColor(Color.rgb(38, 48, 86));
+        exploreWorld.setTextSize(13);
+        exploreWorld.setAllCaps(false);
+        exploreWorld.setOnClickListener(v -> {
             if (!supportsOpenGles3()) {
                 Toast.makeText(this, "Для большого 3D-мира нужна поддержка OpenGL ES 3.0.", Toast.LENGTH_LONG).show();
             } else {
                 startActivity(new Intent(this, World3DActivity.class));
             }
         });
-        addWorldPortal(portals, "◔", "Прогресс", () -> render("progress"));
-        bottomHud.addView(portals);
+        bottomHud.addView(exploreWorld, new LinearLayout.LayoutParams(-1, dp(48)));
         FrameLayout.LayoutParams bottomParams = new FrameLayout.LayoutParams(-1, -2,
                 Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL);
         bottomParams.setMargins(dp(10), 0, dp(10), dp(10));
