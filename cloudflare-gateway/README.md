@@ -88,7 +88,7 @@ Cloudflare Worker умеет синтезировать русскую речь 
 
 Для включения реального синтеза:
 1. В Google Cloud Console выбери или создай проект и включи **Cloud Text-to-Speech API**.
-2. Создай service account и выдай ему роль **Cloud Text-to-Speech User** (`roles/cloudtts.user`). Создай JSON-ключ service account.
+2. Создай service account и выдай ему роль **Service Usage Consumer** (`roles/serviceusage.serviceUsageConsumer`), чтобы он мог использовать API и квоты проекта. Создай JSON-ключ service account.
 3. В Cloudflare Dashboard открой Workers & Pages → `znayka-cloud-gateway` → Settings → Variables and Secrets → Add Secret.
 4. Имя секрета: `GOOGLE_TTS_SERVICE_ACCOUNT_JSON`. Значение — весь JSON service-account целиком. Сохрани и задеплой Worker.
 5. Не отправляй JSON-ключ в чат, не добавляй его в GitHub и не помещай в APK.
