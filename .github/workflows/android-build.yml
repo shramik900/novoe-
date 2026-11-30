@@ -98,10 +98,7 @@ jobs:
             timeout --signal=INT --kill-after=20s 240s maestro test .maestro/tatar-program-first-run-smoke.yaml || touch /tmp/znayka-maestro-failed
             echo 'Running Maestro flow: .maestro/geometry-lab-smoke.yaml'
             timeout --signal=INT --kill-after=20s 240s maestro test .maestro/geometry-lab-smoke.yaml || touch /tmp/znayka-maestro-failed
-            if [ -f /tmp/znayka-maestro-failed ]; then
-              echo 'One or more Maestro smoke flows failed.'
-              exit 1
-            fi
+            if [ -f /tmp/znayka-maestro-failed ]; then echo 'One or more Maestro smoke flows failed.'; exit 1; fi
 
 
       # Always publish whatever APKs were successfully built, even if a UI smoke test fails.
