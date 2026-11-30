@@ -268,7 +268,7 @@ public class ParentActivity extends Activity {
         LinearLayout intro = card(content);
         intro.addView(text("СЕМЕЙНЫЙ ЧАТ", 11, ACCENT, true));
         gap(intro, 7);
-        intro.addView(text("Сообщения передаются через защищённый семейный канал Знайки. Не отправляйте пароли и коды привязки.", 13, MUTED, false));
+        intro.addView(text("Сообщения передаются по HTTPS между устройствами, привязанными к одной семейной паре. Не отправляйте пароли и коды привязки.", 13, MUTED, false));
 
         chatHistory = column();
         content.addView(chatHistory, new LinearLayout.LayoutParams(-1, -2));
