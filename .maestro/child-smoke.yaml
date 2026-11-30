@@ -77,3 +77,10 @@ appId: ru.znanie.next
     timeout: 10000
 - assertVisible: "✓ Верно! +10 баллов.\n\n7 × 8 = 56: умножение означает сложение семи восьмёрок."
 - assertNotVisible: "Твой прогресс"
+# Android Back returns to the screen that launched the daily challenge.
+- back
+- scrollUntilVisible:
+    element: "ЕЖЕДНЕВНАЯ ЦЕЛЬ"
+    direction: DOWN
+    timeout: 10000
+- assertVisible: "ЕЖЕДНЕВНАЯ ЦЕЛЬ"
