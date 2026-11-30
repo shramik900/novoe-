@@ -30,7 +30,7 @@ test("clamps malformed or out-of-range values to safe defaults", () => {
     allow_learning: "no",
     allow_games: -1,
     allow_olympiads: null,
-    daily_limit_minutes: 999
+    daily_limit_minutes: 1999
   }), {
     allowLearning: true,
     allowGames: true,
@@ -65,6 +65,26 @@ test("rejects partial, non-boolean, and out-of-range policy updates", () => {
     allowLearning: true,
     allowGames: true,
     allowOlympiads: true,
-    dailyLimitMinutes: 301
+    dailyLimitMinutes: 1441
   }), null);
+});
+
+test("accepts the new maximum daily limit of 24 hours", () => {
+  assert.deepEqual(validateFamilySettingsInput({
+    allowLearning: true,
+    allowGames: true,
+    allowOlympiads: true,
+    dailyLimitMinutes: 1440
+  }), {
+    allowLearning: true,
+    allowGames: true,
+    allowOlympiads: true,
+    dailyLimitMinutes: 1440
+  });
+  assert.equal(normalizeFamilySettings({
+    allow_learning: 1,
+    allow_games: 1,
+    allow_olympiads: 1,
+    daily_limit_minutes: 1440
+  }).dailyLimitMinutes, 1440);
 });
