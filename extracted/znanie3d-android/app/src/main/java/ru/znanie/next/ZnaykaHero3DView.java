@@ -18,7 +18,9 @@ import java.util.ArrayList;
 public final class ZnaykaHero3DView extends GLSurfaceView {
     private final HeroRenderer heroRenderer;
     private float lastTouchX;
+    private float lastPinchSpan;
     private float cameraYaw;
+    private float cameraDistance = 8.5f;
 
     public ZnaykaHero3DView(Context context) {
         super(context);
@@ -31,28 +33,58 @@ public final class ZnaykaHero3DView extends GLSurfaceView {
         setClickable(true);
     }
 
-    /** Drag horizontally to inspect the school courtyard from another angle. */
+    /** One finger rotates the courtyard; two fingers zoom the camera. */
     @Override public boolean onTouchEvent(android.view.MotionEvent event) {
         switch (event.getActionMasked()) {
             case android.view.MotionEvent.ACTION_DOWN:
                 lastTouchX = event.getX();
+                lastPinchSpan = 0f;
+                return true;
+            case android.view.MotionEvent.ACTION_POINTER_DOWN:
+                lastPinchSpan = pointerSpan(event);
                 return true;
             case android.view.MotionEvent.ACTION_MOVE:
-                float x = event.getX();
-                float delta = x - lastTouchX;
-                lastTouchX = x;
-                cameraYaw = Math.max(-0.75f, Math.min(0.75f, cameraYaw + delta / Math.max(1f, getWidth()) * 2.4f));
-                final float yaw = cameraYaw;
-                queueEvent(() -> heroRenderer.setCameraYaw(yaw));
+                if (event.getPointerCount() >= 2) {
+                    float span = pointerSpan(event);
+                    if (lastPinchSpan > 0f && span > 0f) {
+                        float ratio = lastPinchSpan / span;
+                        cameraDistance = Math.max(5.2f, Math.min(13.5f, cameraDistance * ratio));
+                        final float distance = cameraDistance;
+                        queueEvent(() -> heroRenderer.setCameraDistance(distance));
+                    }
+                    lastPinchSpan = span;
+                } else {
+                    float x = event.getX();
+                    float delta = x - lastTouchX;
+                    lastTouchX = x;
+                    cameraYaw = Math.max(-0.75f, Math.min(0.75f,
+                            cameraYaw + delta / Math.max(1f, getWidth()) * 2.4f));
+                    final float yaw = cameraYaw;
+                    queueEvent(() -> heroRenderer.setCameraYaw(yaw));
+                }
+                return true;
+            case android.view.MotionEvent.ACTION_POINTER_UP:
+                lastPinchSpan = 0f;
+                int remaining = event.getActionIndex() == 0 ? 1 : 0;
+                if (remaining < event.getPointerCount()) lastTouchX = event.getX(remaining);
                 return true;
             case android.view.MotionEvent.ACTION_UP:
                 performClick();
+                lastPinchSpan = 0f;
                 return true;
             case android.view.MotionEvent.ACTION_CANCEL:
+                lastPinchSpan = 0f;
                 return true;
             default:
                 return true;
         }
+    }
+
+    private float pointerSpan(android.view.MotionEvent event) {
+        if (event.getPointerCount() < 2) return 0f;
+        float dx = event.getX(0) - event.getX(1);
+        float dy = event.getY(0) - event.getY(1);
+        return (float) Math.sqrt(dx * dx + dy * dy);
     }
 
     @Override public boolean performClick() {
@@ -91,9 +123,14 @@ public final class ZnaykaHero3DView extends GLSurfaceView {
         private Mesh cube, sphere, cone;
         private long started;
         private volatile float cameraYaw;
+        private volatile float cameraDistance = 8.5f;
 
         void setCameraYaw(float yaw) {
             cameraYaw = yaw;
+        }
+
+        void setCameraDistance(float distance) {
+            cameraDistance = distance;
         }
 
         @Override public void onSurfaceCreated(javax.microedition.khronos.opengles.GL10 gl,
@@ -121,9 +158,10 @@ public final class ZnaykaHero3DView extends GLSurfaceView {
         }
 
         private void updateCamera() {
-            float eyeX = (float) Math.sin(cameraYaw) * 8.5f;
-            float eyeZ = (float) Math.cos(cameraYaw) * 8.5f;
-            Matrix.setLookAtM(view, 0, eyeX, 2.2f, eyeZ, 0f, 0.55f, 0f, 0f, 1f, 0f);
+            float distance = cameraDistance;
+            float eyeX = (float) Math.sin(cameraYaw) * distance;
+            float eyeZ = (float) Math.cos(cameraYaw) * distance;
+            Matrix.setLookAtM(view, 0, eyeX, distance * 0.26f, eyeZ, 0f, 0.55f, 0f, 0f, 1f, 0f);
         }
 
         @Override public void onDrawFrame(javax.microedition.khronos.opengles.GL10 gl) {
