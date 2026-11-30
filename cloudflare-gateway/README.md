@@ -24,7 +24,7 @@
 5. Проверь, что `database_id` и `database_name` в `cloudflare-gateway/wrangler.toml` совпадают с базой в твоём аккаунте. В текущем файле имя базы — `znayka-family`.
 6. Создай таблицы:
    `wrangler --config cloudflare-gateway/wrangler.toml d1 execute znayka-family --remote --file=cloudflare-gateway/schema.sql`
-   После добавления новых таблиц повторно выполни эту команду: все определения используют `CREATE TABLE IF NOT EXISTS`, поэтому существующие таблицы сохраняются.
+   После добавления новых таблиц повторно выполни эту команду: все определения используют `CREATE TABLE IF NOT EXISTS`, поэтому существующие таблицы сохраняются. Для новой таблицы родительского контроля можно также выполнить содержимое файла `cloudflare-gateway/migrations/0002_family_settings.sql` отдельно в D1 → Console → Execute SQL.
 7. Опубликуй шлюз:
    `wrangler deploy --config cloudflare-gateway/wrangler.toml`
 8. Проверь адрес, который Wrangler покажет после публикации:
