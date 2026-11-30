@@ -1,0 +1,14 @@
+appId: ru.znanie.next
+---
+- launchApp:
+    clearState: true
+- tapOn: "☰"
+- tapOn: "Бот-фармер"
+- assertVisible: "БОТ-ФАРМЕР"
+- assertVisible: "Шахта"
+- assertVisible: "Ферма"
+- assertVisible: "Лаборатория"
+- assertVisible: "КАРТА ТОЧЕК ДОБЫЧИ"
+- assertVisible: "УЛУЧШЕНИЯ БОТА"
+- assertVisible: "8 ч"
+- assertVisible: "Забрать добычу"

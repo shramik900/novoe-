@@ -194,6 +194,10 @@ public class MainActivity extends Activity {
         }
         // Launch the curriculum as a separate Activity without replacing the
         // underlying dashboard with an empty screen. Back returns to this exact screen.
+        if ("botFarmer".equals(screen)) {
+            startActivity(new Intent(this, BotFarmerActivity.class));
+            return;
+        }
         if ("programs".equals(screen)) {
             startActivity(new Intent(this, SchoolProgramActivity.class));
             return;
@@ -314,6 +318,7 @@ public class MainActivity extends Activity {
             {"⌂","Главная","home",""},
             {"▤","Школьные предметы","fgos","fgos"},
             {"🎮","Обучающие карточки 3D","cards",""},
+            {"🤖","Бот-фармер","botFarmer",""},
             {"⚛","Физическая лаборатория","physicsLab",""},
             {"⚗","Химическая лаборатория","chemistryLab",""},
             {"▦","Предметы и тренажёры","learn",""},
@@ -672,6 +677,38 @@ public class MainActivity extends Activity {
         b.setBackground(shape(color,15,0)); b.setPadding(dp(14),dp(8),dp(14),dp(8));
         return b;
     }
+    private void addBotFarmerWidget() {
+        BotFarmerEconomy.State state = BotFarmerEconomy.state(this, System.currentTimeMillis());
+        LinearLayout c = column();
+        c.setPadding(dp(16), dp(14), dp(16), dp(14));
+        c.setBackground(gradient(Color.rgb(44, 104, 190), Color.rgb(91, 83, 190), 20));
+        c.setElevation(dp(5));
+        LinearLayout.LayoutParams cp = new LinearLayout.LayoutParams(-1, -2);
+        cp.bottomMargin = dp(12);
+        page.addView(c, cp);
+        c.addView(label("🤖  БОТ-ФАРМЕР", 11, Color.rgb(220, 236, 255), true));
+        space(c, 5);
+        c.addView(label("Бот накопил: " + state.coins + " монет, " + state.xp + " XP", 15, Color.WHITE, true));
+        c.addView(label(state.badges + " значков • капа " + state.capHours + " ч", 11, Color.rgb(229, 237, 255), false));
+        space(c, 8);
+        LinearLayout actions = row();
+        Button collect = action("Забрать", Color.rgb(255, 224, 135));
+        Button open = action("Открыть ферму  →", Color.rgb(227, 235, 255));
+        collect.setTextColor(Color.rgb(43, 55, 87));
+        open.setTextColor(Color.rgb(43, 55, 87));
+        actions.addView(collect, new LinearLayout.LayoutParams(0, dp(46), 1));
+        View gap = new View(this); actions.addView(gap, new LinearLayout.LayoutParams(dp(8), 1));
+        actions.addView(open, new LinearLayout.LayoutParams(0, dp(46), 1));
+        c.addView(actions);
+        collect.setOnClickListener(v -> {
+            BotFarmerEconomy.State earned = BotFarmerEconomy.collect(this, System.currentTimeMillis());
+            Toast.makeText(this, earned.coins + " монет • " + earned.xp + " XP • " + earned.badges + " значков", Toast.LENGTH_LONG).show();
+            render("home");
+        });
+        open.setOnClickListener(v -> startActivity(new Intent(this, BotFarmerActivity.class)));
+        c.setOnClickListener(v -> startActivity(new Intent(this, BotFarmerActivity.class)));
+    }
+
     private void home() {
         // Home screen redesign based on the user's selected Знайка reference.
         LinearLayout welcome = column();
@@ -697,6 +734,9 @@ public class MainActivity extends Activity {
         welcomeStats.addView(statGap, new LinearLayout.LayoutParams(dp(8), 1));
         welcomeStats.addView(statBox("🏆 " + Math.max(0, completed / 2), "достижений"), new LinearLayout.LayoutParams(0, dp(62), 1));
         welcome.addView(welcomeStats);
+
+        space(page, 12);
+        addBotFarmerWidget();
 
         space(page, 12);
         FrameLayout heroFrame = new FrameLayout(this);

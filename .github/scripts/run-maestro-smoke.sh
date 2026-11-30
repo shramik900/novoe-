@@ -17,6 +17,7 @@ flows=(
   "grade-one-lesson-smoke.yaml|ru.znanie.next"
   "tatar-program-first-run-smoke.yaml|ru.znanie.next"
   "geometry-lab-smoke.yaml|ru.znanie.next"
+  "bot-farmer-smoke.yaml|ru.znanie.next"
 )
 
 for entry in "${flows[@]}"; do
@@ -48,8 +49,9 @@ for entry in "${flows[@]}"; do
   echo "===== END $flow ($(date -u +%FT%TZ)) ====="
 done
 
-echo "Maestro summary: $passes/8 passed, $failures/8 failed"
-echo "Maestro summary: $passes/8 passed, $failures/8 failed" >> "$SUMMARY"
+total=${#flows[@]}
+echo "Maestro summary: $passes/$total passed, $failures/$total failed"
+echo "Maestro summary: $passes/$total passed, $failures/$total failed" >> "$SUMMARY"
 adb devices -l > "$LOG_DIR/adb-devices-after-tests.txt" 2>&1 || true
 adb logcat -d > "$LOG_DIR/android-logcat.txt" 2>&1 || true
 
