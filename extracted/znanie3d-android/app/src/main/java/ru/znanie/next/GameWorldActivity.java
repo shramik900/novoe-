@@ -64,9 +64,9 @@ public final class GameWorldActivity extends Activity {
          new Task("Сколько комбинаций дают 3 двоичных бита?","8","Количество комбинаций равно 2 в степени числа бит: 2³ = 8.","3","6","8","16"),
          new Task("Что такое цикл в программе?","ПОВТОРЕНИЕ КОМАНД","Цикл повторяет блок команд заданное число раз или пока условие истинно.","ОШИБКА","ПОВТОРЕНИЕ КОМАНД","ПЕРЕМЕННАЯ","КОММЕНТАРИЙ")}
     };
-    private static final String[] MODES={"language","science","biology","geography","history","informatics","literature"};
-    private static final String[] TITLES={"Конструктор слов","Лаборатория открытий","Древо жизни","Глобус-экспедиция","Машина времени","Робот-алгоритм","Книжная лаборатория"};
-    private static final String[] SUBS={"Собери слово, проверяй орфограммы и открывай новые уровни","Проводите безопасные виртуальные опыты и объясняйте результат","Исследуй клетку, органы и системы живых организмов","Вращай планету и находи географические объекты","Собирай временную шкалу и устанавливай причины событий","Составляй команды, запускай робота и отлаживай алгоритмы","Исследуй композицию произведения и восстанавливай последовательность частей"};
+    private static final String[] MODES={"language","science","biology","geography","history","informatics","literature","chemistry"};
+    private static final String[] TITLES={"Конструктор слов","Лаборатория открытий","Древо жизни","Глобус-экспедиция","Машина времени","Робот-алгоритм","Книжная лаборатория","Атомная лаборатория"};
+    private static final String[] SUBS={"Собери слово, проверяй орфограммы и открывай новые уровни","Проводите безопасные виртуальные опыты и объясняйте результат","Исследуй клетку, органы и системы живых организмов","Вращай планету и находи географические объекты","Собирай временную шкалу и устанавливай причины событий","Составляй команды, запускай робота и отлаживай алгоритмы","Исследуй композицию произведения и восстанавливай последовательность частей","Собирай ядро атома и электронную оболочку"};
 
     @Override public void onCreate(Bundle b){
         super.onCreate(b);
@@ -85,7 +85,7 @@ public final class GameWorldActivity extends Activity {
         wordMode="language".equals(mode);
         buildScreen(idx);
     }
-    private int indexOf(String s){if("chemistry".equals(s))return 1;for(int i=0;i<MODES.length;i++)if(MODES[i].equals(s))return i;return -1;}
+    private int indexOf(String s){for(int i=0;i<MODES.length;i++)if(MODES[i].equals(s))return i;return -1;}
     private int dp(float x){return (int)(x*getResources().getDisplayMetrics().density+.5f);}
     private GradientDrawable bg(int color,int radius){GradientDrawable d=new GradientDrawable();d.setColor(color);d.setCornerRadius(dp(radius));return d;}
     private TextView text(String s,int size,int color,boolean bold){TextView t=new TextView(this);t.setText(s);t.setTextSize(size);t.setTextColor(color);t.setGravity(Gravity.CENTER_VERTICAL);if(bold)t.setTypeface(Typeface.DEFAULT,Typeface.BOLD);return t;}
@@ -130,7 +130,7 @@ public final class GameWorldActivity extends Activity {
             feedback.setText("Практика привязана к теме: "+(lessonTopic==null?"":lessonTopic));
             return;
         }
-        if(!topicMechanic && ("science".equals(mode)||"biology".equals(mode)||"geography".equals(mode)||"history".equals(mode)||"informatics".equals(mode)||"literature".equals(mode))){
+        if(!topicMechanic && ("science".equals(mode)||"biology".equals(mode)||"geography".equals(mode)||"history".equals(mode)||"informatics".equals(mode)||"literature".equals(mode)||"chemistry".equals(mode))){
             mechanicCompleted=false;
             prompt.setText(GameMechanicsPanel.prompt(mode,round));
             View mechanic=GameMechanicsPanel.create(this,mode,round,grade,()->mechanicDone());
@@ -266,12 +266,16 @@ public final class GameWorldActivity extends Activity {
                 draw(cube,-.68f,-.05f,0,.3f,.95f,.32f,0,0,1,(float)Math.sin(t*3)*18,.28f,.43f,.75f);
                 draw(cube,.68f,-.05f,0,.3f,.95f,.32f,0,0,1,-(float)Math.sin(t*3)*18,.28f,.43f,.75f);
                 draw(cube,-.25f,-.9f,0,.32f,.8f,.35f,0,0,0,0,.17f,.28f,.5f);draw(cube,.25f,-.9f,0,.32f,.8f,.35f,0,0,0,0,.17f,.28f,.5f);
-            }else{ // Literature: open 3D book with animated page markers
+            }else if(world==6){ // Literature: open 3D book with animated page markers
                 draw(cube,-.72f,0,0,.72f,1.05f,.12f,0,0,1,-7+userRotation,.91f,.82f,.62f);
                 draw(cube,.72f,0,0,.72f,1.05f,.12f,0,0,1,7+userRotation,.98f,.91f,.76f);
                 draw(cube,0,0,.08f,.12f,1.08f,.16f,0,0,0,0,.55f,.25f,.18f);
                 for(int i=0;i<5;i++){float y=.68f-i*.31f;draw(cube,-.72f,y,.14f,.43f,.018f,.018f,0,0,1,-7,.45f,.37f,.29f);draw(cube,.72f,y,.14f,.43f,.018f,.018f,0,0,1,7,.45f,.37f,.29f);}
                 for(int i=0;i<3;i++){float a=t*38+i*120;draw(sphere,(i-1)*.62f,(float)Math.sin(t+i)*.12f,.45f,.12f,.12f,.12f,0,1,0,a,.92f,.61f,.28f);}
+            }else{ // Chemistry: 3D nucleus and rotating electron shells
+                for(int i=0;i<5;i++){double a=i*6.283/5;draw(sphere,(float)Math.cos(a)*.16f,(float)Math.sin(a)*.16f,.12f,.18f,.18f,.18f,0,1,0,t*12,.91f,.35f,.28f);}
+                for(int i=0;i<6;i++){float a=t*65+i*60;float rad=(float)Math.toRadians(a);draw(sphere,(float)Math.cos(rad)*1.12f,(float)Math.sin(rad)*.48f,(float)Math.sin(rad*1.7f)*.38f,.12f,.12f,.12f,0,1,0,a,.22f,.54f,.96f);}
+                draw(cube,0,-1.25f,0,2.7f,.16f,.7f,0,0,0,0,.17f,.25f,.39f);
             }
         }
         void draw(Mesh m,float x,float y,float z,float sx,float sy,float sz,float rx,float ry,float rz,float a,float cr,float cg,float cb){
