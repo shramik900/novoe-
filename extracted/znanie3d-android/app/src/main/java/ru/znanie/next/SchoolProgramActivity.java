@@ -59,9 +59,10 @@ public final class SchoolProgramActivity extends Activity {
     private void renderGrades(){
         gradeRow.removeAllViews();
         for(int g=1;g<=11;g++){
-            final int value=g;Button b=new Button(this);b.setText(""+g);b.setAllCaps(false);b.setTextSize(14);
-            b.setTextColor(g==grade?Color.WHITE:INK);b.setBackground(shape(g==grade?BLUE:Color.WHITE,13));
-            LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(dp(48),dp(44));p.rightMargin=dp(7);gradeRow.addView(b,p);
+            final int value=g;Button b=new Button(this);b.setText(""+g);b.setAllCaps(false);b.setTextSize(13);
+            b.setMinWidth(0);b.setMinHeight(0);b.setPadding(0,0,0,0);
+            b.setTextColor(g==grade?Color.WHITE:INK);b.setBackground(shape(g==grade?BLUE:Color.WHITE,10));
+            LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(dp(30),dp(42));p.rightMargin=dp(4);gradeRow.addView(b,p);
             b.setOnClickListener(v->{grade=value;prefs.edit().putInt("selected_grade",grade).putInt("grade",grade).apply();renderGrades();renderSubjects();});
         }
     }

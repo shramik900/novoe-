@@ -583,7 +583,7 @@ public class MainActivity extends Activity {
             back.setTextColor(TEXT);
             empty.addView(back);
             back.setOnClickListener(v -> render(nativeCardOriginScreen));
-            page.addView(empty);
+            // card() already attaches the card to page.
             return;
         }
         if(nativeCardIndex>=deck.size()) {
