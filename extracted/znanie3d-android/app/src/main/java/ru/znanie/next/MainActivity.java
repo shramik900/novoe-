@@ -1316,8 +1316,8 @@ public class MainActivity extends Activity {
             answerButtons.add(b);
             b.setOnClickListener(v->{
                 for (Button answerButton : answerButtons) answerButton.setEnabled(false);
-                boolean correct = correctAnswer.equals(option);
-                if(correct) {
+                boolean isCorrect = correctAnswer.equals(option);
+                if(isCorrect) {
                     points+=10;
                     prefs.edit().putInt("points",points).apply();
                     CloudSyncClient.sendProgress(this, student, points, completed);
