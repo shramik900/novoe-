@@ -46,7 +46,7 @@ public class MainActivity extends Activity {
     private SharedPreferences prefs;
     private int points;
     private int completed;
-    private int selectedGrade = 7;
+    private int selectedGrade = 1;
     private ZnaykaHero3DView heroScene;
     private String student = "Ученик";
     private String role = "student";
@@ -76,7 +76,7 @@ public class MainActivity extends Activity {
         prefs = getSharedPreferences("znayka_profile", MODE_PRIVATE);
         points = prefs.getInt("points", 0);
         completed = prefs.getInt("completed", 0);
-        selectedGrade = Math.max(1, Math.min(11, prefs.getInt("selected_grade", 7)));
+        selectedGrade = Math.max(1, Math.min(11, prefs.getInt("selected_grade", 1)));
         student = prefs.getString("student", "Ученик");
         role = prefs.getString("role", "student");
         if ("parent".equals(role)) { role = "student"; prefs.edit().putString("role", role).apply(); }
@@ -97,6 +97,8 @@ public class MainActivity extends Activity {
     @Override protected void onResume() {
         super.onResume();
         policyRefreshActive = true;
+        // Keep the dashboard grade in sync when returning from the separate curriculum screen.
+        selectedGrade = Math.max(1, Math.min(11, prefs.getInt("selected_grade", prefs.getInt("grade", 1))));
         if (heroScene != null) heroScene.onResume();
         refreshParentAccessPolicy();
         policyHandler.removeCallbacks(policyRefreshTicker);
@@ -752,7 +754,7 @@ public class MainActivity extends Activity {
             .setTitle("Выбери свой класс")
             .setSingleChoiceItems(grades, selectedGrade - 1, (dialog, which) -> {
                 selectedGrade = which + 1;
-                prefs.edit().putInt("selected_grade", selectedGrade).apply();
+                prefs.edit().putInt("selected_grade", selectedGrade).putInt("grade", selectedGrade).apply();
                 dialog.dismiss();
                 render("home");
             })
