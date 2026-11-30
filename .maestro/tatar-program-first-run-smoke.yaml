@@ -33,12 +33,12 @@ appId: ru.znanie.next
     direction: DOWN
     timeout: 10000
 - tapOn: "Школьная программа"
-- assertVisible: "Класс 1 • темы и уроки только этого класса"
+- assertVisible: "Сыйныф 1 • бу сыйныфның темалары һәм дәресләре"
 - scrollUntilVisible:
-    element: "Татарский язык • обучение полностью на татарском"
+    element: "Татар теле • тулысынча татарча укыту"
     direction: DOWN
     timeout: 10000
-- tapOn: "Открыть темы"
+- tapOn: "Темаларны ачарга"
 - assertVisible: "Авазлар һәм хәрефләр"
 - tapOn: "Авазлар һәм хәрефләр"
 - scrollUntilVisible:
