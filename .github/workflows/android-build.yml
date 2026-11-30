@@ -1,10 +1,10 @@
 name: Android build and APK
 
 on:
+  # Push runs the check once per commit. Its status is also visible on the PR.
+  # Do not add pull_request here: it duplicates the same commit's push run.
   push:
     branches: [main, qa/znayka-full-audit-final, feature/znayka-premium-redesign, feature/znayka-native-premium, feature/znayka-cloud-gateway, feature/znayka-module-port, feature/znayka-free-cloudflare-gateway, feature/znayka-school-subjects-olympiads-flow, feature/znayka-split-parent-app]
-  pull_request:
-    branches: [main, feature/znayka-school-subjects-olympiads-flow]
   workflow_dispatch:
   schedule:
     # Weekly full Android build, unit tests, lint and emulator smoke tests.
@@ -86,7 +86,6 @@ jobs:
             timeout --signal=INT --kill-after=15s 120s adb install extracted/znanie3d-android/parent/build/outputs/apk/debug/parent-debug.apk
 
             bash .github/scripts/run-maestro-smoke.sh
-
 
       - name: Upload Maestro and Android diagnostics
         if: always()
