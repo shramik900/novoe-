@@ -8,7 +8,7 @@ appId: ru.znanie.next
 - tapOn: "Обучающие карточки 3D"
 - assertVisible: "Обучающие 3D-миры"
 - tapOn: "Играть: Весы и числа"
-- assertVisible: "Алгебраические весы"
+- assertVisible: "⚖  Алгебраические весы"
 - tapOn: "Открыть 3D-лабораторию геометрии"
 - assertVisible: "3D-лаборатория геометрии"
 - tapOn: "Призма"
