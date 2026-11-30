@@ -21,7 +21,25 @@ appId: ru.znanie.next
 - assertVisible: "Әлифба: авазлар һәм хәрефләр"
 - tapOn: "Открыть урок: Әлифба: авазлар һәм хәрефләр"
 - assertVisible: "ОБЪЯСНЕНИЕ"
+- scrollUntilVisible:
+    element: "ПОПРОБУЙ САМ"
+    direction: DOWN
+    timeout: 10000
 - assertVisible: "ПОПРОБУЙ САМ"
+- scrollUntilVisible:
+    element: "ОТВЕТ И РАЗБОР"
+    direction: DOWN
+    timeout: 10000
+- assertVisible: "ОТВЕТ И РАЗБОР"
+- scrollUntilVisible:
+    element: "ПРОВЕРЬ ПОНИМАНИЕ"
+    direction: DOWN
+    timeout: 10000
+- assertVisible: "ПРОВЕРЬ ПОНИМАНИЕ"
+- scrollUntilVisible:
+    element: "МАТЕРИАЛ ПРОХОДИТ ПРОВЕРКУ"
+    direction: DOWN
+    timeout: 10000
 - assertVisible: "МАТЕРИАЛ ПРОХОДИТ ПРОВЕРКУ"
 - back
 - assertVisible: "Тренажёр татарского языка"
