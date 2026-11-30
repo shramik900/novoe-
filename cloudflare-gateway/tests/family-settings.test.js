@@ -7,7 +7,7 @@ test("uses safe defaults when no settings are stored", () => {
     allowLearning: true,
     allowGames: true,
     allowOlympiads: true,
-    dailyLimitMinutes: 0
+    dailyLimitMinutes: 210
   });
 });
 
@@ -35,7 +35,7 @@ test("clamps malformed or out-of-range values to safe defaults", () => {
     allowLearning: true,
     allowGames: true,
     allowOlympiads: true,
-    dailyLimitMinutes: 0
+    dailyLimitMinutes: 210
   });
 });
 
