@@ -606,8 +606,12 @@ public class ParentActivity extends Activity {
     }
 
     private void notifyNewLearningEvents(JSONArray events) {
-        if (events == null || events.length() == 0) return;
+        if (events == null) return;
         android.content.SharedPreferences state = getSharedPreferences("parent_notification_state", MODE_PRIVATE);
+        if (events.length() == 0) {
+            if (!state.contains("last_event_id")) state.edit().putLong("last_event_id", 0L).apply();
+            return;
+        }
         long previous = state.getLong("last_event_id", -1L);
         long newest = previous;
         JSONObject newestEvent = null;
