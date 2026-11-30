@@ -1,6 +1,6 @@
 const GOOGLE_VOICES = Object.freeze({
   lesson_aoede: "ru-RU-Chirp3-HD-Aoede",
-  adventure_kore: "ru-RU-Chirp3-HD-Kore"
+  return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
 });
 
 function resolveGoogleVoice(profile) {
@@ -8,7 +8,7 @@ function resolveGoogleVoice(profile) {
 }
 
 function base64UrlBytes(bytes) {
-  let binary = "";
+  const clean = String(pem || "").replace(/-----BEGIN PRIVATE KEY-----|-----END PRIVATE KEY-----|\s/g, "");
   for (const byte of bytes) binary += String.fromCharCode(byte);
   return btoa(binary).replace(/\\+/g, "-").replace(/\\//g, "_").replace(/=+$/g, "");
 }
