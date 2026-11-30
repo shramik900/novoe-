@@ -6,6 +6,7 @@ import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
+import android.speech.tts.TextToSpeech;
 import android.view.Gravity;
 import android.view.View;
 import android.widget.Button;
@@ -25,6 +26,8 @@ public final class LessonActivity extends Activity {
     private LessonMechanicsCatalog.Profile mechanic;
     private boolean algebraPractice;
     private LessonScene3DView sceneView;
+    private TextToSpeech textToSpeech;
+    private boolean speechReady;
 
     private int dp(float value) {
         return (int)(value * getResources().getDisplayMetrics().density + .5f);
@@ -59,6 +62,16 @@ public final class LessonActivity extends Activity {
         tatarVariant = getSharedPreferences("znayka_profile", MODE_PRIVATE)
                 .getString(TatarProgramProfile.KEY, TatarProgramProfile.NATIVE_RUSSIAN);
         fullyTatarLearning = tatarSubject && TatarProgramProfile.NATIVE_TATAR.equals(tatarVariant);
+        textToSpeech = new TextToSpeech(this, status -> {
+            if (status == TextToSpeech.SUCCESS && textToSpeech != null) {
+                java.util.Locale preferred = fullyTatarLearning ? java.util.Locale.forLanguageTag("tt-RU") : new java.util.Locale("ru", "RU");
+                int result = textToSpeech.setLanguage(preferred);
+                if (result == TextToSpeech.LANG_MISSING_DATA || result == TextToSpeech.LANG_NOT_SUPPORTED) {
+                    result = textToSpeech.setLanguage(new java.util.Locale("ru", "RU"));
+                }
+                speechReady = result != TextToSpeech.LANG_MISSING_DATA && result != TextToSpeech.LANG_NOT_SUPPORTED;
+            }
+        });
         mechanic = LessonMechanicsCatalog.resolve(grade, subject, topic);
         String s = subject.toLowerCase(java.util.Locale.ROOT);
         String t = topic.toLowerCase(java.util.Locale.ROOT);
@@ -132,6 +145,24 @@ public final class LessonActivity extends Activity {
         } else {
             lesson = LessonContentCatalog.get(grade, subject, topic);
         }
+        Button speak = new Button(this);
+        speak.setAllCaps(false);
+        speak.setText("🔊  Прослушать объяснение");
+        speak.setTextColor(Color.WHITE);
+        speak.setBackground(rounded(BLUE, 14));
+        LinearLayout.LayoutParams speakParams = new LinearLayout.LayoutParams(-1, dp(46));
+        speakParams.topMargin = dp(8);
+        content.addView(speak, speakParams);
+        speak.setOnClickListener(v -> {
+            if (textToSpeech == null || !speechReady) {
+                android.widget.Toast.makeText(this, "Голосовой движок не готов. Проверь, установлен ли голосовой пакет в настройках Android.", android.widget.Toast.LENGTH_LONG).show();
+                return;
+            }
+            String spoken = topic + ". " + (lesson == null
+                    ? "Материал для этой темы ещё готовится."
+                    : lesson.objective + ". " + lesson.explanation + ". " + lesson.keyIdea + ". " + lesson.workedExample + ". " + lesson.practice + ". " + lesson.answer + ". " + lesson.check);
+            textToSpeech.speak(spoken, TextToSpeech.QUEUE_FLUSH, null, "znayka-lesson");
+        });
         if (lesson != null) {
             addSection(content, fullyTatarLearning ? "ДӘРЕСНЕҢ МАКСАТЫ" : "ЦЕЛЬ УРОКА", lesson.objective);
             addSection(content, fullyTatarLearning ? "АҢЛАТМА" : "ОБЪЯСНЕНИЕ", lesson.explanation);
@@ -186,7 +217,17 @@ public final class LessonActivity extends Activity {
 
     @Override protected void onPause() {
         if (sceneView != null) sceneView.onPause();
+        if (textToSpeech != null) textToSpeech.stop();
         super.onPause();
+    }
+
+    @Override protected void onDestroy() {
+        if (textToSpeech != null) {
+            textToSpeech.stop();
+            textToSpeech.shutdown();
+            textToSpeech = null;
+        }
+        super.onDestroy();
     }
 
     @Override protected void onResume() {
