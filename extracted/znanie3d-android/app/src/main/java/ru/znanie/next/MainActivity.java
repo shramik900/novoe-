@@ -46,6 +46,7 @@ public class MainActivity extends Activity {
     private SharedPreferences prefs;
     private int points;
     private int completed;
+    private int selectedGrade = 7;
     private String student = "Ученик";
     private String role = "student";
     private int taskCount;
@@ -74,6 +75,7 @@ public class MainActivity extends Activity {
         prefs = getSharedPreferences("znayka_profile", MODE_PRIVATE);
         points = prefs.getInt("points", 0);
         completed = prefs.getInt("completed", 0);
+        selectedGrade = Math.max(1, Math.min(11, prefs.getInt("selected_grade", 7)));
         student = prefs.getString("student", "Ученик");
         role = prefs.getString("role", "student");
         if ("parent".equals(role)) { role = "student"; prefs.edit().putString("role", role).apply(); }
@@ -574,76 +576,175 @@ public class MainActivity extends Activity {
         return b;
     }
     private void home() {
-        LinearLayout hero = column(); hero.setPadding(dp(20),dp(20),dp(20),dp(18));
-        hero.setBackground(gradient(Color.rgb(235,242,255),Color.rgb(250,244,255),25));
-        hero.setElevation(dp(5));
-        page.addView(hero,new LinearLayout.LayoutParams(-1,-2));
-        hero.addView(label("✦  ТВОЯ ВСЕЛЕННАЯ ЗНАНИЙ",10,Color.rgb(99,119,173),true));
-        space(hero,10);
-        hero.addView(label("Привет, "+student+"!",25,Color.rgb(39,53,78),true));
-        space(hero,5);
-        hero.addView(label("Открывай предметы, учись играя и собирай достижения.",13,Color.rgb(105,120,146),false));
-        space(hero,15);
-        LinearLayout stats=row();
-        stats.addView(statBox("★ "+points,"баллов"),new LinearLayout.LayoutParams(0,dp(64),1));
-        View gap=new View(this); stats.addView(gap,new LinearLayout.LayoutParams(dp(8),1));
-        stats.addView(statBox(""+completed,"уроков"),new LinearLayout.LayoutParams(0,dp(64),1));
-        hero.addView(stats);
-        space(page,18);
-        LinearLayout gradeCard=card();
-        gradeCard.setOrientation(LinearLayout.HORIZONTAL); gradeCard.setGravity(Gravity.CENTER_VERTICAL);
-        TextView gradeIcon=label("🎓",26,GOLD,true); gradeCard.addView(gradeIcon,new LinearLayout.LayoutParams(dp(48),dp(48)));
-        LinearLayout gradeText=column(); gradeText.setPadding(dp(10),0,0,0);
-        gradeText.addView(label("ТВОЙ КЛАСС",10,MUTED,true)); space(gradeText,3);
-        gradeText.addView(label("1 класс",17,TEXT,true));
-        gradeCard.addView(gradeText,new LinearLayout.LayoutParams(0,-2,1));
-        gradeCard.addView(label("Начальная школа",10,MUTED,false));
-        page.addView(label("МОИ ПРЕДМЕТЫ",11,GOLD,true)); space(page,9);
-        addHomeSubjectRow("🔢","Математика","Числа, формы и первые задачи","Математика","🔤","Русский язык","Буквы, слова и грамотность","Русский язык");
-        addHomeSubjectRow("📚","Литературное чтение","Сказки, рассказы и стихи","Литературное чтение","🌍","Окружающий мир","Природа, человек и планета","Окружающий мир");
-        addHomeSubjectRow("Ә","Татарский язык","Сүзләр, авазлар һәм сөйләм","Татарский язык","🌷","Татарская литература","Әкиятләр, шигырьләр һәм хикәяләр","Татарская литература");
-        space(page,7);
-        page.addView(label("УЧИСЬ И ПОБЕЖДАЙ",11,GOLD,true)); space(page,9);
-        feature("🧊","Обучающие 3D-карточки","Предметы и задания для 1 класса","cards");
-        feature("🏆","Олимпиады","Подготовка по предметам и классам","olympiads");
-        feature("✧","ИИ-помощник","Разбор вопросов и помощь в учёбе","tutor");
-        feature("◔","Твой прогресс","Баллы, достижения и история занятий","progress");
+        // Home screen redesign based on the user's selected Знайка reference.
+        LinearLayout welcome = column();
+        welcome.setPadding(dp(18), dp(18), dp(18), dp(18));
+        welcome.setBackground(gradient(Color.rgb(45, 145, 245), Color.rgb(113, 92, 224), 26));
+        welcome.setElevation(dp(6));
+        page.addView(welcome, new LinearLayout.LayoutParams(-1, -2));
+
+        LinearLayout welcomeTop = row();
+        TextView wave = label("👋", 38, Color.WHITE, true);
+        welcomeTop.addView(wave, new LinearLayout.LayoutParams(dp(54), dp(58)));
+        LinearLayout welcomeText = column();
+        welcomeText.addView(label("Привет, " + student + "!", 23, Color.WHITE, true));
+        space(welcomeText, 4);
+        welcomeText.addView(label("Учиться — это интересно!", 13, Color.rgb(235, 244, 255), false));
+        welcomeTop.addView(welcomeText, new LinearLayout.LayoutParams(0, -2, 1));
+        welcome.addView(welcomeTop);
+        space(welcome, 13);
+
+        LinearLayout welcomeStats = row();
+        welcomeStats.addView(statBox("★ " + points, "баллов"), new LinearLayout.LayoutParams(0, dp(62), 1));
+        View statGap = new View(this);
+        welcomeStats.addView(statGap, new LinearLayout.LayoutParams(dp(8), 1));
+        welcomeStats.addView(statBox("🏆 " + Math.max(0, completed / 2), "достижений"), new LinearLayout.LayoutParams(0, dp(62), 1));
+        welcome.addView(welcomeStats);
+
+        space(page, 13);
+        LinearLayout gradeCard = card();
+        gradeCard.setOrientation(LinearLayout.HORIZONTAL);
+        gradeCard.setGravity(Gravity.CENTER_VERTICAL);
+        TextView gradeIcon = label("🎓", 27, Color.rgb(92, 72, 205), true);
+        gradeCard.addView(gradeIcon, new LinearLayout.LayoutParams(dp(48), dp(48)));
+        LinearLayout gradeText = column();
+        gradeText.setPadding(dp(10), 0, 0, 0);
+        gradeText.addView(label("ТВОЙ КЛАСС", 10, MUTED, true));
+        space(gradeText, 3);
+        gradeText.addView(label(selectedGrade + " класс", 17, TEXT, true));
+        gradeCard.addView(gradeText, new LinearLayout.LayoutParams(0, -2, 1));
+        gradeCard.addView(label("Изменить ⌄", 12, Color.rgb(91, 83, 205), true));
+        gradeCard.setOnClickListener(v -> chooseGrade());
+        
+        space(page, 2);
+        LinearLayout progressCard = card();
+        LinearLayout progressHead = row();
+        progressHead.addView(label("ТВОЙ ПРОГРЕСС", 13, TEXT, true), new LinearLayout.LayoutParams(0, -2, 1));
+        progressHead.addView(label(Math.min(100, completed * 10) + "%", 17, Color.rgb(21, 174, 111), true));
+        progressCard.addView(progressHead);
+        space(progressCard, 9);
+        android.widget.ProgressBar progressBar = new android.widget.ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
+        progressBar.setMax(100);
+        progressBar.setProgress(Math.min(100, completed * 10));
+        progressBar.setProgressTintList(android.content.res.ColorStateList.valueOf(Color.rgb(31, 190, 123)));
+        progressBar.setProgressBackgroundTintList(android.content.res.ColorStateList.valueOf(Color.rgb(231, 238, 247)));
+        progressCard.addView(progressBar, new LinearLayout.LayoutParams(-1, dp(9)));
+        space(progressCard, 8);
+        progressCard.addView(label("Пройдено уроков: " + completed + "   •   Продолжай учиться каждый день", 11, MUTED, false));
+
+        space(page, 5);
+        LinearLayout subjectsHeader = row();
+        subjectsHeader.addView(label("ТВОИ ПРЕДМЕТЫ", 13, TEXT, true), new LinearLayout.LayoutParams(0, -2, 1));
+        TextView allSubjects = label("Все предметы  →", 11, Color.rgb(87, 100, 215), true);
+        subjectsHeader.addView(allSubjects);
+        allSubjects.setOnClickListener(v -> render("learn"));
+        page.addView(subjectsHeader);
+        space(page, 9);
+
+        addPremiumSubjectRow("➕", "Математика", "Числа, логика и задачи", "Математика", Color.rgb(34, 133, 244),
+                "Аа", "Русский язык", "Грамотность и тексты", "Русский язык", Color.rgb(139, 77, 220));
+        addPremiumSubjectRow("❀", "Татарский язык", "Тел һәм сөйләм", "Татарский язык", Color.rgb(25, 177, 112),
+                "📖", "Татарская литература", "Әкиятләр һәм шигырьләр", "Татарская литература", Color.rgb(20, 151, 145));
+        addPremiumSubjectRow("⚗", "Химия", "Опыты и вещества", "Химия", Color.rgb(241, 139, 39),
+                "⚛", "Физика", "Явления и эксперименты", "Физика", Color.rgb(48, 132, 224));
+        addPremiumSubjectRow("⌘", "Информатика", "Алгоритмы и роботы", "Информатика", Color.rgb(93, 102, 222),
+                "⌛", "История", "События и открытия", "История", Color.rgb(207, 111, 58));
+
+        space(page, 7);
+        page.addView(label("БЫСТРЫЙ ДОСТУП", 13, TEXT, true));
+        space(page, 8);
+        LinearLayout quick = row();
+        quick.addView(quickHomeTile("☑", "Тесты", "cards", Color.rgb(24, 178, 139)), new LinearLayout.LayoutParams(0, dp(92), 1));
+        View qg1 = new View(this); quick.addView(qg1, new LinearLayout.LayoutParams(dp(8), 1));
+        quick.addView(quickHomeTile("🏆", "Билеты", "cards", Color.rgb(240, 161, 35)), new LinearLayout.LayoutParams(0, dp(92), 1));
+        View qg2 = new View(this); quick.addView(qg2, new LinearLayout.LayoutParams(dp(8), 1));
+        quick.addView(quickHomeTile("🎮", "Игры", "learn", Color.rgb(130, 79, 220)), new LinearLayout.LayoutParams(0, dp(92), 1));
+        page.addView(quick);
+
+        space(page, 7);
+        LinearLayout olympiad = column();
+        olympiad.setPadding(dp(17), dp(16), dp(17), dp(16));
+        olympiad.setBackground(gradient(Color.rgb(31, 102, 180), Color.rgb(86, 67, 170), 22));
+        olympiad.setElevation(dp(4));
+        olympiad.addView(label("🏆  ОЛИМПИАДА «ЭВЕРЕСТ»", 16, Color.WHITE, true));
+        space(olympiad, 5);
+        olympiad.addView(label("Проверь свои знания и открой новые вершины!", 12, Color.rgb(237, 241, 255), false));
+        space(olympiad, 10);
+        Button join = action("Участвовать  →", Color.rgb(255, 195, 55));
+        olympiad.addView(join);
+        join.setOnClickListener(v -> render("olympiads"));
+        page.addView(olympiad, new LinearLayout.LayoutParams(-1, -2));
     }
-    private void addHomeSubjectRow(String icon1,String title1,String desc1,String subject1,String icon2,String title2,String desc2,String subject2) {
-        LinearLayout r=row(); r.setGravity(Gravity.TOP);
-        LinearLayout.LayoutParams rp=new LinearLayout.LayoutParams(-1,-2); rp.bottomMargin=dp(10);
-        r.addView(homeSubjectTile(icon1,title1,desc1,subject1),new LinearLayout.LayoutParams(0,-2,1));
-        View gap=new View(this); r.addView(gap,new LinearLayout.LayoutParams(dp(10),1));
-        r.addView(homeSubjectTile(icon2,title2,desc2,subject2),new LinearLayout.LayoutParams(0,-2,1));
-        page.addView(r,rp);
+
+    private void chooseGrade() {
+        String[] grades = new String[11];
+        for (int i = 0; i < grades.length; i++) grades[i] = (i + 1) + " класс";
+        new AlertDialog.Builder(this)
+            .setTitle("Выбери свой класс")
+            .setSingleChoiceItems(grades, selectedGrade - 1, (dialog, which) -> {
+                selectedGrade = which + 1;
+                prefs.edit().putInt("selected_grade", selectedGrade).apply();
+                dialog.dismiss();
+                render("home");
+            })
+            .setNegativeButton("Отмена", null)
+            .show();
     }
-    private View homeSubjectTile(String icon,String title,String desc,String subject) {
-        LinearLayout tile=column(); tile.setPadding(dp(14),dp(14),dp(12),dp(14));
-        tile.setBackground(gradient(Color.rgb(255,255,255),Color.rgb(247,249,255),21));
-        tile.setElevation(dp(4));
-        TextView art=label(icon,30,GOLD,true); art.setGravity(Gravity.CENTER);
-        art.setBackground(shape(Color.rgb(239,243,255),16,Color.rgb(232,237,249)));
-        tile.addView(art,new LinearLayout.LayoutParams(dp(54),dp(54)));
-        space(tile,9); tile.addView(label(title,14,TEXT,true)); space(tile,4);
-        tile.addView(label(desc,10,MUTED,false)); space(tile,8);
-        tile.addView(label("Открыть карточки  →",10,Color.rgb(91,116,225),true));
-        tile.setOnClickListener(v->{quizSubject=subject;render("cards");});
+
+    private void addPremiumSubjectRow(String icon1, String title1, String desc1, String subject1, int color1,
+                                     String icon2, String title2, String desc2, String subject2, int color2) {
+        LinearLayout r = row();
+        r.setGravity(Gravity.TOP);
+        LinearLayout.LayoutParams rp = new LinearLayout.LayoutParams(-1, -2);
+        rp.bottomMargin = dp(10);
+        r.addView(premiumSubjectTile(icon1, title1, desc1, subject1, color1),
+            new LinearLayout.LayoutParams(0, -1, 1));
+        View gap = new View(this);
+        r.addView(gap, new LinearLayout.LayoutParams(dp(9), 1));
+        r.addView(premiumSubjectTile(icon2, title2, desc2, subject2, color2),
+            new LinearLayout.LayoutParams(0, -1, 1));
+        page.addView(r, rp);
+    }
+
+    private View premiumSubjectTile(String icon, String title, String desc, String subject, int accent) {
+        LinearLayout tile = column();
+        tile.setPadding(dp(13), dp(13), dp(12), dp(13));
+        tile.setBackground(gradient(Color.WHITE, Color.rgb(244, 247, 255), 21));
+        tile.setElevation(dp(5));
+        TextView art = label(icon, 29, Color.WHITE, true);
+        art.setGravity(Gravity.CENTER);
+        art.setBackground(gradient(accent, blendWithWhite(accent), 17));
+        tile.addView(art, new LinearLayout.LayoutParams(dp(58), dp(58)));
+        space(tile, 9);
+        tile.addView(label(title, 14, TEXT, true));
+        space(tile, 4);
+        tile.addView(label(desc, 10, MUTED, false));
+        space(tile, 8);
+        tile.addView(label("Открыть  →", 10, accent, true));
+        tile.setOnClickListener(v -> { quizSubject = subject; render("cards"); });
         return tile;
     }
-    private View statBox(String value,String caption) {
-        LinearLayout s=column(); s.setGravity(Gravity.CENTER); s.setBackground(shape(Color.rgb(255,255,255),15,Color.rgb(231,236,246))); s.setElevation(dp(2));
-        s.addView(label(value,19,Color.WHITE,true)); s.addView(label(caption,10,Color.rgb(230,235,255),false)); return s;
+
+    private int blendWithWhite(int color) {
+        int red = (Color.red(color) + 255) / 2;
+        int green = (Color.green(color) + 255) / 2;
+        int blue = (Color.blue(color) + 255) / 2;
+        return Color.rgb(red, green, blue);
     }
-    private void feature(String icon,String title,String desc,String target) {
-        LinearLayout c=card(); c.setOrientation(LinearLayout.HORIZONTAL); c.setGravity(Gravity.CENTER_VERTICAL);
-        TextView i=label(icon,27,GOLD,true); i.setGravity(Gravity.CENTER);
-        c.addView(i,new LinearLayout.LayoutParams(dp(48),dp(48)));
-        LinearLayout words=column(); words.setPadding(dp(12),0,0,0);
-        words.addView(label(title,16,TEXT,true)); space(words,4); words.addView(label(desc,11,MUTED,false));
-        c.addView(words,new LinearLayout.LayoutParams(0,-2,1));
-        TextView arrow=label("›",27,MUTED,true); c.addView(arrow);
-        c.setOnClickListener(v->render(target));
+
+    private View quickHomeTile(String icon, String title, String target, int accent) {
+        LinearLayout tile = column();
+        tile.setGravity(Gravity.CENTER);
+        tile.setPadding(dp(5), dp(9), dp(5), dp(9));
+        tile.setBackground(shape(Color.WHITE, 17, Color.rgb(232, 237, 248)));
+        tile.setElevation(dp(3));
+        tile.addView(label(icon, 25, accent, true));
+        space(tile, 5);
+        tile.addView(label(title, 11, TEXT, true));
+        tile.setOnClickListener(v -> render(target));
+        return tile;
     }
+
     private void learn() {
         heading("Обучение · игровые миры","Выбирай предмет, открывай 3D-сцену и учись через действие. Материалы будут расширяться по классам.");
         String[][] games = {
