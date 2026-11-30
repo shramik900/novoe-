@@ -1,6 +1,7 @@
 plugins { id 'com.android.application' }
 
-def gatewayUrl = project.findProperty('znaykaGatewayUrl') ?: ''
+def gatewayUrl = (project.findProperty('znaykaGatewayUrl') ?: '').toString().trim()
+if (gatewayUrl.isEmpty()) gatewayUrl = 'https://znayka-cloud-gateway.shramik90067.workers.dev'
 
 android {
     namespace 'ru.znanie.next'
