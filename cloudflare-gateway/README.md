@@ -78,3 +78,20 @@ Tatar voice/recording is connected; it is never silently replaced with Russian s
 
 Voice profile IDs are mapped in `src/index.js`. If an account does not have access to one of the
 preset voice IDs, replace that ID with a voice ID available in the configured ElevenLabs account.
+
+
+## Google Cloud озвучка Aoede + Kore
+
+Cloudflare Worker умеет синтезировать русскую речь через Google Cloud Text-to-Speech Chirp 3 HD:
+- `lesson_aoede` → `ru-RU-Chirp3-HD-Aoede` для школьных уроков;
+- `adventure_kore` → `ru-RU-Chirp3-HD-Kore` для 3D-приключений.
+
+Для включения реального синтеза:
+1. В Google Cloud Console выбери или создай проект и включи **Cloud Text-to-Speech API**.
+2. Создай service account и выдай ему роль **Cloud Text-to-Speech User** (`roles/cloudtts.user`). Создай JSON-ключ service account.
+3. В Cloudflare Dashboard открой Workers & Pages → `znayka-cloud-gateway` → Settings → Variables and Secrets → Add Secret.
+4. Имя секрета: `GOOGLE_TTS_SERVICE_ACCOUNT_JSON`. Значение — весь JSON service-account целиком. Сохрани и задеплой Worker.
+5. Не отправляй JSON-ключ в чат, не добавляй его в GitHub и не помещай в APK.
+6. Открой настройки Знайки → «Голос Знайки» и нажми «Прослушать» у Aoede и Kore. Если секрет отсутствует, Worker вернёт `google_tts_not_configured` и не будет имитировать успешную озвучку.
+
+Chirp 3 HD поддерживает русский язык и MP3, но не поддерживает SSML, параметры speaking rate и pitch. Бесплатная квота и возможная стоимость сверх неё указаны в [официальном тарифе Google](https://cloud.google.com/text-to-speech/pricing).
