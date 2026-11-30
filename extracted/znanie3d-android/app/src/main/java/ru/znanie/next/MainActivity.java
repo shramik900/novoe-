@@ -199,15 +199,25 @@ public class MainActivity extends Activity {
             screen = "home";
         }
         current = screen;
+        boolean wideLayout = getResources().getConfiguration().screenWidthDp >= 720;
+        LinearLayout shell = row();
+        shell.setBackgroundColor(BG);
+        if (wideLayout) {
+            shell.addView(buildWideNavigationRail(), new LinearLayout.LayoutParams(dp(218), -1));
+        }
         root = column(); root.setBackgroundColor(BG);
         root.setPadding(dp(18), dp(12), dp(18), dp(8));
-        setContentView(root);
+        if (wideLayout) shell.addView(root, new LinearLayout.LayoutParams(0, -1, 1));
+        else shell.addView(root, new LinearLayout.LayoutParams(-1, -1));
+        setContentView(shell);
         LinearLayout header = row();
         TextView menu = label("☰", 25, GOLD, true);
         menu.setGravity(Gravity.CENTER);
         menu.setBackground(shape(Color.WHITE,14,Color.rgb(232,237,246)));
-        header.addView(menu,new LinearLayout.LayoutParams(dp(46),dp(44)));
-        menu.setOnClickListener(v -> openSideMenu(menu));
+        if (!wideLayout) {
+            header.addView(menu,new LinearLayout.LayoutParams(dp(46),dp(44)));
+            menu.setOnClickListener(v -> openSideMenu(menu));
+        }
         TextView brand = label("✦  ЗНАЙКА", 19, TEXT, true);
         brand.setPadding(dp(12),0,0,0);
         header.addView(brand, new LinearLayout.LayoutParams(0,dp(48),1));
@@ -219,7 +229,7 @@ public class MainActivity extends Activity {
         page = column(); page.setPadding(0,dp(10),0,dp(18));
         scroll.addView(page);
         root.addView(scroll, new LinearLayout.LayoutParams(-1,0,1));
-        root.addView(bottomBar());
+        if (!wideLayout) root.addView(bottomBar());
         if ("home".equals(screen)) { if ("teacher".equals(role)) teacherHome(); else home(); }
         else if ("learn".equals(screen)) learn();
         else if ("tutor".equals(screen)) tutor();
@@ -237,6 +247,48 @@ public class MainActivity extends Activity {
         else if ("notebook".equals(screen)) notebook();
         else if ("homework".equals(screen)) homework();
     }
+    private View buildWideNavigationRail() {
+        LinearLayout rail = column();
+        rail.setPadding(dp(13), dp(18), dp(13), dp(14));
+        rail.setBackground(gradient(Color.WHITE, Color.rgb(239,243,255), 0));
+        TextView logo = label("🎓  Знайка", 21, Color.rgb(57,66,177), true);
+        logo.setPadding(dp(7), dp(12), dp(7), dp(18));
+        rail.addView(logo);
+        TextView learner = label(student + "\\n" + selectedGrade + " класс", 13, TEXT, true);
+        learner.setPadding(dp(11), dp(12), dp(11), dp(12));
+        learner.setBackground(shape(Color.rgb(231,235,255), 16, 0));
+        rail.addView(learner, new LinearLayout.LayoutParams(-1, -2));
+        learner.setOnClickListener(v -> chooseGrade());
+        space(rail, 15);
+        String[][] links = {
+            {"⌂", "Главная", "home"},
+            {"▤", "Школа", "fgos"},
+            {"▦", "Предметы", "learn"},
+            {"🏆", "Олимпиады", "olympiads"},
+            {"🎮", "Игры", "cards"},
+            {"▥", "Прогресс", "progress"},
+            {"⚙", "Настройки", "profile"}
+        };
+        for (String[] link : links) {
+            LinearLayout item = row();
+            item.setPadding(dp(9), dp(13), dp(8), dp(13));
+            boolean selected = current.equals(link[2]) || ("home".equals(current) && "home".equals(link[2]));
+            if (selected) item.setBackground(gradient(Color.rgb(36,143,246), Color.rgb(48,91,224), 15));
+            item.addView(label(link[0], 19, selected ? Color.WHITE : Color.rgb(75,77,190), true),
+                    new LinearLayout.LayoutParams(dp(34), -2));
+            item.addView(label(link[1], 13, selected ? Color.WHITE : TEXT, true));
+            item.setOnClickListener(v -> render(link[2]));
+            rail.addView(item, new LinearLayout.LayoutParams(-1, -2));
+        }
+        View spacer = new View(this);
+        rail.addView(spacer, new LinearLayout.LayoutParams(1, 0, 1));
+        TextView parent = label("✓  Родительский\n    контроль", 12, Color.rgb(76,80,170), true);
+        parent.setPadding(dp(10), dp(13), dp(8), dp(13));
+        parent.setBackground(shape(Color.rgb(231,235,255), 15, 0));
+        rail.addView(parent, new LinearLayout.LayoutParams(-1, -2));
+        return rail;
+    }
+
     private void openSideMenu(View anchor) {
         LinearLayout panel = column();
         panel.setBackground(shape(BG,0,Color.rgb(55,75,116)));
