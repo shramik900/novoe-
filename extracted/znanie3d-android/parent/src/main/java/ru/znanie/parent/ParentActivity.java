@@ -304,7 +304,8 @@ public class ParentActivity extends Activity {
             games.setEnabled(true);
             olympiads.setEnabled(true);
             status.setText("Настройки сохранены в семейном профиле.");
-            android.widget.CompoundButton.OnCheckedChangeListener listener = (button, checked) -> {
+            android.widget.CompoundButton.OnCheckedChangeListener[] listenerHolder = new android.widget.CompoundButton.OnCheckedChangeListener[1];
+            listenerHolder[0] = (button, checked) -> {
                 boolean previous = button == learning ? values[0] : button == games ? values[1] : values[2];
                 boolean nextLearning = button == learning ? checked : values[0];
                 boolean nextGames = button == games ? checked : values[1];
@@ -321,7 +322,7 @@ public class ParentActivity extends Activity {
                         if (saveError != null) {
                             button.setOnCheckedChangeListener(null);
                             button.setChecked(previous);
-                            button.setOnCheckedChangeListener(listener);
+                            button.setOnCheckedChangeListener(listenerHolder[0]);
                             status.setText("Не удалось сохранить. Проверьте подключение и повторите.");
                             return;
                         }
@@ -338,9 +339,9 @@ public class ParentActivity extends Activity {
                     status.setText("Не удалось подготовить настройки.");
                 }
             };
-            learning.setOnCheckedChangeListener(listener);
-            games.setOnCheckedChangeListener(listener);
-            olympiads.setOnCheckedChangeListener(listener);
+            learning.setOnCheckedChangeListener(listenerHolder[0]);
+            games.setOnCheckedChangeListener(listenerHolder[0]);
+            olympiads.setOnCheckedChangeListener(listenerHolder[0]);
         });
     }
 
