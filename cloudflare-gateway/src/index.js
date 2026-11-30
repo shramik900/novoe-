@@ -59,6 +59,10 @@ export default {
           return json({paired:true,familyId});
         }
         if (path === "/v1/family/settings" && req.method === "GET") {
+          // Create the agreed family default on first read: 3 h 30 min = 210 minutes.
+          await env.DB.prepare(
+            "INSERT OR IGNORE INTO family_settings(family_id,allow_learning,allow_games,allow_olympiads,daily_limit_minutes,updated_at) VALUES(?,1,1,1,210,CURRENT_TIMESTAMP)"
+          ).bind(device.family_id).run();
           const row = await env.DB.prepare(
             "SELECT allow_learning,allow_games,allow_olympiads,daily_limit_minutes FROM family_settings WHERE family_id=?"
           ).bind(device.family_id).first();
