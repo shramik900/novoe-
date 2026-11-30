@@ -1526,6 +1526,8 @@ public class MainActivity extends Activity {
         TextView answer = label("", 14, TEXT, false);
         answer.setGravity(Gravity.TOP); answer.setPadding(dp(12),dp(12),dp(12),dp(12));
         answer.setBackground(shape(PANEL2,14,0)); answer.setVisibility(View.GONE);
+        Button speakAnswer = action("🔊  Озвучить ответ", CYAN);
+        speakAnswer.setVisibility(View.GONE);
         Button ask = action("Спросить Знайку AI  ✨", GOLD); c.addView(ask);
         ask.setOnClickListener(v -> {
             String question = q.getText().toString().trim();
@@ -1548,8 +1550,6 @@ public class MainActivity extends Activity {
             });
         });
         c.addView(answer);
-        Button speakAnswer = action("🔊  Озвучить ответ", CYAN);
-        speakAnswer.setVisibility(View.GONE);
         c.addView(speakAnswer);
         speakAnswer.setOnClickListener(v -> {
             String spokenAnswer = answer.getText().toString().trim();
