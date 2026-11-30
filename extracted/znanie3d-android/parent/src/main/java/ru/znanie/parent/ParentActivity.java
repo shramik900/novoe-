@@ -291,7 +291,7 @@ public class ParentActivity extends Activity {
         EditText dailyLimitInput = new EditText(this);
         dailyLimitInput.setSingleLine(true);
         dailyLimitInput.setInputType(2);
-        dailyLimitInput.setHint("0 — без ограничения, максимум 300 минут");
+        dailyLimitInput.setHint("0 — без ограничения, максимум 1440 минут");
         dailyLimitInput.setTextColor(TEXT);
         dailyLimitInput.setHintTextColor(MUTED);
         dailyLimitInput.setPadding(dp(12), dp(10), dp(12), dp(10));
@@ -322,7 +322,7 @@ public class ParentActivity extends Activity {
                 saved.optBoolean("allowGames", true),
                 saved.optBoolean("allowOlympiads", true)
             };
-            int[] dailyLimit = {Math.max(0, Math.min(300, saved.optInt("dailyLimitMinutes", 0)))};
+            int[] dailyLimit = {Math.max(0, Math.min(1440, saved.optInt("dailyLimitMinutes", 0)))};
             dailyLimitInput.setText(dailyLimit[0] == 0 ? "" : String.valueOf(dailyLimit[0]));
             saveLimit.setEnabled(true);
             learning.setChecked(values[0]);
@@ -380,8 +380,8 @@ public class ParentActivity extends Activity {
                         return;
                     }
                 }
-                if (requested < 0 || requested > 300) {
-                    dailyLimitInput.setError("Допустимо от 0 до 300 минут");
+                if (requested < 0 || requested > 1440) {
+                    dailyLimitInput.setError("Допустимо от 0 до 1440 минут");
                     return;
                 }
                 final int selectedLimit = requested;
