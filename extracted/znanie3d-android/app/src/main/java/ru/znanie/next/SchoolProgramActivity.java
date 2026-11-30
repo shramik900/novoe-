@@ -26,7 +26,7 @@ public final class SchoolProgramActivity extends Activity {
     @Override public void onCreate(Bundle b){
         super.onCreate(b);
         prefs=getSharedPreferences("znayka_profile",MODE_PRIVATE);
-        grade=Math.max(1,Math.min(11,prefs.getInt("grade",prefs.getInt("selected_grade",1))));
+        grade=Math.max(1,Math.min(11,prefs.getInt("selected_grade",prefs.getInt("grade",1))));
         getWindow().setStatusBarColor(BG);
         getWindow().setNavigationBarColor(Color.WHITE);
         render();
@@ -58,7 +58,7 @@ public final class SchoolProgramActivity extends Activity {
             final int value=g;Button b=new Button(this);b.setText(""+g);b.setAllCaps(false);b.setTextSize(14);
             b.setTextColor(g==grade?Color.WHITE:INK);b.setBackground(shape(g==grade?BLUE:Color.WHITE,13));
             LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(dp(48),dp(44));p.rightMargin=dp(7);gradeRow.addView(b,p);
-            b.setOnClickListener(v->{grade=value;prefs.edit().putInt("grade",grade).apply();renderGrades();renderSubjects();});
+            b.setOnClickListener(v->{grade=value;prefs.edit().putInt("selected_grade",grade).putInt("grade",grade).apply();renderGrades();renderSubjects();});
         }
     }
     private void renderSubjects(){
