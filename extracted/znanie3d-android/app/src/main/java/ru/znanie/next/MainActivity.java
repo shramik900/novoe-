@@ -53,6 +53,9 @@ public class MainActivity extends Activity {
     private int nativeCardIndex = 0;
     private String selectedLearningGame = "math";
     private int learningGameStep = 0;
+    private boolean parentAllowLearning = true;
+    private boolean parentAllowGames = true;
+    private boolean parentAllowOlympiads = true;
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
@@ -64,7 +67,24 @@ public class MainActivity extends Activity {
         if ("parent".equals(role)) { role = "student"; prefs.edit().putString("role", role).apply(); }
         taskCount = prefs.getInt("task_count", 0);
         premiumEnabled = prefs.getBoolean("student_premium", true);
+        parentAllowLearning = prefs.getBoolean("parent_allow_learning", true);
+        parentAllowGames = prefs.getBoolean("parent_allow_games", true);
+        parentAllowOlympiads = prefs.getBoolean("parent_allow_olympiads", true);
         CloudSyncClient.ensureRegistered(this, role);
+        CloudSyncClient.loadFamilySettings(this, (data, error) -> {
+            if (isFinishing() || error != null || data == null) return;
+            JSONObject settings = data.optJSONObject("settings");
+            if (settings == null) return;
+            parentAllowLearning = settings.optBoolean("allowLearning", true);
+            parentAllowGames = settings.optBoolean("allowGames", true);
+            parentAllowOlympiads = settings.optBoolean("allowOlympiads", true);
+            prefs.edit()
+                .putBoolean("parent_allow_learning", parentAllowLearning)
+                .putBoolean("parent_allow_games", parentAllowGames)
+                .putBoolean("parent_allow_olympiads", parentAllowOlympiads)
+                .apply();
+            if ("parent_policy_blocked".equals(current)) render("home");
+        });
         Window w = getWindow();
         w.setStatusBarColor(Color.rgb(247, 249, 253));
         w.setNavigationBarColor(Color.rgb(255, 255, 255));
@@ -129,6 +149,12 @@ public class MainActivity extends Activity {
         View v = new View(this); l.addView(v, new LinearLayout.LayoutParams(1,dp(h)));
     }
     private void render(String screen) {
+        if (("olympiads".equals(screen) && !parentAllowOlympiads) ||
+            ("cards".equals(screen) && !parentAllowGames) ||
+            (("fgos".equals(screen) || "programs".equals(screen) || "homework".equals(screen) || "learn".equals(screen)) && !parentAllowLearning)) {
+            Toast.makeText(this, "Этот раздел временно ограничен родителем.", Toast.LENGTH_LONG).show();
+            screen = "home";
+        }
         current = screen;
         root = column(); root.setBackgroundColor(BG);
         root.setPadding(dp(18), dp(12), dp(18), dp(8));
@@ -196,6 +222,9 @@ public class MainActivity extends Activity {
         };
         PopupWindow[] holder = new PopupWindow[1];
         for(String[] item:items) {
+            if (!parentAllowLearning && ("fgos".equals(item[2]) || "learn".equals(item[2]) || "programs".equals(item[2]) || "homework".equals(item[2]))) continue;
+            if (!parentAllowGames && "cards".equals(item[2])) continue;
+            if (!parentAllowOlympiads && "olympiads".equals(item[2])) continue;
             if ("parent".equals(item[2]) && !"parent".equals(role) && !"student".equals(role)) continue;
             if ("teacherTasks".equals(item[2]) && !"teacher".equals(role)) continue;
             LinearLayout line=row();
