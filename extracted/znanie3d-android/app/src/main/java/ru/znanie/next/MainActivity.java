@@ -255,7 +255,6 @@ public class MainActivity extends Activity {
         learner.setPadding(dp(11), dp(12), dp(11), dp(12));
         learner.setBackground(shape(Color.rgb(231,235,255), 16, 0));
         rail.addView(learner, new LinearLayout.LayoutParams(-1, -2));
-        learner.setOnClickListener(v -> chooseGrade());
         space(rail, 15);
         String[][] links = {
             {"⌂", "Главная", "home"},
@@ -279,11 +278,6 @@ public class MainActivity extends Activity {
         }
         View spacer = new View(this);
         rail.addView(spacer, new LinearLayout.LayoutParams(1, 0, 1));
-        TextView parent = label("✓  Родительский\n    контроль", 12, Color.rgb(76,80,170), true);
-        parent.setPadding(dp(10), dp(13), dp(8), dp(13));
-        parent.setBackground(shape(Color.rgb(231,235,255), 15, 0));
-        rail.addView(parent, new LinearLayout.LayoutParams(-1, -2));
-        parent.setOnClickListener(v -> render("profile"));
         return rail;
     }
 
@@ -1310,7 +1304,13 @@ public class MainActivity extends Activity {
         reset.setOnClickListener(v->{points=0;completed=0;prefs.edit().putInt("points",0).putInt("completed",0).apply();render("progress");});
     }
     private void profile() {
-        heading("Профиль","Настрой своё пространство для обучения.");
+        heading("Настройки и профиль","Здесь меняются класс, профиль и параметры обучения.");
+        LinearLayout gradeCard=card();
+        gradeCard.addView(label("МОЙ КЛАСС",10,GOLD,true)); space(gradeCard,7);
+        gradeCard.addView(label("Сейчас выбран: "+selectedGrade+" класс",16,TEXT,true)); space(gradeCard,9);
+        gradeCard.addView(label("Выбор класса должен определять программу, предметы, задания и доступные олимпиады во всех разделах.",12,MUTED,false)); space(gradeCard,10);
+        Button changeGrade=action("Изменить класс",CYAN); gradeCard.addView(changeGrade);
+        changeGrade.setOnClickListener(v -> chooseGrade());
         LinearLayout roleCard=card();
         roleCard.addView(label("ТИП ПРОФИЛЯ",10,GOLD,true)); space(roleCard,8);
         roleCard.addView(label("Выбери рабочее пространство",13,MUTED,false)); space(roleCard,12);
