@@ -33,7 +33,32 @@ export default {
       if (path.startsWith("/v1/")) {
         const device = await auth(req,env);
         if (!device) return json({error:"missing_or_invalid_device_token"},401);
-        if (path !== "/v1/pair/create" && path !== "/v1/pair/join" && !device.family_id) return json({error:"device_not_paired"},409);
+        if (path !== "/v1/pair/create" && path !== "/v1/pair/join" && path !== "/v1/tutor/ask" && !device.family_id) return json({error:"device_not_paired"},409);
+        if (path === "/v1/tutor/ask" && req.method === "POST") {
+          const input = await body(req);
+          const question = String(input.question || "").trim();
+          const grade = Number(input.grade || 1);
+          const subject = String(input.subject || "Школьный предмет").slice(0, 100);
+          const topic = String(input.topic || "").slice(0, 160);
+          if (question.length < 2 || question.length > 1500 || !Number.isInteger(grade) || grade < 1 || grade > 11) {
+            return json({error:"invalid_tutor_question"},400);
+          }
+          if (!env.AI || typeof env.AI.run !== "function") {
+            return json({error:"tutor_ai_not_configured",message:"Workers AI binding is not enabled for this Worker."},503);
+          }
+          const prompt = "Ты — доброжелательный школьный помощник приложения Знайка. Объясняй на русском простым языком с учётом класса. Не выдумывай факты и не выдавай ответ без объяснения. Если вопрос опасный, личный или не учебный — вежливо откажись и предложи обратиться к взрослому. Ученик: " + grade + " класс. Предмет: " + subject + ". Тема: " + topic + ". Вопрос: " + question;
+          const result = await env.AI.run("@cf/meta/llama-3.1-8b-instruct", {
+            messages: [
+              { role: "system", content: "Ты школьный репетитор. Давай короткие, точные, пошаговые объяснения, примеры и один вопрос для самопроверки." },
+              { role: "user", content: prompt }
+            ],
+            max_tokens: 700,
+            temperature: 0.25
+          });
+          const answer = String(result?.response || result?.choices?.[0]?.message?.content || "").trim();
+          if (!answer) return json({error:"tutor_empty_response"},502);
+          return json({answer});
+        }
         if (path === "/v1/pair/create" && req.method === "POST") {
           if (device.role !== "child") return json({error:"child_device_required"},403);
           if (device.family_id) return json({error:"already_paired"},409);
