@@ -8,19 +8,18 @@ appId: ru.znanie.next
 - assertVisible: "Школьные предметы"
 - assertNotVisible: "Родительский кабинет"
 - tapOn: "Школьные предметы"
-- assertVisible: "Школьные предметы · подборка"
-# Tatar subjects are listed even when a local question deck has not been published.
+- assertVisible: "Школьная программа"
+- assertVisible: "Класс 1 • темы и уроки только этого класса"
 - scrollUntilVisible:
     element: "Татарский язык"
     direction: DOWN
     timeout: 10000
 - assertVisible: "Татарский язык"
-- assertVisible: "0 подготовленных заданий в локальной подборке"
-- tapOn: "Открыть тренажёр: Татарский язык"
-- assertVisible: "Тренажёр татарского языка"
+- tapOn: "Открыть темы: Татарский язык"
 - assertVisible: "Әлифба: авазлар һәм хәрефләр"
-- tapOn: "Открыть урок: Әлифба: авазлар һәм хәрефләр"
+- tapOn: "Әлифба: авазлар һәм хәрефләр"
 - assertVisible: "ОБЪЯСНЕНИЕ"
+- assertVisible: "Прослушать объяснение"
 - scrollUntilVisible:
     element: "ПОПРОБУЙ САМ"
     direction: DOWN
@@ -36,15 +35,8 @@ appId: ru.znanie.next
     direction: DOWN
     timeout: 10000
 - assertVisible: "ПРОВЕРЬ ПОНИМАНИЕ"
-- scrollUntilVisible:
-    element: "МАТЕРИАЛ ПРОХОДИТ ПРОВЕРКУ"
-    direction: DOWN
-    timeout: 10000
-- assertVisible: "МАТЕРИАЛ ПРОХОДИТ ПРОВЕРКУ"
 - back
-- assertVisible: "Тренажёр татарского языка"
-- back
-- assertVisible: "Школьные предметы · подборка"
+- assertVisible: "Школьная программа"
 - tapOn: "Профиль"
 - scrollUntilVisible:
     element: "СВЯЗЬ С РОДИТЕЛЕМ"
