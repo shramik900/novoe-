@@ -20,6 +20,11 @@
             </intent-filter>
         </activity>
         <activity
+            android:name=".FamilyChatActivity"
+            android:exported="false"
+            android:label="Знайка — чат с родителем"
+            android:screenOrientation="unspecified" />
+        <activity
             android:name=".SchoolProgramActivity"
             android:exported="false"
             android:label="Знайка — школьная программа"
