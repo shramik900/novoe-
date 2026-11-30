@@ -556,9 +556,9 @@ public class ParentActivity extends Activity {
 
     private void refreshVisibleData() {
         if (isFinishing() || content == null) return;
-        if (selectedTab == ParentTabState.HOME || selectedTab == ParentTabState.REPORTS) {
-            loadEvents(selectedTab == ParentTabState.REPORTS);
-        } else if (selectedTab == ParentTabState.CHAT) {
+        // Always inspect new learning events, even while the parent is on another tab.
+        loadEvents(selectedTab == ParentTabState.REPORTS);
+        if (selectedTab == ParentTabState.CHAT) {
             loadChatMessages(chatHistory);
         }
     }
