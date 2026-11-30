@@ -21,6 +21,7 @@ flows=(
   "bot-farmer-smoke.yaml|ru.znanie.next"
   "world3d-smoke.yaml|ru.znanie.next"
   "landscape-navigation-smoke.yaml|ru.znanie.next"
+  "olympiad-selection-smoke.yaml|ru.znanie.next"
 )
 
 for entry in "${flows[@]}"; do
