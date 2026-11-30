@@ -686,20 +686,8 @@ public class MainActivity extends Activity {
         page.addView(heroFrame, new LinearLayout.LayoutParams(-1, dp(218)));
 
         space(page, 13);
-        LinearLayout gradeCard = card();
-        gradeCard.setOrientation(LinearLayout.HORIZONTAL);
-        gradeCard.setGravity(Gravity.CENTER_VERTICAL);
-        TextView gradeIcon = label("🎓", 27, Color.rgb(92, 72, 205), true);
-        gradeCard.addView(gradeIcon, new LinearLayout.LayoutParams(dp(48), dp(48)));
-        LinearLayout gradeText = column();
-        gradeText.setPadding(dp(10), 0, 0, 0);
-        gradeText.addView(label("ТВОЙ КЛАСС", 10, MUTED, true));
-        space(gradeText, 3);
-        gradeText.addView(label(selectedGrade + " класс", 17, TEXT, true));
-        gradeCard.addView(gradeText, new LinearLayout.LayoutParams(0, -2, 1));
-        gradeCard.addView(label("Изменить ⌄", 12, Color.rgb(91, 83, 205), true));
-        gradeCard.setOnClickListener(v -> chooseGrade());
-        
+        renderGradePicker();
+
         space(page, 2);
         LinearLayout progressCard = card();
         LinearLayout progressHead = row();
@@ -796,6 +784,96 @@ public class MainActivity extends Activity {
         olympiadAction.setBackground(shape(Color.rgb(255, 202, 66), 18, 0));
         olympiad.addView(olympiadAction, new LinearLayout.LayoutParams(-2, -2));
 
+    }
+
+    private void renderGradePicker() {
+        LinearLayout section = column();
+        LinearLayout selected = card();
+        selected.setOrientation(LinearLayout.HORIZONTAL);
+        selected.setGravity(Gravity.CENTER_VERTICAL);
+        TextView cap = label("🎓", 25, Color.rgb(92,72,205), true);
+        selected.addView(cap, new LinearLayout.LayoutParams(dp(42), dp(42)));
+        LinearLayout selectedCopy = column();
+        selectedCopy.addView(label("ТВОЙ КЛАСС", 9, MUTED, true));
+        space(selectedCopy, 2);
+        selectedCopy.addView(label(selectedGrade + " класс", 16, TEXT, true));
+        selected.addView(selectedCopy, new LinearLayout.LayoutParams(0, -2, 1));
+        selected.addView(label("Выбран  ✓", 11, Color.rgb(36,155,105), true));
+        section.addView(selected);
+        space(section, 9);
+
+        section.addView(label("НАЧАЛЬНАЯ ШКОЛА", 11, TEXT, true));
+        space(section, 7);
+        LinearLayout primary = row();
+        for (int grade = 1; grade <= 3; grade++) {
+            final int value = grade;
+            LinearLayout tile = column();
+            tile.setGravity(Gravity.CENTER);
+            tile.setPadding(dp(5), dp(10), dp(5), dp(10));
+            int[] colors = {Color.rgb(164,75,225), Color.rgb(40,183,112), Color.rgb(245,157,31)};
+            int accent = colors[grade - 1];
+            tile.setBackground(gradient(accent, blendWithWhite(accent), 20));
+            tile.setElevation(dp(selectedGrade == grade ? 7 : 3));
+            TextView number = label(String.valueOf(grade), 34, Color.WHITE, true);
+            number.setGravity(Gravity.CENTER);
+            tile.addView(number, new LinearLayout.LayoutParams(-1, dp(43)));
+            TextView name = label("класс", 12, Color.WHITE, true);
+            name.setGravity(Gravity.CENTER);
+            tile.addView(name);
+            if (selectedGrade == grade) tile.addView(label("✓ выбран", 9, Color.WHITE, true));
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, dp(104), 1);
+            if (grade > 1) lp.leftMargin = dp(8);
+            primary.addView(tile, lp);
+            tile.setOnClickListener(v -> selectGrade(value));
+        }
+        section.addView(primary);
+        space(section, 12);
+
+        section.addView(label("СРЕДНЯЯ ШКОЛА  •  4–8 КЛАССЫ", 11, TEXT, true));
+        space(section, 7);
+        LinearLayout middle = row();
+        addGradeRangeTiles(middle, 4, 8, true);
+        section.addView(middle);
+        space(section, 12);
+
+        section.addView(label("СТАРШАЯ ШКОЛА  •  9–11 КЛАССЫ", 11, TEXT, true));
+        space(section, 7);
+        LinearLayout senior = row();
+        addGradeRangeTiles(senior, 9, 11, false);
+        section.addView(senior);
+        page.addView(section, new LinearLayout.LayoutParams(-1, -2));
+    }
+
+    private void addGradeRangeTiles(LinearLayout target, int first, int last, boolean compact) {
+        for (int grade = first; grade <= last; grade++) {
+            final int value = grade;
+            LinearLayout tile = column();
+            tile.setGravity(Gravity.CENTER);
+            tile.setPadding(dp(3), dp(8), dp(3), dp(8));
+            boolean active = selectedGrade == grade;
+            int accent = compact ? Color.rgb(54,125,218) : Color.rgb(104,83,194);
+            tile.setBackground(active
+                ? gradient(accent, blendWithWhite(accent), 15)
+                : shape(Color.WHITE, 15, Color.rgb(226,232,245)));
+            tile.setElevation(dp(active ? 4 : 2));
+            TextView number = label(String.valueOf(grade), compact ? 19 : 23,
+                active ? Color.WHITE : accent, true);
+            number.setGravity(Gravity.CENTER);
+            tile.addView(number, new LinearLayout.LayoutParams(-1, dp(29)));
+            TextView caption = label("класс", 9, active ? Color.WHITE : MUTED, true);
+            caption.setGravity(Gravity.CENTER);
+            tile.addView(caption);
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, dp(compact ? 59 : 65), 1);
+            if (grade > first) lp.leftMargin = dp(5);
+            target.addView(tile, lp);
+            tile.setOnClickListener(v -> selectGrade(value));
+        }
+    }
+
+    private void selectGrade(int grade) {
+        selectedGrade = Math.max(1, Math.min(11, grade));
+        prefs.edit().putInt("selected_grade", selectedGrade).putInt("grade", selectedGrade).apply();
+        render("home");
     }
 
     private void chooseGrade() {
