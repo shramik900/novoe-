@@ -78,6 +78,7 @@ jobs:
             maestro test .maestro/curriculum-grade-smoke.yaml
             maestro test .maestro/grade-one-lesson-smoke.yaml
             maestro test .maestro/tatar-program-first-run-smoke.yaml
+            maestro test .maestro/geometry-lab-smoke.yaml
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
