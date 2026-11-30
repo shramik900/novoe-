@@ -9,7 +9,7 @@ android {
 
     defaultConfig {
         applicationId 'ru.znanie.parent'
-        minSdk 23
+        minSdk 29 // Android 10 (API 29) is the minimum supported version
         targetSdk 35
         versionCode 1
         versionName '1.0.0'
