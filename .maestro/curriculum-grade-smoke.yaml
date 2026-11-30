@@ -12,11 +12,8 @@ appId: ru.znanie.next
 - tapOn: "7"
 - assertVisible: "Класс 7 • темы и уроки только этого класса"
 - assertVisible: "Алгебра"
-- scrollUntilVisible:
-    element: "Физика"
-    direction: DOWN
-    timeout: 15000
-- assertVisible: "Физика"
+# Open topics while the first subject card (Algebra) is the intended target.
+# Scrolling to Physics first used to open Physics topics and then assert an Algebra lesson.
 - tapOn: "Открыть темы"
 - assertVisible: "Линейные уравнения и задачи"
 - tapOn: "Линейные уравнения и задачи"
