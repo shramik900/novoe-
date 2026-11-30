@@ -254,7 +254,7 @@ public class MainActivity extends Activity {
         TextView logo = label("🎓  Знайка", 21, Color.rgb(57,66,177), true);
         logo.setPadding(dp(7), dp(12), dp(7), dp(18));
         rail.addView(logo);
-        TextView learner = label(student + "\\n" + selectedGrade + " класс", 13, TEXT, true);
+        TextView learner = label(student + "\n" + selectedGrade + " класс", 13, TEXT, true);
         learner.setPadding(dp(11), dp(12), dp(11), dp(12));
         learner.setBackground(shape(Color.rgb(231,235,255), 16, 0));
         rail.addView(learner, new LinearLayout.LayoutParams(-1, -2));
@@ -286,6 +286,7 @@ public class MainActivity extends Activity {
         parent.setPadding(dp(10), dp(13), dp(8), dp(13));
         parent.setBackground(shape(Color.rgb(231,235,255), 15, 0));
         rail.addView(parent, new LinearLayout.LayoutParams(-1, -2));
+        parent.setOnClickListener(v -> render("profile"));
         return rail;
     }
 
