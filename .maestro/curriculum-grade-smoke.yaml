@@ -38,10 +38,7 @@ appId: ru.znanie.next
     direction: DOWN
     timeout: 10000
 - assertVisible: "3x+6=21; 3x=15; x=5. Проверка: 3(5+2)=21."
-- scrollUntilVisible:
-    element: "Открыть 3D-практику"
-    direction: DOWN
-    timeout: 10000
+# The practice action is pinned in the fixed footer; it is not inside the scroll view.
 - assertVisible: "Открыть 3D-практику"
 - tapOn: "Открыть 3D-практику"
 - assertVisible: "⚖  Алгебраические весы"
