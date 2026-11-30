@@ -559,6 +559,7 @@ public class MainActivity extends Activity {
             back.setTextColor(TEXT);
             empty.addView(back);
             back.setOnClickListener(v -> render(nativeCardOriginScreen));
+            page.addView(empty);
             return;
         }
         if(nativeCardIndex>=deck.size()) {
