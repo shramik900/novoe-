@@ -125,7 +125,10 @@ public class ParentActivity extends Activity {
         LinearLayout header = column();
         header.setPadding(dp(20), dp(14), dp(20), dp(12));
         root.addView(header, new LinearLayout.LayoutParams(-1, -2));
-        header.addView(text("✦  ЗНАЙКА • РОДИТЕЛЯМ", 12, ACCENT, true));
+        TextView brand = text("✦  ЗНАЙКА • РОДИТЕЛЯМ", 12, ACCENT, true);
+        brand.setContentDescription("ЗНАЙКА • РОДИТЕЛЯМ");
+        brand.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_YES);
+        header.addView(brand);
         gap(header, 5);
         header.addView(text(tabTitle(selectedTab), 25, TEXT, true));
         gap(header, 3);
