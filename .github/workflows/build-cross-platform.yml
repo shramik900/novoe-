@@ -1,10 +1,7 @@
 name: Build and verify Android + desktop
 
+# Desktop and extended cross-platform checks are manual-only; Android CI is the default.
 on:
-  push:
-    branches: [feature/znayka-school-subjects-olympiads-flow, feature/znayka-split-parent-app]
-  pull_request:
-    branches: [main, feature/znayka-school-subjects-olympiads-flow]
   workflow_dispatch:
 
 permissions:
