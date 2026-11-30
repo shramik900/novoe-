@@ -38,6 +38,7 @@ public final class GameMechanicsPanel {
         if("biology".equals(mode))return new String[]{"Собери клетку • перетащи органоиды на места","Растительная клетка • найди её структуры","Клеточная станция • размести органоиды по функциям"}[round%3];
         if("geography".equals(mode))return new String[]{"Экспедиция • найди экватор на карте","Экспедиция • найди Африку","Экспедиция • найди Тихий океан"}[round%3];
         if("history".equals(mode))return new String[]{"Историческая шкала • расставь события","История России • восстанови хронологию","XX век • собери ленту времени"}[round%3];
+        if("literature".equals(mode))return "Книжная лаборатория • восстанови композицию произведения";
         return new String[]{"Робот • запрограммируй маршрут к цели","Алгоритм • обойди препятствия","Цикл • составь короткую программу"}[round%3];
     }
     public static View create(Activity a,String mode,int round,int grade,Runnable completed){
