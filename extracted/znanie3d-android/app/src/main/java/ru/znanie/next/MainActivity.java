@@ -759,7 +759,7 @@ public class MainActivity extends Activity {
         olympiad.setPadding(dp(16), dp(14), dp(16), dp(14));
         olympiad.setBackground(gradient(Color.rgb(27, 119, 213), Color.rgb(87, 80, 194), 22));
         olympiad.setElevation(dp(6));
-        olympiad.setOnClickListener(v -> render("olymp"));
+        olympiad.setOnClickListener(v -> render("olympiads"));
         LinearLayout olympiadTop = row();
         TextView cup = label("🏆", 35, Color.WHITE, true);
         olympiadTop.addView(cup, new LinearLayout.LayoutParams(dp(52), dp(50)));
@@ -919,6 +919,9 @@ public class MainActivity extends Activity {
         tile.addView(label(desc, 10, MUTED, false));
         space(tile, 8);
         tile.addView(label("Открыть  →", 10, accent, true));
+        tile.setContentDescription(title + ". " + desc + ". Открыть задания по предмету.");
+        tile.setClickable(true);
+        tile.setFocusable(true);
         tile.setOnClickListener(v -> { quizSubject = subject; render("cards"); });
         tile.setOnTouchListener((view, event) -> {
             if (event.getAction() == android.view.MotionEvent.ACTION_DOWN) {
