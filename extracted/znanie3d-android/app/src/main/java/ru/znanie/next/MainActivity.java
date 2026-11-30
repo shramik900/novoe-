@@ -133,7 +133,8 @@ public class MainActivity extends Activity {
     private void showTatarProgramSetup() {
         new AlertDialog.Builder(this)
             .setTitle("Выбери программу татарского языка")
-            .setMessage("Этот выбор влияет на содержание уроков. Его можно изменить в профиле.")
+            // AlertDialog cannot display a message and a choice list together reliably;
+            // setMessage hid the three options on the learner setup screen.
             .setItems(TatarProgramProfile.labels(), (dialog, which) -> {
                 String value = TatarProgramProfile.values()[which];
                 prefs.edit().putString(TatarProgramProfile.KEY, value).apply();
