@@ -21,6 +21,7 @@ public final class SchoolProgramActivity extends Activity {
     private SharedPreferences prefs;
     private int grade;
     private String tatarVariant = TatarProgramProfile.NATIVE_RUSSIAN;
+    private String focusSubject = "";
     private boolean fullyTatar;
     private LinearLayout page, gradeRow;
     private TextView header;
@@ -30,6 +31,8 @@ public final class SchoolProgramActivity extends Activity {
         prefs=getSharedPreferences("znayka_profile",MODE_PRIVATE);
         grade=Math.max(1,Math.min(11,prefs.getInt("selected_grade",prefs.getInt("grade",1))));
         tatarVariant=prefs.getString(TatarProgramProfile.KEY,TatarProgramProfile.NATIVE_RUSSIAN);
+        focusSubject=getIntent().getStringExtra("focus_subject");
+        if(focusSubject==null)focusSubject="";
         fullyTatar=TatarProgramProfile.NATIVE_TATAR.equals(tatarVariant);
         getWindow().setStatusBarColor(BG);
         getWindow().setNavigationBarColor(Color.WHITE);
@@ -71,6 +74,11 @@ public final class SchoolProgramActivity extends Activity {
                 ? "Сыйныф "+grade+" • бу сыйныфның темалары һәм дәресләре"
                 : "Класс "+grade+" • темы и уроки только этого класса");
         for(String subject:CurriculumCatalog.subjects(grade)){
+            if (!focusSubject.isEmpty()) {
+                boolean match = subject.equalsIgnoreCase(focusSubject)
+                        || ("Математика".equals(focusSubject) && (subject.equals("Алгебра") || subject.equals("Геометрия")));
+                if (!match) continue;
+            }
             boolean isTatar = subject.toLowerCase(java.util.Locale.ROOT).contains("татар");
             String displaySubject = isTatar ? TatarProgramProfile.displaySubject(subject, tatarVariant) : subject;
             String[] topics = isTatar
@@ -96,8 +104,31 @@ public final class SchoolProgramActivity extends Activity {
         note.setPadding(dp(5),dp(8),dp(5),dp(8));page.addView(note);
     }
     private void showTopics(String subject,String displaySubject,String[] topics){
-        new AlertDialog.Builder(this).setTitle(displaySubject+" • "+grade+(fullyTatar ? " сыйныф" : " класс"))
-          .setItems(topics,(d,which)->lesson(subject,topics[which])).setNegativeButton(fullyTatar ? "Ябу" : "Закрыть",null).show();
+        LinearLayout list = new LinearLayout(this);
+        list.setOrientation(LinearLayout.VERTICAL);
+        list.setPadding(dp(6),dp(4),dp(6),dp(4));
+        ScrollView scroll = new ScrollView(this);
+        for (int i=0;i<topics.length;i++) {
+            final String topic = topics[i];
+            Button item = new Button(this);
+            item.setAllCaps(false);
+            item.setText((i+1)+".  "+topic+"   ›");
+            item.setTextSize(13);
+            item.setTextColor(INK);
+            item.setGravity(Gravity.CENTER_VERTICAL);
+            item.setBackground(shape(Color.WHITE,14));
+            LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(-1,dp(54));
+            p.bottomMargin=dp(6);
+            list.addView(item,p);
+            item.setOnClickListener(v->lesson(subject,topic));
+        }
+        scroll.addView(list);
+        new AlertDialog.Builder(this)
+          .setTitle(displaySubject+" • "+grade+(fullyTatar ? " сыйныф" : " класс"))
+          .setMessage(fullyTatar ? "Башта теманы сайла. Аннары дәрес, кагыйдә, мисаллар һәм күнегүләр ачыла." : "Сначала выбери тему. Затем откроется отдельный урок с объяснением, правилом, примерами и упражнениями.")
+          .setView(scroll)
+          .setNegativeButton(fullyTatar ? "Ябу" : "Назад",null)
+          .show();
     }
     private void lesson(String subject,String topic){
         Intent i=new Intent(this,LessonActivity.class);
