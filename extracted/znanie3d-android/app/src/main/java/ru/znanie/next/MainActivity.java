@@ -203,7 +203,7 @@ public class MainActivity extends Activity {
             startActivity(new Intent(this, BotFarmerActivity.class));
             return;
         }
-        if ("programs".equals(screen)) {
+        if ("programs".equals(screen) || "fgos".equals(screen)) {
             startActivity(new Intent(this, SchoolProgramActivity.class));
             return;
         }
@@ -1128,7 +1128,11 @@ public class MainActivity extends Activity {
         tile.setContentDescription(title + ". " + desc + ". Открыть задания по предмету.");
         tile.setClickable(true);
         tile.setFocusable(true);
-        tile.setOnClickListener(v -> { quizSubject = subject; render("cards"); });
+        tile.setOnClickListener(v -> {
+            Intent curriculum = new Intent(this, SchoolProgramActivity.class);
+            curriculum.putExtra("focus_subject", subject);
+            startActivity(curriculum);
+        });
         tile.setOnTouchListener((view, event) -> {
             if (event.getAction() == android.view.MotionEvent.ACTION_DOWN) {
                 view.animate().scaleX(.96f).scaleY(.96f).translationY(dp(3)).setDuration(90).start();
