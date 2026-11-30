@@ -16,7 +16,7 @@ appId: ru.znanie.next
     timeout: 10000
 - assertVisible: "Татарский язык"
 - assertVisible: "0 подготовленных заданий в локальной подборке"
-- tapOn: "Открыть тренажёр  →"
+- tapOn: "Открыть тренажёр: Татарский язык"
 - scrollUntilVisible:
     element: "Здесь пока нет заданий"
     direction: DOWN
