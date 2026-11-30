@@ -104,3 +104,16 @@ appId: ru.znanie.next
     timeout: 10000
 - tapOn: "Играть: 3D-геометрия"
 - assertVisible: "3D-лаборатория геометрии"
+- back
+- tapOn: "☰"
+- tapOn: "Предметы и тренажёры"
+- scrollUntilVisible:
+    element:
+      text: "Математика и логика"
+    direction: DOWN
+    timeout: 10000
+- tapOn: "Математика и логика"
+- assertVisible: "Алгебраические весы"
+- tapOn: "Открыть интерактивный график функции"
+- assertVisible: "График функции"
+- assertVisible: "ОБЪЁМНАЯ 3D-МОДЕЛЬ ГРАФИКА"
