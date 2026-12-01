@@ -896,7 +896,7 @@ public class MainActivity extends Activity {
         premiumCopy.addView(label("Дополнительные занятия и достижения", 10, MUTED, false));
         premiumCard.addView(premiumCopy, new LinearLayout.LayoutParams(0, -2, 1));
         premiumCard.setOnClickListener(v -> render("premium"));
-        page.addView(premiumCard, new LinearLayout.LayoutParams(-1, -2));
+        // card() already attaches premiumCard to page.
     }
 
     private void renderGradePicker() {
