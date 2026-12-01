@@ -117,9 +117,23 @@ func _add_path(at: Vector3, size: Vector3, color: Color) -> void:
 
 func _build_player() -> void:
     player = get_node_or_null("Player") as CharacterBody3D
-    camera_rig = get_node_or_null("CameraRig")
     if player == null:
-        push_error("Player node missing from world_hub.tscn")
+        var player_script: Script = load("res://player.gd")
+        if player_script != null:
+            player = player_script.new() as CharacterBody3D
+            if player != null:
+                player.name = "Player"
+                add_child(player)
+    camera_rig = get_node_or_null("CameraRig")
+    if camera_rig == null:
+        var camera_script: Script = load("res://camera.gd")
+        if camera_script != null:
+            camera_rig = camera_script.new() as Node3D
+            if camera_rig != null:
+                camera_rig.name = "CameraRig"
+                add_child(camera_rig)
+    if player == null:
+        push_error("Не удалось создать Player. Проверь наличие player.gd.")
         return
     player.position = Vector3(0, 0.12, 5)
     if camera_rig != null:
@@ -509,9 +523,10 @@ func _load_state() -> void:
         return
     camera_mode = str(config.get_value("world", "camera_mode", "isometric"))
     selected_destination = str(config.get_value("world", "selected_destination", "central_city"))
-    var saved_position = config.get_value("world", "player_position", player.global_position)
-    if saved_position is Vector3:
-        player.global_position = saved_position
+    if player != null:
+        var saved_position: Variant = config.get_value("world", "player_position", player.global_position)
+        if saved_position is Vector3:
+            player.global_position = saved_position
 
 func _save_state() -> void:
     if player == null:
