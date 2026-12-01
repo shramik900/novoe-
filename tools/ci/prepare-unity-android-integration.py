@@ -60,7 +60,15 @@ insert = """
 
 """
 text = text.replace("    private int dp(float value) {", insert + "    private int dp(float value) {", 1)
+text = text.replace("Primary launcher for Znayka. The Godot scene remains the home screen.", "Primary launcher for Znayka. Unity renders the 3D city; native Android routes remain in the app shell.")
 activity.write_text(text)
+
+# The Unity export replaces the three small Godot scene files; no legacy runtime assets ship.
+assets = ANDROID / "app/src/main/assets"
+for legacy_name in ("project.godot", "world_hub.gd", "world_hub.tscn"):
+    legacy_file = assets / legacy_name
+    if legacy_file.exists():
+        legacy_file.unlink()
 
 manifest = ANDROID / "app/src/main/AndroidManifest.xml"
 text = manifest.read_text()
