@@ -143,7 +143,7 @@ public class MainActivity extends Activity {
                 .putBoolean("parent_allow_olympiads", parentAllowOlympiads)
                 .apply();
             boolean currentBlocked =
-                ("olympiads".equals(current) && !parentAllowOlympiads) ||
+                (("olympiads".equals(current) || "olympiadSubjects".equals(current) || "olympiadTraining".equals(current)) && !parentAllowOlympiads) ||
                 (("cards".equals(current) || "botFarmer".equals(current)) && !parentAllowGames) ||
                 (("fgos".equals(current) || "programs".equals(current) || "homework".equals(current) || "learn".equals(current)) && !parentAllowLearning);
             if (currentBlocked) render("home");
@@ -600,6 +600,14 @@ public class MainActivity extends Activity {
     }
 
     private void runNativeCards(String subject) {
+        if ("olympiadTraining".equals(current)) {
+            page.removeAllViews();
+            Button backToSubjects = action("←  Назад к предметам", PANEL2);
+            backToSubjects.setTextColor(TEXT);
+            page.addView(backToSubjects);
+            backToSubjects.setOnClickListener(v -> returnFromNativeCards());
+            space(page, 8);
+        }
         java.util.ArrayList<NativeContent.Question> deck=new java.util.ArrayList<>();
         for(NativeContent.Question q:NativeContent.FGOS) if(subject==null || q.subject.equals(subject)) deck.add(q);
         if(deck.isEmpty()) {
