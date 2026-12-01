@@ -219,7 +219,7 @@ func _add_bench(at: Vector3, rotation_y: float) -> void:
 func _build_mascots() -> void:
     _add_robot(Vector3(4.5, 0.0, 1.8))
     _add_child_mascot(Vector3(-4.6, 0.0, 2.0), Color(0.22, 0.55, 0.95), Color(0.24, 0.16, 0.12))
-    _add_child_mascot(Vector3(0.0, 0.0, 5.2), Color(0.96, 0.48, 0.66), Color(0.34, 0.20, 0.12))
+    _add_child_mascot(Vector3(5.8, 0.0, 4.8), Color(0.96, 0.48, 0.66), Color(0.34, 0.20, 0.12))
 
 func _add_robot(at: Vector3) -> void:
     var robot := Node3D.new()
