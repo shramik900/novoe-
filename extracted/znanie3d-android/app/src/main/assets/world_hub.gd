@@ -316,7 +316,7 @@ func _pick_destination(screen_position: Vector2) -> void:
     if collider is Node and collider.has_meta("destination_id"):
         selected_destination = str(collider.get_meta("destination_id"))
         var destination: Node3D = collider
-        player.global_position = destination.global_position + Vector3(0, -0.8, 2.6)
+        player.global_position = Vector3(destination.global_position.x, 0.9, destination.global_position.z + 2.6)
         _update_destination_label()
         _save_state()
 
