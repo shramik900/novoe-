@@ -195,7 +195,7 @@ public class MainActivity extends Activity {
     private void render(String screen) {
         if ((("olympiads".equals(screen) || "olympiadSubjects".equals(screen) || "olympiadTraining".equals(screen)) && !parentAllowOlympiads) ||
             (("cards".equals(screen) || "botFarmer".equals(screen)) && !parentAllowGames) ||
-            (("fgos".equals(screen) || "programs".equals(screen) || "homework".equals(screen) || "learn".equals(screen)) && !parentAllowLearning)) {
+            (("fgos".equals(screen) || "programs".equals(screen) || "homework".equals(screen) || "learn".equals(screen) || "physicsLab".equals(screen) || "chemistryLab".equals(screen)) && !parentAllowLearning)) {
             Toast.makeText(this, "Этот раздел временно ограничен родителем.", Toast.LENGTH_LONG).show();
             screen = "home";
         }
