@@ -42,6 +42,7 @@ jobs:
 
       - name: Integrate Unity library into native Android app
         run: |
+          python3 -m py_compile tools/ci/prepare-unity-android-integration.py
           python3 tools/ci/prepare-unity-android-integration.py
           test -d extracted/znanie3d-android/unityLibrary
 

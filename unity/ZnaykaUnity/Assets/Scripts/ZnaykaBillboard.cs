@@ -8,8 +8,9 @@ namespace Znayka.UnityWorld
         private void LateUpdate()
         {
             if (targetCamera == null) targetCamera = Camera.main;
-            if (targetCamera != null) transform.rotation = Quaternion.LookRotation(
-                transform.position - targetCamera.transform.position, Vector3.up);
+            if (targetCamera != null)
+                transform.rotation = Quaternion.LookRotation(
+                    targetCamera.transform.position - transform.position, Vector3.up);
         }
     }
 }

@@ -25,6 +25,7 @@ namespace Znayka.UnityWorld.Editor
             PlayerSettings.companyName = "Znayka";
             PlayerSettings.applicationIdentifier = "ru.znanie.next";
             PlayerSettings.defaultInterfaceOrientation = UIOrientation.AutoRotation;
+            PlayerSettings.colorSpace = ColorSpace.Linear;
             PlayerSettings.allowedAutorotateToPortrait = true;
             PlayerSettings.allowedAutorotateToPortraitUpsideDown = true;
             PlayerSettings.allowedAutorotateToLandscapeLeft = true;
@@ -33,6 +34,7 @@ namespace Znayka.UnityWorld.Editor
             PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64 | AndroidArchitecture.X86_64;
             PlayerSettings.Android.minSdkVersion = AndroidSdkVersions.AndroidApiLevel29;
             PlayerSettings.Android.targetSdkVersion = AndroidSdkVersions.AndroidApiLevel35;
+            PlayerSettings.SetUseDefaultGraphicsAPIs(BuildTarget.Android, false);
             PlayerSettings.SetGraphicsAPIs(BuildTarget.Android, new[] {
                 GraphicsDeviceType.OpenGLES3, GraphicsDeviceType.Vulkan
             });
@@ -48,7 +50,7 @@ namespace Znayka.UnityWorld.Editor
                 scenes = new[] { scenePath },
                 locationPathName = output,
                 target = BuildTarget.Android,
-                options = BuildOptions.AcceptExternalModificationsToPlayer | BuildOptions.StrictMode
+                options = BuildOptions.AcceptExternalModificationsToPlayer
             };
             BuildReport report = BuildPipeline.BuildPlayer(options);
             if (report.summary.result != BuildResult.Succeeded)
