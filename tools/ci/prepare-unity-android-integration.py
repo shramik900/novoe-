@@ -25,6 +25,7 @@ settings = ANDROID / "settings.gradle"
 text = settings.read_text()
 text = text.replace('include(":app", ":parent")', 'include(":app", ":parent", ":unityLibrary")')
 text = text.replace("RepositoriesMode.FAIL_ON_PROJECT_REPOS", "RepositoriesMode.PREFER_SETTINGS")
+text = text.replace("        mavenCentral()\\n", "        mavenCentral()\\n        flatDir { dirs(\\"$rootDir/unityLibrary/libs\\") }\\n")
 settings.write_text(text)
 
 app_gradle = ANDROID / "app/build.gradle"
@@ -64,6 +65,8 @@ manifest = ANDROID / "app/src/main/AndroidManifest.xml"
 text = manifest.read_text()
 text = text.replace('android:supportsRtl="true">', 'android:supportsRtl="true"\n        android:hardwareAccelerated="true">')
 text = text.replace('android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout"', 'android:configChanges="mcc|mnc|locale|touchscreen|keyboard|keyboardHidden|navigation|orientation|screenLayout|uiMode|screenSize|smallestScreenSize|fontScale|layoutDirection|density"')
+text = text.replace('android:name=".World3DActivity"','android:name=".World3DActivity"')
+text = text.replace('android:configChanges="mcc|mnc|locale|touchscreen|keyboard|keyboardHidden|navigation|orientation|screenLayout|uiMode|screenSize|smallestScreenSize|fontScale|layoutDirection|density">', 'android:configChanges="mcc|mnc|locale|touchscreen|keyboard|keyboardHidden|navigation|orientation|screenLayout|uiMode|screenSize|smallestScreenSize|fontScale|layoutDirection|density">\\n            <meta-data android:name="unityplayer.UnityActivity" android:value="true" />')
 manifest.write_text(text)
 
 print("Unity library copied and World3DActivity switched to UnityPlayerActivity.")

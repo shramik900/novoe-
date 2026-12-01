@@ -64,6 +64,52 @@ jobs:
       - name: Run Android lint
         run: gradle --no-daemon -p extracted/znanie3d-android :app:lintDebug :parent:lintDebug -PznaykaGatewayUrl='https://znayka-cloud-gateway.shramik90067.workers.dev'
 
+      - name: Install Maestro CLI
+        run: |
+          curl -Ls "https://get.maestro.mobile.dev" | bash
+          echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
+
+      - name: Enable KVM or allow emulator TCG fallback
+        run: |
+          if [ -e /dev/kvm ]; then
+            echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+            sudo udevadm control --reload-rules
+            sudo udevadm trigger --name-match=kvm
+          else
+            echo "KVM is unavailable; Android emulator will use software TCG mode."
+          fi
+          echo "ANDROID_I_WANT_MY_TCG=yes" >> "$GITHUB_ENV"
+
+      - name: Run all 13 Maestro scenarios on Android 10 emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        timeout-minutes: 45
+        with:
+          api-level: 29
+          target: google_apis
+          arch: x86_64
+          profile: pixel_2
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          emulator-boot-timeout: 300
+          disable-animations: true
+          script: |
+            set -euo pipefail
+            mkdir -p maestro-logs
+            timeout --signal=TERM --kill-after=10s 180s bash -c 'until [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d "\\r")" = "1" ]; do sleep 3; done'
+            adb devices -l | tee maestro-logs/adb-devices.txt
+            adb shell getprop > maestro-logs/device-properties.txt
+            timeout --signal=INT --kill-after=15s 120s adb install extracted/znanie3d-android/app/build/outputs/apk/debug/app-debug.apk
+            timeout --signal=INT --kill-after=15s 120s adb install extracted/znanie3d-android/parent/build/outputs/apk/debug/parent-debug.apk
+            bash .github/scripts/run-maestro-smoke.sh
+
+      - name: Upload Unity Maestro diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: znayka-unity-maestro-diagnostics
+          path: maestro-logs/**
+          if-no-files-found: warn
+          retention-days: 14
+
       - name: Upload Unity-integrated APKs
         uses: actions/upload-artifact@v4
         with:

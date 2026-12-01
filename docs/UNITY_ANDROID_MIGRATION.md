@@ -21,7 +21,7 @@
 - Minimum Android: API 29 (Android 10)
 - Target API: 35
 - Scripting Backend: IL2CPP
-- ABI: ARM64
+- ABI: ARM64 + x86_64 (для Android Emulator Maestro; на телефоне используется ARM64)
 - Graphics APIs: OpenGLES3, затем Vulkan
 - Orientation: Auto Rotation (portrait и landscape)
 
