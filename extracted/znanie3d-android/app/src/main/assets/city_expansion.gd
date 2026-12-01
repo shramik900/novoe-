@@ -188,6 +188,10 @@ func _add_fountain_particles(parent: Node3D) -> void:
     var droplet := SphereMesh.new()
     droplet.radius = 0.055
     droplet.height = 0.11
+    var droplet_material := StandardMaterial3D.new()
+    droplet_material.albedo_color = Color(0.55, 0.88, 1.0, 0.9)
+    droplet_material.roughness = 0.22
+    droplet.material = droplet_material
     particles.draw_pass_1 = droplet
     parent.add_child(particles)
 
