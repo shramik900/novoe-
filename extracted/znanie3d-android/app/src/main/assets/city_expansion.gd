@@ -29,6 +29,7 @@ func _box(parent: Node3D, node_name: String, size: Vector3, at: Vector3, color: 
     var mesh := BoxMesh.new()
     mesh.size = size
     instance.mesh = mesh
+    instance.visibility_range_end = 85.0
     instance.material_override = _material(color, roughness)
     instance.position = at
     parent.add_child(instance)
@@ -43,6 +44,7 @@ func _cylinder(parent: Node3D, node_name: String, radius: float, height: float, 
     mesh.height = height
     mesh.radial_segments = 12
     instance.mesh = mesh
+    instance.visibility_range_end = 85.0
     instance.material_override = _material(color)
     instance.position = at
     parent.add_child(instance)
@@ -57,6 +59,7 @@ func _sphere(parent: Node3D, node_name: String, radius: float, at: Vector3, colo
     mesh.radial_segments = 16
     mesh.rings = 8
     instance.mesh = mesh
+    instance.visibility_range_end = 85.0
     instance.material_override = _material(color, 0.42)
     instance.position = at
     parent.add_child(instance)
