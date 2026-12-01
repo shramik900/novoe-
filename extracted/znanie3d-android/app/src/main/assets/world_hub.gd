@@ -8,6 +8,7 @@ var camera_mode := "isometric"
 var move_axis := Vector2.ZERO
 var selected_destination := "central_city"
 var destination_label: Label
+var joystick_knob: Panel
 var destinations: Dictionary = {}
 
 func _ready() -> void:
@@ -199,69 +200,150 @@ func _add_label(value: String, at: Vector3) -> void:
 
 func _build_ui() -> void:
     var layer := CanvasLayer.new()
+    layer.layer = 5
     add_child(layer)
     var root := Control.new()
     root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+    root.mouse_filter = Control.MOUSE_FILTER_PASS
     layer.add_child(root)
 
+    var top_panel := Panel.new()
+    top_panel.position = Vector2(16, 16)
+    top_panel.size = Vector2(280, 82)
+    top_panel.add_theme_stylebox_override("panel", _panel_style(Color(0.035, 0.075, 0.15, 0.86), 22, Color(0.42, 0.72, 1.0, 0.55)))
+    root.add_child(top_panel)
+
     var title := Label.new()
-    title.text = "ЗНАЙКА  •  ЦЕНТРАЛЬНЫЙ ГОРОД"
-    title.position = Vector2(18, 72)
-    title.add_theme_font_size_override("font_size", 22)
-    title.add_theme_color_override("font_color", Color(0.96, 0.98, 1.0))
-    root.add_child(title)
+    title.text = "ЗНАЙКА"
+    title.position = Vector2(18, 12)
+    title.add_theme_font_size_override("font_size", 23)
+    title.add_theme_color_override("font_color", Color(1.0, 1.0, 1.0))
+    top_panel.add_child(title)
 
     destination_label = Label.new()
-    destination_label.position = Vector2(18, 104)
-    destination_label.add_theme_font_size_override("font_size", 15)
+    destination_label.position = Vector2(19, 44)
+    destination_label.size = Vector2(245, 26)
+    destination_label.add_theme_font_size_override("font_size", 13)
     destination_label.add_theme_color_override("font_color", Color(0.72, 0.88, 1.0))
-    root.add_child(destination_label)
+    top_panel.add_child(destination_label)
+
+    var camera_panel := Panel.new()
+    camera_panel.anchor_left = 1.0
+    camera_panel.anchor_right = 1.0
+    camera_panel.offset_left = -206
+    camera_panel.offset_right = -14
+    camera_panel.offset_top = 18
+    camera_panel.offset_bottom = 72
+    camera_panel.add_theme_stylebox_override("panel", _panel_style(Color(0.035, 0.075, 0.15, 0.86), 18, Color(0.42, 0.72, 1.0, 0.45)))
+    root.add_child(camera_panel)
 
     var camera_buttons := HBoxContainer.new()
-    camera_buttons.anchor_left = 1.0
-    camera_buttons.anchor_right = 1.0
-    camera_buttons.offset_left = -228
-    camera_buttons.offset_right = -12
-    camera_buttons.offset_top = 70
-    camera_buttons.offset_bottom = 120
-    camera_buttons.add_child(_make_button("Карта", Vector2(100, 46), func(): _set_camera_mode("isometric")))
-    camera_buttons.add_child(_make_button("3-е лицо", Vector2(108, 46), func(): _set_camera_mode("third_person")))
-    root.add_child(camera_buttons)
+    camera_buttons.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+    camera_buttons.add_theme_constant_override("separation", 6)
+    camera_panel.add_child(camera_buttons)
+    camera_buttons.add_child(_make_ui_button("Карта", func(): _set_camera_mode("isometric")))
+    camera_buttons.add_child(_make_ui_button("От 3-го лица", func(): _set_camera_mode("third_person")))
 
-    var movement := HBoxContainer.new()
-    movement.anchor_left = 0.5
-    movement.anchor_right = 0.5
-    movement.anchor_top = 1.0
-    movement.anchor_bottom = 1.0
-    movement.offset_left = -118
-    movement.offset_right = 118
-    movement.offset_top = -66
-    movement.offset_bottom = -8
-    movement.add_child(_make_hold_button("←", Vector2(-1, 0)))
-    movement.add_child(_make_hold_button("↑", Vector2(0, -1)))
-    movement.add_child(_make_hold_button("↓", Vector2(0, 1)))
-    movement.add_child(_make_hold_button("→", Vector2(1, 0)))
-    root.add_child(movement)
+    var joystick_base := Panel.new()
+    joystick_base.name = "VirtualJoystick"
+    joystick_base.position = Vector2(24, -174)
+    joystick_base.anchor_top = 1.0
+    joystick_base.anchor_bottom = 1.0
+    joystick_base.size = Vector2(150, 150)
+    joystick_base.mouse_filter = Control.MOUSE_FILTER_STOP
+    joystick_base.add_theme_stylebox_override("panel", _panel_style(Color(0.10, 0.19, 0.31, 0.68), 75, Color(0.75, 0.88, 1.0, 0.8), 3))
+    root.add_child(joystick_base)
 
-func _make_button(caption: String, size: Vector2, action: Callable) -> Button:
+    joystick_knob = Panel.new()
+    joystick_knob.name = "JoystickKnob"
+    joystick_knob.position = Vector2(48, 48)
+    joystick_knob.size = Vector2(54, 54)
+    joystick_knob.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    joystick_knob.add_theme_stylebox_override("panel", _panel_style(Color(0.28, 0.67, 1.0, 0.96), 27, Color(1.0, 1.0, 1.0, 0.95), 2))
+    joystick_base.add_child(joystick_knob)
+    joystick_base.gui_input.connect(_on_joystick_gui_input)
+
+    var hint := Label.new()
+    hint.text = "ДВИЖЕНИЕ"
+    hint.position = Vector2(39, -22)
+    hint.anchor_top = 1.0
+    hint.anchor_bottom = 1.0
+    hint.add_theme_font_size_override("font_size", 11)
+    hint.add_theme_color_override("font_color", Color(0.9, 0.95, 1.0, 0.9))
+    root.add_child(hint)
+
+    var action_button := _make_ui_button("ПРЫЖОК", _jump_player)
+    action_button.anchor_left = 1.0
+    action_button.anchor_right = 1.0
+    action_button.anchor_top = 1.0
+    action_button.anchor_bottom = 1.0
+    action_button.offset_left = -126
+    action_button.offset_right = -22
+    action_button.offset_top = -112
+    action_button.offset_bottom = -24
+    action_button.add_theme_font_size_override("font_size", 15)
+    root.add_child(action_button)
+
+func _panel_style(bg: Color, radius: int, border: Color, border_width: int = 1) -> StyleBoxFlat:
+    var style := StyleBoxFlat.new()
+    style.bg_color = bg
+    style.border_color = border
+    style.set_border_width_all(border_width)
+    style.set_corner_radius_all(radius)
+    style.content_margin_left = 8
+    style.content_margin_right = 8
+    style.content_margin_top = 5
+    style.content_margin_bottom = 5
+    return style
+
+func _make_ui_button(caption: String, action: Callable) -> Button:
     var button := Button.new()
     button.text = caption
-    button.custom_minimum_size = size
-    button.add_theme_font_size_override("font_size", 15)
+    button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    button.size_flags_vertical = Control.SIZE_EXPAND_FILL
+    button.add_theme_font_size_override("font_size", 13)
+    button.add_theme_color_override("font_color", Color.WHITE)
+    button.add_theme_stylebox_override("normal", _panel_style(Color(0.12, 0.31, 0.52, 0.92), 14, Color(0.5, 0.78, 1.0, 0.8)))
+    button.add_theme_stylebox_override("hover", _panel_style(Color(0.18, 0.43, 0.68, 0.98), 14, Color.WHITE))
+    button.add_theme_stylebox_override("pressed", _panel_style(Color(0.08, 0.22, 0.4, 1.0), 14, Color(0.65, 0.86, 1.0)))
     button.pressed.connect(action)
     return button
 
-func _make_hold_button(caption: String, axis: Vector2) -> Button:
-    var button := Button.new()
-    button.text = caption
-    button.custom_minimum_size = Vector2(54, 54)
-    button.add_theme_font_size_override("font_size", 20)
-    button.button_down.connect(_set_move_axis.bind(axis))
-    button.button_up.connect(_set_move_axis.bind(Vector2.ZERO))
-    return button
+func _on_joystick_gui_input(event: InputEvent) -> void:
+    if event is InputEventScreenTouch:
+        if event.pressed:
+            _update_joystick(event.position)
+        else:
+            _reset_joystick()
+    elif event is InputEventScreenDrag:
+        _update_joystick(event.position)
+    elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
+        if event.pressed:
+            _update_joystick(event.position)
+        else:
+            _reset_joystick()
+    elif event is InputEventMouseMotion and Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
+        _update_joystick(event.position)
 
-func _set_move_axis(axis: Vector2) -> void:
-    move_axis = axis
+func _update_joystick(local_position: Vector2) -> void:
+    if joystick_knob == null:
+        return
+    var center := Vector2(75, 75)
+    var offset := local_position - center
+    var radius := 42.0
+    if offset.length() > radius:
+        offset = offset.normalized() * radius
+    joystick_knob.position = center + offset - joystick_knob.size * 0.5
+    move_axis = Vector2(offset.x / radius, offset.y / radius)
+
+func _reset_joystick() -> void:
+    move_axis = Vector2.ZERO
+    if joystick_knob != null:
+        joystick_knob.position = Vector2(48, 48)
+
+func _jump_player() -> void:
+    if player != null and player.is_on_floor():
+        player.velocity.y = 5.2
 
 func _set_camera_mode(mode: String) -> void:
     camera_mode = mode
