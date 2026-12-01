@@ -2,6 +2,9 @@ appId: ru.znanie.next
 ---
 - launchApp:
     clearState: true
+- assertVisible: "Выбери программу татарского языка"
+- tapOn: "Татарский как родной • обучение преимущественно на русском"
+- assertNotVisible: "Выбери программу татарского языка"
 - tapOn: "☰"
 - tapOn: "Школьная программа"
 - assertVisible: "Школьная программа"
