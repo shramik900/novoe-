@@ -332,15 +332,11 @@ namespace Znayka.UnityWorld
             scaler.matchWidthOrHeight = 0.5f;
             canvasObject.AddComponent<GraphicRaycaster>();
 
-            RectTransform header = Panel(canvas.transform, "Header", new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(490f, 78f), new Vector2(18f, -18f), new Color(0.035f, 0.10f, 0.24f, 0.90f));
-            Button menuButton = Button(header, "☰", new Vector2(58f, 58f), new Vector2(0f, 0.5f), new Vector2(8f, 0f), () => ToggleMenu());
-            Text(header, "✦  ЗНАЙКА\nГОРОД ЗНАНИЙ", 23, TextAnchor.MiddleLeft, new Vector2(315f, 62f), new Vector2(76f, 0f), Color.white);
-
             RectTransform cameraPanel = Panel(canvas.transform, "CameraPanel", new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(230f, 64f), new Vector2(-248f, -20f), new Color(0.035f, 0.10f, 0.24f, 0.90f));
             Button map = Button(cameraPanel, "КАРТА", new Vector2(100f, 48f), new Vector2(0f, 0.5f), new Vector2(8f, 0f), () => cameraController.SetMode(true));
             Button view3d = Button(cameraPanel, "3D", new Vector2(100f, 48f), new Vector2(0f, 0.5f), new Vector2(118f, 0f), () => cameraController.SetMode(false));
 
-            destinationStatus = Text(canvas.transform, "Ты в центральном городе • выбери здание или планету", 20, TextAnchor.MiddleLeft, new Vector2(800f, 42f), new Vector2(20f, -112f), new Color(0.96f, 0.98f, 1f));
+            destinationStatus = Text(canvas.transform, "Ты в центральном городе • выбери здание или планету", 20, TextAnchor.MiddleLeft, new Vector2(800f, 42f), new Vector2(20f, -82f), new Color(0.96f, 0.98f, 1f));
             destinationStatus.rectTransform.anchorMin = new Vector2(0f, 1f);
             destinationStatus.rectTransform.anchorMax = new Vector2(0f, 1f);
             destinationStatus.rectTransform.pivot = new Vector2(0f, 1f);
@@ -552,6 +548,7 @@ namespace Znayka.UnityWorld
             text.color = Color.white;
             label.transform.LookAt(Camera.main.transform);
             label.transform.Rotate(0f, 180f, 0f);
+            label.AddComponent<ZnaykaBillboard>();
         }
 
         private RectTransform Panel(Transform parent, string name, Vector2 anchorMin, Vector2 anchorMax, Vector2 pivot, Vector2 size, Vector2 position, Color color)
