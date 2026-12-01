@@ -15,6 +15,7 @@ flows=(
   "interactive-worlds-smoke.yaml|ru.znanie.next"
   "curriculum-grade-smoke.yaml|ru.znanie.next"
   "grade-one-lesson-smoke.yaml|ru.znanie.next"
+  "olympiad-navigation-smoke.yaml|ru.znanie.next"
   "tatar-program-first-run-smoke.yaml|ru.znanie.next"
   "geometry-lab-smoke.yaml|ru.znanie.next"
   "bot-farmer-smoke.yaml|ru.znanie.next"
