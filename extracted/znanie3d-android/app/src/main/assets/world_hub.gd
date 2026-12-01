@@ -333,6 +333,12 @@ func _build_ui() -> void:
     touch_jump.passby_press = true
     touch_jump.position = get_viewport().get_visible_rect().size - Vector2(88, 88)
     layer.add_child(touch_jump)
+    var jump_label := Label.new()
+    jump_label.text = "ПРЫЖОК"
+    jump_label.position = get_viewport().get_visible_rect().size - Vector2(137, 34)
+    jump_label.add_theme_font_size_override("font_size", 12)
+    jump_label.add_theme_color_override("font_color", Color(1.0, 1.0, 1.0, 0.96))
+    root.add_child(jump_label)
     zone_button = _make_ui_button("ВОЙТИ", _enter_current_zone)
     zone_button.anchor_left = 0.5
     zone_button.anchor_right = 0.5
