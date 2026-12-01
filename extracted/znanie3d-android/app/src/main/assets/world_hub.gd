@@ -79,6 +79,9 @@ func _setup_input_actions() -> void:
         InputMap.action_add_event(action_name, event)
     if not InputMap.has_action("jump"):
         InputMap.add_action("jump")
+    var jump_key := InputEventKey.new()
+    jump_key.keycode = KEY_SPACE
+    InputMap.action_add_event("jump", jump_key)
 
 func _build_ground() -> void:
     var ground := MeshInstance3D.new()
