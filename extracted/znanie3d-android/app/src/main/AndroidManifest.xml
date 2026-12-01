@@ -51,21 +51,21 @@
             android:screenOrientation="unspecified" />
         <activity
             android:name=".EnvironmentOlympiadActivity"
-            android:exported="true"
+            android:exported="false"
             android:label="Знайка — Эверест"
-            android:screenOrientation="unspecified">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
-        </activity>
+            android:screenOrientation="unspecified" />
         <activity
             android:name=".World3DActivity"
             android:exported="true"
             android:launchMode="singleTask"
             android:label="Знайка — 3D-мир"
             android:screenOrientation="unspecified"
-            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout" />
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
         <activity
             android:name=".GameWorldActivity"
             android:exported="false"
