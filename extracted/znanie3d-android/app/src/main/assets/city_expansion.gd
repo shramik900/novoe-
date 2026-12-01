@@ -111,15 +111,15 @@ func _add_subject_building(id: String, title: String, at: Vector3, color: Color)
     collision.position = Vector3(0, 1.45, 0)
     building.add_child(collision)
 
-    var sign := Label3D.new()
-    sign.name = "BuildingSign"
-    sign.text = title
-    sign.position = Vector3(0, 4.05, 0)
-    sign.font_size = 27
-    sign.outline_size = 7
-    sign.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-    sign.modulate = Color(0.98, 0.99, 1.0)
-    building.add_child(sign)
+    var building_label := Label3D.new()
+    building_label.name = "BuildingSign"
+    building_label.text = title
+    building_label.position = Vector3(0, 4.05, 0)
+    building_label.font_size = 27
+    building_label.outline_size = 7
+    building_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+    building_label.modulate = Color(0.98, 0.99, 1.0)
+    building.add_child(building_label)
 
 func _build_central_plaza() -> void:
     var plaza := Node3D.new()
@@ -196,7 +196,6 @@ func _add_fountain_particles(parent: Node3D) -> void:
     parent.add_child(particles)
 
 func _build_crosswalks_and_road_markings() -> void:
-    var paint := _material(Color(0.96, 0.98, 1.0), 0.9)
     for side in [-1.0, 1.0]:
         for stripe_index in range(6):
             var offset := (float(stripe_index) - 2.5) * 0.42
