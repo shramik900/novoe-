@@ -27,6 +27,10 @@ appId: ru.znanie.next
     direction: DOWN
     timeout: 10000
 - assertVisible: "ПРАВИЛА ОФЛАЙН-ДОБЫЧИ"
+- scrollUntilVisible:
+    element: "Старт: 1 слот и 8 часов накопления."
+    direction: DOWN
+    timeout: 10000
 - assertVisible: "Старт: 1 слот и 8 часов накопления."
 - scrollUntilVisible:
     element: "Забрать добычу  ✓"
