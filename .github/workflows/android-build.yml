@@ -65,7 +65,6 @@ jobs:
           echo "ANDROID_I_WANT_MY_TCG=yes" >> "$GITHUB_ENV"
 
       - name: Run native Android smoke tests
-        if: github.ref != 'refs/heads/feature/znayka-unity-android-migration'
         uses: reactivecircus/android-emulator-runner@v2
         timeout-minutes: 45
         with:
@@ -88,28 +87,6 @@ jobs:
             timeout --signal=INT --kill-after=15s 120s adb install extracted/znanie3d-android/parent/build/outputs/apk/debug/parent-debug.apk
 
             bash .github/scripts/run-maestro-smoke.sh
-
-      - name: Run simple Everest app smoke test
-        if: github.ref == 'refs/heads/feature/znayka-unity-android-migration'
-        uses: reactivecircus/android-emulator-runner@v2
-        timeout-minutes: 12
-        with:
-          api-level: 29
-          target: google_apis
-          arch: x86_64
-          profile: pixel_2
-          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
-          emulator-boot-timeout: 300
-          disable-animations: true
-          script: |
-            set -euo pipefail
-            mkdir -p maestro-logs
-            adb install extracted/znanie3d-android/app/build/outputs/apk/debug/app-debug.apk
-            adb shell am force-stop ru.znanie.next
-            adb shell am start -n ru.znanie.next/.EnvironmentOlympiadActivity
-            sleep 5
-            adb shell dumpsys activity activities | grep -q 'EnvironmentOlympiadActivity'
-            echo 'Everest quiz activity launched successfully' | tee maestro-logs/everest-smoke.txt
 
       - name: Upload Maestro and Android diagnostics
         if: always()
