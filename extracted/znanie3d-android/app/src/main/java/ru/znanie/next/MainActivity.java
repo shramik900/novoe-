@@ -611,14 +611,17 @@ public class MainActivity extends Activity {
     }
 
     private void runNativeCards(String subject) {
-        if ("olympiadTraining".equals(current)) {
-            page.removeAllViews();
-            Button backToSubjects = action("←  Назад к предметам", PANEL2);
-            backToSubjects.setTextColor(TEXT);
-            page.addView(backToSubjects);
-            backToSubjects.setOnClickListener(v -> returnFromNativeCards());
-            space(page, 8);
-        }
+        // Rebuild the question page on every step. Without this, each next card
+        // was appended below the previous one and the ticket screen grew forever.
+        page.removeAllViews();
+        String backLabel = "olympiadTraining".equals(current)
+                ? "←  Назад к предметам олимпиады"
+                : "←  Назад к школьным предметам";
+        Button backToOrigin = action(backLabel, PANEL2);
+        backToOrigin.setTextColor(TEXT);
+        page.addView(backToOrigin);
+        backToOrigin.setOnClickListener(v -> returnFromNativeCards());
+        space(page, 8);
         java.util.ArrayList<NativeContent.Question> deck=new java.util.ArrayList<>();
         for(NativeContent.Question q:NativeContent.FGOS) if(subject==null || q.subject.equals(subject)) deck.add(q);
         if(deck.isEmpty()) {
