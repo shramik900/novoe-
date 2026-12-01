@@ -368,11 +368,49 @@ namespace Znayka.UnityWorld
                 return;
             }
             Canvas canvas = FindObjectOfType<Canvas>();
-            menuPanel = new GameObject("WorldMenuPanel");
+            menuPanel = new GameObject("WorldMenuPanel", typeof(RectTransform), typeof(Image));
             menuPanel.transform.SetParent(canvas.transform, false);
-            Panel(menuPanel.transform, "MenuBackground", new Vector2(0f, 0f), new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(350f, 690f), new Vector2(18f, -102f), new Color(0.035f, 0.09f, 0.19f, 0.96f));
             RectTransform listRoot = menuPanel.GetComponent<RectTransform>();
-            Text(listRoot, "РАЗДЕЛЫ ГОРОДА ЗНАНИЙ", 20, TextAnchor.MiddleLeft, new Vector2(300f, 46f), new Vector2(18f, -22f), Color.white);
+            listRoot.anchorMin = new Vector2(0f, 0f);
+            listRoot.anchorMax = new Vector2(0f, 1f);
+            listRoot.pivot = new Vector2(0f, 1f);
+            listRoot.sizeDelta = new Vector2(350f, -120f);
+            listRoot.anchoredPosition = new Vector2(18f, -102f);
+            menuPanel.GetComponent<Image>().color = new Color(0.035f, 0.09f, 0.19f, 0.97f);
+            Text(listRoot, "РАЗДЕЛЫ ГОРОДА ЗНАНИЙ", 20, TextAnchor.MiddleLeft, new Vector2(310f, 46f), new Vector2(18f, -28f), Color.white);
+
+            GameObject viewportObject = new GameObject("MenuViewport", typeof(RectTransform), typeof(Image), typeof(Mask), typeof(ScrollRect));
+            viewportObject.transform.SetParent(listRoot, false);
+            RectTransform viewport = viewportObject.GetComponent<RectTransform>();
+            viewport.anchorMin = Vector2.zero;
+            viewport.anchorMax = Vector2.one;
+            viewport.offsetMin = new Vector2(12f, 12f);
+            viewport.offsetMax = new Vector2(-12f, -82f);
+            viewportObject.GetComponent<Image>().color = new Color(1f, 1f, 1f, 0.015f);
+            viewportObject.GetComponent<Mask>().showMaskGraphic = false;
+
+            GameObject contentObject = new GameObject("MenuItems", typeof(RectTransform), typeof(VerticalLayoutGroup), typeof(ContentSizeFitter));
+            contentObject.transform.SetParent(viewport, false);
+            RectTransform content = contentObject.GetComponent<RectTransform>();
+            content.anchorMin = new Vector2(0f, 1f);
+            content.anchorMax = new Vector2(1f, 1f);
+            content.pivot = new Vector2(0.5f, 1f);
+            content.anchoredPosition = Vector2.zero;
+            content.sizeDelta = new Vector2(0f, 0f);
+            VerticalLayoutGroup layout = contentObject.GetComponent<VerticalLayoutGroup>();
+            layout.spacing = 6f;
+            layout.padding = new RectOffset(4, 4, 4, 4);
+            layout.childControlWidth = true;
+            layout.childControlHeight = true;
+            layout.childForceExpandWidth = true;
+            layout.childForceExpandHeight = false;
+            ContentSizeFitter fitter = contentObject.GetComponent<ContentSizeFitter>();
+            fitter.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+            ScrollRect scroll = viewportObject.GetComponent<ScrollRect>();
+            scroll.viewport = viewport;
+            scroll.content = content;
+            scroll.horizontal = false;
+            scroll.vertical = true;
             string[,] items = {
                 {"Главная","home"}, {"Школьные предметы","school"}, {"Обучающие карточки 3D","games"},
                 {"Бот-фармер","botFarmer"}, {"Физическая лаборатория","physicsLab"}, {"Химическая лаборатория","chemistryLab"},
@@ -384,12 +422,17 @@ namespace Znayka.UnityWorld
             for (int i = 0; i < items.GetLength(0); i++)
             {
                 string route = items[i, 1];
-                Button item = Button(listRoot, items[i, 0], new Vector2(300f, 43f), new Vector2(0f, 1f), new Vector2(18f, -78f - i * 47f), () =>
+                Button item = Button(content, items[i, 0], new Vector2(300f, 44f), new Vector2(0.5f, 1f), Vector2.zero, () =>
                 {
                     Destroy(menuPanel);
                     menuPanel = null;
                     ZnaykaRouteBridge.Open(route);
                 });
+                RectTransform itemRect = item.GetComponent<RectTransform>();
+                itemRect.anchorMin = new Vector2(0f, 1f);
+                itemRect.anchorMax = new Vector2(1f, 1f);
+                itemRect.pivot = new Vector2(0.5f, 1f);
+                itemRect.sizeDelta = new Vector2(0f, 44f);
                 item.GetComponentInChildren<Text>().alignment = TextAnchor.MiddleLeft;
                 item.GetComponentInChildren<Text>().fontSize = 17;
             }
