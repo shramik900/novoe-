@@ -125,6 +125,16 @@ func _build_central_plaza() -> void:
     var plaza := Node3D.new()
     plaza.name = "CentralPlazaDecor"
     add_child(plaza)
+    var fountain_body := StaticBody3D.new()
+    fountain_body.name = "FountainCollision"
+    var fountain_shape := CollisionShape3D.new()
+    var fountain_cylinder := CylinderShape3D.new()
+    fountain_cylinder.radius = 1.72
+    fountain_cylinder.height = 0.45
+    fountain_shape.shape = fountain_cylinder
+    fountain_shape.position.y = 0.22
+    fountain_body.add_child(fountain_shape)
+    plaza.add_child(fountain_body)
 
     var base := MeshInstance3D.new()
     var base_mesh := CylinderMesh.new()
@@ -272,7 +282,7 @@ func _build_mascots() -> void:
     _add_child_mascot(Vector3(5.8, 0.0, 4.8), Color(0.96, 0.48, 0.66), Color(0.34, 0.20, 0.12))
 
 func _add_robot(at: Vector3) -> void:
-    var robot := Node3D.new()
+    var robot := StaticBody3D.new()
     robot.name = "ZnaykaWhiteRobot"
     robot.position = at
     add_child(robot)
@@ -313,6 +323,13 @@ func _add_robot(at: Vector3) -> void:
     _box(robot, "RightArm", Vector3(0.22, 0.78, 0.24), Vector3(0.62, 1.08, 0), Color(0.88, 0.93, 1.0))
     _box(robot, "LeftFoot", Vector3(0.3, 0.18, 0.42), Vector3(-0.25, 0.08, 0.04), Color(0.28, 0.57, 0.82))
     _box(robot, "RightFoot", Vector3(0.3, 0.18, 0.42), Vector3(0.25, 0.08, 0.04), Color(0.28, 0.57, 0.82))
+    var robot_collision := CollisionShape3D.new()
+    var robot_shape := CapsuleShape3D.new()
+    robot_shape.radius = 0.48
+    robot_shape.height = 2.45
+    robot_collision.shape = robot_shape
+    robot_collision.position.y = 1.22
+    robot.add_child(robot_collision)
 
 func _on_npc_body_entered(body: Node3D, dialog: Label3D) -> void:
     if body is CharacterBody3D:
