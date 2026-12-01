@@ -845,7 +845,7 @@ public class MainActivity extends Activity {
         progressCard.addView(progressBar, new LinearLayout.LayoutParams(-1, dp(9)));
         space(progressCard, 7);
         progressCard.addView(label("Баллы: " + points + "   •   Пройдено уроков: " + completed, 11, MUTED, false));
-        page.addView(progressCard, new LinearLayout.LayoutParams(-1, -2));
+        // card() already attaches progressCard to page.
 
         space(page, 11);
         LinearLayout subjectsHeader = row();
