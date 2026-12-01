@@ -147,11 +147,36 @@ func _build_central_plaza() -> void:
 
     _cylinder(plaza, "FountainColumn", 0.24, 0.9, Vector3(0, 0.68, 0), Color(0.93, 0.96, 1.0))
     _sphere(plaza, "FountainTop", 0.32, Vector3(0, 1.18, 0), Color(0.43, 0.84, 1.0))
+    _add_fountain_particles(plaza)
 
     for angle_index in range(8):
         var angle := TAU * float(angle_index) / 8.0
         var flower_position := Vector3(cos(angle) * 2.25, 0.24, sin(angle) * 2.25)
         _sphere(plaza, "Flower_" + str(angle_index), 0.18, flower_position, [Color(1.0, 0.55, 0.62), Color(1.0, 0.82, 0.35), Color(0.65, 0.58, 0.96)][angle_index % 3])
+
+func _add_fountain_particles(parent: Node3D) -> void:
+    var particles := GPUParticles3D.new()
+    particles.name = "FountainWaterParticles"
+    particles.amount = 56
+    particles.lifetime = 1.1
+    particles.position = Vector3(0, 0.78, 0)
+    var process_material := ParticleProcessMaterial.new()
+    process_material.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_SPHERE
+    process_material.emission_sphere_radius = 0.18
+    process_material.direction = Vector3(0, 1, 0)
+    process_material.spread = 22.0
+    process_material.initial_velocity_min = 1.2
+    process_material.initial_velocity_max = 2.4
+    process_material.gravity = Vector3(0, -3.2, 0)
+    process_material.scale_min = 0.035
+    process_material.scale_max = 0.075
+    process_material.color = Color(0.48, 0.86, 1.0, 0.82)
+    particles.process_material = process_material
+    var droplet := SphereMesh.new()
+    droplet.radius = 0.055
+    droplet.height = 0.11
+    particles.draw_pass_1 = droplet
+    parent.add_child(particles)
 
 func _build_crosswalks_and_road_markings() -> void:
     var paint := _material(Color(0.96, 0.98, 1.0), 0.9)
@@ -190,25 +215,39 @@ func _build_street_furniture() -> void:
     _add_bench(Vector3(3.3, 0, 3.1), -0.5)
 
 func _add_tree(at: Vector3, index: int) -> void:
-    var tree := Node3D.new()
+    var tree := StaticBody3D.new()
     tree.name = "CityTree_" + str(index)
     tree.position = at
     add_child(tree)
     _cylinder(tree, "Trunk", 0.22, 1.5, Vector3(0, 0.75, 0), Color(0.42, 0.25, 0.14))
     _sphere(tree, "LeavesLower", 0.95, Vector3(0, 1.75, 0), Color(0.20, 0.57, 0.34))
     _sphere(tree, "LeavesUpper", 0.72, Vector3(0, 2.45, 0), Color(0.30, 0.70, 0.42))
+    var tree_collision := CollisionShape3D.new()
+    var tree_shape := CapsuleShape3D.new()
+    tree_shape.radius = 0.48
+    tree_shape.height = 3.0
+    tree_collision.shape = tree_shape
+    tree_collision.position.y = 1.5
+    tree.add_child(tree_collision)
 
 func _add_lamp(at: Vector3, index: int) -> void:
-    var lamp := Node3D.new()
+    var lamp := StaticBody3D.new()
     lamp.name = "StreetLamp_" + str(index)
     lamp.position = at
     add_child(lamp)
     _cylinder(lamp, "Pole", 0.075, 3.1, Vector3(0, 1.55, 0), Color(0.20, 0.27, 0.38))
     _cylinder(lamp, "Base", 0.22, 0.22, Vector3(0, 0.11, 0), Color(0.33, 0.40, 0.52))
     _sphere(lamp, "LampGlow", 0.25, Vector3(0, 3.18, 0), Color(1.0, 0.88, 0.56))
+    var lamp_collision := CollisionShape3D.new()
+    var lamp_shape := CylinderShape3D.new()
+    lamp_shape.radius = 0.16
+    lamp_shape.height = 3.2
+    lamp_collision.shape = lamp_shape
+    lamp_collision.position.y = 1.6
+    lamp.add_child(lamp_collision)
 
 func _add_bench(at: Vector3, rotation_y: float) -> void:
-    var bench := Node3D.new()
+    var bench := StaticBody3D.new()
     bench.name = "PlazaBench"
     bench.position = at
     bench.rotation.y = rotation_y
@@ -217,6 +256,12 @@ func _add_bench(at: Vector3, rotation_y: float) -> void:
     _box(bench, "Back", Vector3(1.5, 0.72, 0.14), Vector3(0, 1.0, -0.18), Color(0.66, 0.42, 0.24))
     for x in [-0.58, 0.58]:
         _box(bench, "Leg", Vector3(0.12, 0.62, 0.12), Vector3(x, 0.31, 0), Color(0.22, 0.28, 0.36))
+    var bench_collision := CollisionShape3D.new()
+    var bench_shape := BoxShape3D.new()
+    bench_shape.size = Vector3(1.55, 1.1, 0.52)
+    bench_collision.shape = bench_shape
+    bench_collision.position.y = 0.58
+    bench.add_child(bench_collision)
 
 func _build_mascots() -> void:
     _add_robot(Vector3(4.5, 0.0, 1.8))
@@ -235,10 +280,44 @@ func _add_robot(at: Vector3) -> void:
     _sphere(robot, "RightEye", 0.075, Vector3(0.18, 2.0, 0.405), Color(0.34, 0.88, 1.0))
     _cylinder(robot, "Antenna", 0.045, 0.34, Vector3(0, 2.5, 0), Color(0.78, 0.86, 0.96))
     _sphere(robot, "AntennaLight", 0.12, Vector3(0, 2.72, 0), Color(0.34, 0.88, 1.0))
+    var dialog := Label3D.new()
+    dialog.name = "NpcDialog"
+    dialog.text = "Привет! Добро пожаловать в Знайку!"
+    dialog.position = Vector3(0, 3.35, 0)
+    dialog.font_size = 24
+    dialog.outline_size = 6
+    dialog.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+    dialog.visible = false
+    robot.add_child(dialog)
+    var talk_zone := Area3D.new()
+    talk_zone.name = "TalkZone"
+    talk_zone.collision_layer = 0
+    talk_zone.collision_mask = 1
+    var talk_shape := CollisionShape3D.new()
+    var talk_sphere := SphereShape3D.new()
+    talk_sphere.radius = 2.7
+    talk_shape.shape = talk_sphere
+    talk_shape.position.y = 1.0
+    talk_zone.add_child(talk_shape)
+    talk_zone.body_entered.connect(_on_npc_body_entered.bind(dialog))
+    talk_zone.body_exited.connect(_on_npc_body_exited.bind(dialog))
+    robot.add_child(talk_zone)
+    var bob := robot.create_tween()
+    bob.set_loops()
+    bob.tween_property(robot, "position:y", at.y + 0.10, 1.1).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+    bob.tween_property(robot, "position:y", at.y, 1.1).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
     _box(robot, "LeftArm", Vector3(0.22, 0.78, 0.24), Vector3(-0.62, 1.08, 0), Color(0.88, 0.93, 1.0))
     _box(robot, "RightArm", Vector3(0.22, 0.78, 0.24), Vector3(0.62, 1.08, 0), Color(0.88, 0.93, 1.0))
     _box(robot, "LeftFoot", Vector3(0.3, 0.18, 0.42), Vector3(-0.25, 0.08, 0.04), Color(0.28, 0.57, 0.82))
     _box(robot, "RightFoot", Vector3(0.3, 0.18, 0.42), Vector3(0.25, 0.08, 0.04), Color(0.28, 0.57, 0.82))
+
+func _on_npc_body_entered(body: Node3D, dialog: Label3D) -> void:
+    if body is CharacterBody3D:
+        dialog.visible = true
+
+func _on_npc_body_exited(body: Node3D, dialog: Label3D) -> void:
+    if body is CharacterBody3D:
+        dialog.visible = false
 
 func _add_child_mascot(at: Vector3, shirt_color: Color, hair_color: Color) -> void:
     var child := Node3D.new()
