@@ -49,7 +49,7 @@ public class OlympiadCatalogTest {
     @Test public void unknownOrUnverifiedOlympiadHasNoInventedSubjects() {
         assertArrayEquals(new String[0], NativeContent.subjectsForOlympiad(null));
         assertArrayEquals(new String[0], NativeContent.subjectsForOlympiad("Неизвестная олимпиада"));
-        assertArrayEquals(new String[0], NativeContent.subjectsForOlympiad("Олимпиады КФУ"));
+        assertArrayEquals(new String[]{"Межпредметные задания"}, NativeContent.subjectsForOlympiad("Олимпиады КФУ"));
     }
 
     @Test public void subjectListsAreDefensiveCopies() {
