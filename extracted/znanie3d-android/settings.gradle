@@ -8,5 +8,5 @@ dependencyResolutionManagement {
         mavenCentral()
     }
 }
-rootProject.name = "Znanie3D"
+rootProject.name = "Znayka"
 include(":app", ":parent")
