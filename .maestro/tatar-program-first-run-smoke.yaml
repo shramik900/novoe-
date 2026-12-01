@@ -5,10 +5,10 @@ appId: ru.znanie.next
 - assertNotVisible: "Выбери программу татарского языка"
 # The Tatar learning-language selector is inside Settings/Profile, not on first launch.
 - tapOn: "☰"
-- swipe:
-    start: 15%, 85%
-    end: 15%, 25%
-    duration: 650
+- scrollUntilVisible:
+    element: "Профиль и настройки"
+    direction: DOWN
+    timeout: 15000
 - assertVisible: "Профиль и настройки"
 - tapOn: "Профиль и настройки"
 - assertVisible: "Настройки и профиль"
@@ -45,6 +45,10 @@ appId: ru.znanie.next
 - tapOn: "Темаларны ачарга: Татар теле • тулысынча татарча укыту"
 - assertVisible: "Авазлар һәм хәрефләр"
 - tapOn: "Авазлар һәм хәрефләр"
+- scrollUntilVisible:
+    element: "ДӘРЕСНЕҢ МАКСАТЫ"
+    direction: DOWN
+    timeout: 10000
 - assertVisible: "ДӘРЕСНЕҢ МАКСАТЫ"
 - scrollUntilVisible:
     element: "АҢЛАТМА"

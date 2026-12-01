@@ -44,6 +44,6 @@ appId: ru.znanie.next
 - assertVisible: "Класс 11 • темы и уроки только этого класса"
 - back
 - tapOn: "☰"
-- tapOn: "Школьная программа"
+- tapOn: "Школьные предметы"
 - assertVisible: "Класс 11 • темы и уроки только этого класса"
 - back

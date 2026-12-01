@@ -10,7 +10,11 @@ appId: ru.znanie.next
 - tapOn: "Олимпиады"
 - assertVisible: "Олимпиады и конкурсы"
 - assertVisible: "Эверест"
-- tapOn: "Выбрать предмет"
+- scrollUntilVisible:
+    element: "Выбрать предмет  →"
+    direction: DOWN
+    timeout: 10000
+- tapOn: "Выбрать предмет  →"
 - assertVisible: "Эверест • предметы"
 - tapOn: "Математика"
 - assertVisible: "⚖  Алгебраические весы"

@@ -6,7 +6,11 @@ appId: ru.znanie.next
 - tapOn: "Школьные предметы"
 - assertVisible: "Класс 1 • темы и уроки только этого класса"
 - assertVisible: "Математика"
-- tapOn: "Открыть темы"
+- scrollUntilVisible:
+    element: "Открыть темы: Математика"
+    direction: DOWN
+    timeout: 10000
+- tapOn: "Открыть темы: Математика"
 - assertVisible: "Отрезок, луч, многоугольник и величины"
 - tapOn: "Отрезок, луч, многоугольник и величины"
 - assertVisible: "ОБЪЯСНЕНИЕ"

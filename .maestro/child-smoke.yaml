@@ -18,6 +18,10 @@ appId: ru.znanie.next
 - tapOn: "Открыть темы: Татарский язык • объяснения на русском"
 - assertVisible: "Әлифба: авазлар һәм хәрефләр"
 - tapOn: "Әлифба: авазлар һәм хәрефләр"
+- scrollUntilVisible:
+    element: "ОБЪЯСНЕНИЕ"
+    direction: DOWN
+    timeout: 10000
 - assertVisible: "ОБЪЯСНЕНИЕ"
 - assertVisible: "Прослушать объяснение"
 - scrollUntilVisible:
