@@ -322,17 +322,17 @@ func _build_ui() -> void:
     hint.add_theme_color_override("font_color", Color(0.9, 0.95, 1.0, 0.9))
     root.add_child(hint)
 
-    var action_button := _make_ui_button("ПРЫЖОК", _jump_player)
-    action_button.anchor_left = 1.0
-    action_button.anchor_right = 1.0
-    action_button.anchor_top = 1.0
-    action_button.anchor_bottom = 1.0
-    action_button.offset_left = -126
-    action_button.offset_right = -22
-    action_button.offset_top = -112
-    action_button.offset_bottom = -24
-    action_button.add_theme_font_size_override("font_size", 15)
-    root.add_child(action_button)
+    var touch_jump := TouchScreenButton.new()
+    touch_jump.name = "MobileJumpButton"
+    touch_jump.action = "jump"
+    touch_jump.texture_normal = _make_jump_texture(Color(0.12, 0.48, 0.82, 0.86))
+    touch_jump.texture_pressed = _make_jump_texture(Color(0.24, 0.68, 1.0, 0.98))
+    var jump_shape := CircleShape2D.new()
+    jump_shape.radius = 48.0
+    touch_jump.shape = jump_shape
+    touch_jump.passby_press = true
+    touch_jump.position = get_viewport().get_visible_rect().size - Vector2(88, 88)
+    layer.add_child(touch_jump)
     zone_button = _make_ui_button("ВОЙТИ", _enter_current_zone)
     zone_button.anchor_left = 0.5
     zone_button.anchor_right = 0.5
@@ -366,6 +366,17 @@ func _enter_current_zone() -> void:
         selected_destination = current_zone
         _update_destination_label()
         _save_state()
+
+func _make_jump_texture(color: Color) -> Texture2D:
+    var image := Image.create(112, 112, false, Image.FORMAT_RGBA8)
+    image.fill(Color(0, 0, 0, 0))
+    for y in range(112):
+        for x in range(112):
+            var distance := Vector2(x - 56, y - 56).length()
+            if distance <= 52.0:
+                var edge := clamp((52.0 - distance) / 4.0, 0.0, 1.0)
+                image.set_pixel(x, y, Color(color.r, color.g, color.b, color.a * edge))
+    return ImageTexture.create_from_image(image)
 
 func _panel_style(bg: Color, radius: int, border: Color, border_width: int = 1) -> StyleBoxFlat:
     var style := StyleBoxFlat.new()
