@@ -383,7 +383,7 @@ func _make_jump_texture(color: Color) -> Texture2D:
         for x in range(112):
             var distance := Vector2(x - 56, y - 56).length()
             if distance <= 52.0:
-                var edge := clamp((52.0 - distance) / 4.0, 0.0, 1.0)
+                var edge: float = clampf((52.0 - distance) / 4.0, 0.0, 1.0)
                 image.set_pixel(x, y, Color(color.r, color.g, color.b, color.a * edge))
     return ImageTexture.create_from_image(image)
 
