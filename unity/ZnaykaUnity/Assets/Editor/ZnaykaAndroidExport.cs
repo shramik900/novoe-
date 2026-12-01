@@ -2,8 +2,10 @@ using System;
 using System.IO;
 using UnityEditor;
 using UnityEditor.SceneManagement;
+using UnityEditor.Build.Reporting;
 using UnityEngine;
 using UnityEngine.Rendering;
+using Znayka.UnityWorld;
 
 namespace Znayka.UnityWorld.Editor
 {
@@ -49,7 +51,7 @@ namespace Znayka.UnityWorld.Editor
                 options = BuildOptions.AcceptExternalModificationsToPlayer | BuildOptions.StrictMode
             };
             BuildReport report = BuildPipeline.BuildPlayer(options);
-            if (report.summary.result != UnityEditor.Build.Reporting.BuildResult.Succeeded)
+            if (report.summary.result != BuildResult.Succeeded)
                 throw new Exception("Unity Android library export failed: " + report.summary.result);
             Debug.Log("Znayka Unity Android library exported to " + output);
         }

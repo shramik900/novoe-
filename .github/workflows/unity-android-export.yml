@@ -1,0 +1,83 @@
+name: Unity Android library export
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: znayka-unity-android-export
+  cancel-in-progress: false
+
+jobs:
+  export:
+    name: Export Unity as Android library and build Znayka APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Check Unity license secret
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+        run: |
+          if [ -z "$UNITY_LICENSE" ]; then
+            echo "::error::Add the repository secret UNITY_LICENSE with the activated Unity .ulf license file contents."
+            exit 1
+          fi
+
+      - name: Export Unity Android library
+        uses: game-ci/unity-builder@v4
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_ANDROID_EXPORT_PATH: ${{ github.workspace }}/unity-export
+        with:
+          projectPath: unity/ZnaykaUnity
+          unityVersion: 2022.3.62f1
+          targetPlatform: Android
+          buildMethod: Znayka.UnityWorld.Editor.ZnaykaAndroidExport.ExportAndroidLibrary
+          customParameters: -quit
+
+      - name: Integrate Unity library into native Android app
+        run: |
+          python3 tools/ci/prepare-unity-android-integration.py
+          test -d extracted/znanie3d-android/unityLibrary
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Gradle 8.9
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Run existing native unit tests and build both apps
+        run: |
+          gradle --no-daemon -p extracted/znanie3d-android :app:testDebugUnitTest :parent:testDebugUnitTest
+          gradle --no-daemon -p extracted/znanie3d-android :app:assembleDebug :parent:assembleDebug -PznaykaGatewayUrl='https://znayka-cloud-gateway.shramik90067.workers.dev'
+
+      - name: Run Android lint
+        run: gradle --no-daemon -p extracted/znanie3d-android :app:lintDebug :parent:lintDebug -PznaykaGatewayUrl='https://znayka-cloud-gateway.shramik90067.workers.dev'
+
+      - name: Upload Unity-integrated APKs
+        uses: actions/upload-artifact@v4
+        with:
+          name: znayka-unity-android-apks
+          path: |
+            extracted/znanie3d-android/app/build/outputs/apk/debug/app-debug.apk
+            extracted/znanie3d-android/parent/build/outputs/apk/debug/parent-debug.apk
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Upload Unity Android library export
+        uses: actions/upload-artifact@v4
+        with:
+          name: znayka-unity-library-export
+          path: unity-export/**
+          if-no-files-found: error
+          retention-days: 14
