@@ -1,10 +1,18 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=5 format=3]
 
 [ext_resource type="Script" path="res://world_hub.gd" id="1_world"]
 [ext_resource type="Script" path="res://city_expansion.gd" id="2_city"]
+[ext_resource type="Script" path="res://player.gd" id="3_player"]
+[ext_resource type="Script" path="res://camera.gd" id="4_camera"]
 
 [node name="ZnaykaWorld" type="Node3D"]
 script = ExtResource("1_world")
+
+[node name="Player" type="CharacterBody3D" parent="."]
+script = ExtResource("3_player")
+
+[node name="CameraRig" type="Node3D" parent="."]
+script = ExtResource("4_camera")
 
 [node name="CityExpansion" type="Node3D" parent="."]
 script = ExtResource("2_city")
