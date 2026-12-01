@@ -25,7 +25,7 @@ settings = ANDROID / "settings.gradle"
 text = settings.read_text()
 text = text.replace('include(":app", ":parent")', 'include(":app", ":parent", ":unityLibrary")')
 text = text.replace("RepositoriesMode.FAIL_ON_PROJECT_REPOS", "RepositoriesMode.PREFER_SETTINGS")
-text = text.replace("        mavenCentral()\\n", "        mavenCentral()\\n        flatDir { dirs(\\"$rootDir/unityLibrary/libs\\") }\\n")
+text = text.replace("        mavenCentral()", "        mavenCentral()\n        flatDir { dirs(\"$rootDir/unityLibrary/libs\") }")
 settings.write_text(text)
 
 app_gradle = ANDROID / "app/build.gradle"
@@ -43,6 +43,7 @@ text = activity.read_text()
 text = text.replace("import androidx.activity.OnBackPressedCallback;\n", "")
 text = text.replace("import org.godotengine.godot.GodotActivity;", "import com.unity3d.player.UnityPlayerActivity;")
 text = text.replace("extends GodotActivity", "extends UnityPlayerActivity")
+text = text.replace("        super.onCreate(savedInstanceState);\n        installWorldNavigation();", "        super.onCreate(savedInstanceState);\n        CloudSyncClient.ensureRegistered(this, \"student\");\n        installWorldNavigation();")
 pattern = r"\s*getOnBackPressedDispatcher\(\)\.addCallback\(this, new OnBackPressedCallback\(true\) \{.*?\n\s*\}\);"
 text, count = re.subn(pattern, "", text, count=1, flags=re.S)
 if count != 1:
@@ -66,7 +67,7 @@ text = manifest.read_text()
 text = text.replace('android:supportsRtl="true">', 'android:supportsRtl="true"\n        android:hardwareAccelerated="true">')
 text = text.replace('android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout"', 'android:configChanges="mcc|mnc|locale|touchscreen|keyboard|keyboardHidden|navigation|orientation|screenLayout|uiMode|screenSize|smallestScreenSize|fontScale|layoutDirection|density"')
 text = text.replace('android:name=".World3DActivity"','android:name=".World3DActivity"')
-text = text.replace('android:configChanges="mcc|mnc|locale|touchscreen|keyboard|keyboardHidden|navigation|orientation|screenLayout|uiMode|screenSize|smallestScreenSize|fontScale|layoutDirection|density">', 'android:configChanges="mcc|mnc|locale|touchscreen|keyboard|keyboardHidden|navigation|orientation|screenLayout|uiMode|screenSize|smallestScreenSize|fontScale|layoutDirection|density">\\n            <meta-data android:name="unityplayer.UnityActivity" android:value="true" />')
+text = text.replace('android:configChanges="mcc|mnc|locale|touchscreen|keyboard|keyboardHidden|navigation|orientation|screenLayout|uiMode|screenSize|smallestScreenSize|fontScale|layoutDirection|density">', 'android:configChanges="mcc|mnc|locale|touchscreen|keyboard|keyboardHidden|navigation|orientation|screenLayout|uiMode|screenSize|smallestScreenSize|fontScale|layoutDirection|density">\n            <meta-data android:name="unityplayer.UnityActivity" android:value="true" />')
 manifest.write_text(text)
 
 print("Unity library copied and World3DActivity switched to UnityPlayerActivity.")
