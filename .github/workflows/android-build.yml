@@ -5,7 +5,7 @@ on:
   # Landscape Maestro coverage uses the supported LANDSCAPE_LEFT orientation enum.
   # Do not add pull_request here: it duplicates the same commit's push run.
   push:
-    branches: [main, qa/znayka-full-audit-final, feature/znayka-full-3d-redesign, feature/znayka-premium-redesign, feature/znayka-native-premium, feature/znayka-cloud-gateway, feature/znayka-module-port, feature/znayka-free-cloudflare-gateway, feature/znayka-school-subjects-olympiads-flow, feature/znayka-split-parent-app]
+    branches: [main, qa/znayka-full-audit-final, feature/znayka-full-3d-redesign, feature/znayka-premium-redesign, feature/znayka-native-premium, feature/znayka-cloud-gateway, feature/znayka-module-port, feature/znayka-free-cloudflare-gateway, feature/znayka-school-subjects-olympiads-flow, feature/znayka-split-parent-app, feature/znayka-unity-android-migration]
   workflow_dispatch:
   schedule:
     # Weekly full Android build, unit tests, lint and emulator smoke tests.
