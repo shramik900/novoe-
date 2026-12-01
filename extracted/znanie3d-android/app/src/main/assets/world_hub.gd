@@ -269,7 +269,7 @@ func _set_camera_mode(mode: String) -> void:
         return
     if mode == "isometric":
         camera.projection = Camera3D.PROJECTION_ORTHOGONAL
-        camera.size = 32
+        camera.size = 40
         camera.position = Vector3(17, 20, 17)
         camera.look_at(Vector3.ZERO, Vector3.UP)
     else:
