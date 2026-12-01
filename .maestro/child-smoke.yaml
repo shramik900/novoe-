@@ -12,6 +12,11 @@ appId: ru.znanie.next
 - tapOn: "Школьные предметы"
 - assertVisible: "Школьные предметы · подборка"
 - tapOn: "Профиль"
+- scrollUntilVisible:
+    element:
+      text: "СВЯЗЬ С РОДИТЕЛЕМ"
+    direction: DOWN
+    timeout: 10000
 - assertVisible: "СВЯЗЬ С РОДИТЕЛЕМ"
 - assertVisible: "Создать код привязки"
 - tapOn: "☰"
