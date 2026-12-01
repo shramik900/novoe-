@@ -205,6 +205,17 @@ public class MainActivity extends Activity {
             startActivity(new Intent(this, BotFarmerActivity.class));
             return;
         }
+        // These entries are dedicated Android activities, not dashboard sub-pages.
+        // Launch them directly so the side-menu actions never fall through to
+        // the generic "Раздел пока недоступен" screen.
+        if ("familyChat".equals(screen)) {
+            startActivity(new Intent(this, FamilyChatActivity.class));
+            return;
+        }
+        if ("physicsLab".equals(screen)) {
+            startActivity(new Intent(this, PhysicsLabActivity.class));
+            return;
+        }
         if ("programs".equals(screen)) {
             startActivity(new Intent(this, SchoolProgramActivity.class));
             return;
