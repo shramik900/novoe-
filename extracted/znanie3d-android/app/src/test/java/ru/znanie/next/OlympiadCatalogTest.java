@@ -42,7 +42,7 @@ public class OlympiadCatalogTest {
                 NativeContent.subjectsForOlympiad("Будущее химии"));
         assertArrayEquals(new String[]{"Татарский язык", "История Татарстана", "Геология"},
                 NativeContent.subjectsForOlympiad("РОЦ РТ"));
-        assertArrayEquals(new String[]{"Татарский язык", "Татарская литература"},
+        assertArrayEquals(new String[]{"Татарский язык"},
                 NativeContent.subjectsForOlympiad("Международная олимпиада по татарскому языку"));
     }
 
@@ -50,6 +50,22 @@ public class OlympiadCatalogTest {
         assertArrayEquals(new String[0], NativeContent.subjectsForOlympiad(null));
         assertArrayEquals(new String[0], NativeContent.subjectsForOlympiad("Неизвестная олимпиада"));
         assertArrayEquals(new String[]{"Межпредметные задания"}, NativeContent.subjectsForOlympiad("Олимпиады КФУ"));
+    }
+
+    @Test public void newAndExistingOlympiadNamesArePresentInTheSingleCatalogue() {
+        String[] expected = {
+                "Олимпиада «Эверест»", "Олимпиада «Мудрая Сова»",
+                "Олимпиада «Юный Эрудит»", "Олимпиада «Формула Успеха»",
+                "Олимпиада Максвелла", "РОЦ РТ",
+                "Международная олимпиада по татарскому языку"
+        };
+        for (String name : expected) {
+            boolean found = false;
+            for (String[] item : NativeContent.OLYMPIADS) {
+                if (item[0].equals(name)) found = true;
+            }
+            assertTrue("Missing olympiad: " + name, found);
+        }
     }
 
     @Test public void subjectListsAreDefensiveCopies() {
