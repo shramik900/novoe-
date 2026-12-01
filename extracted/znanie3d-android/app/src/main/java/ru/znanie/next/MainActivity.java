@@ -1556,6 +1556,11 @@ public class MainActivity extends Activity {
     }
 
     private void olympiadSubjects() {
+        Button backToOlympiads = action("←  Назад к олимпиадам", PANEL2);
+        backToOlympiads.setTextColor(TEXT);
+        page.addView(backToOlympiads);
+        backToOlympiads.setOnClickListener(v -> onBackPressed());
+        space(page, 8);
         String olympiad = selectedOlympiad == null ? "" : selectedOlympiad;
         heading(olympiad, "Предметы именно этой олимпиады. Выбери предмет, чтобы открыть задания.");
         String[] subjects = NativeContent.subjectsForOlympiad(olympiad);
@@ -1567,7 +1572,7 @@ public class MainActivity extends Activity {
             Button back = action("←  К списку олимпиад", PANEL2);
             back.setTextColor(TEXT);
             empty.addView(back);
-            back.setOnClickListener(v -> render("olympiads"));
+            back.setOnClickListener(v -> onBackPressed());
             return;
         }
 
