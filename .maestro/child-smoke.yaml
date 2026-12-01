@@ -28,6 +28,10 @@ appId: ru.znanie.next
     direction: DOWN
     timeout: 15000
 - assertVisible: "СВЯЗЬ С РОДИТЕЛЕМ"
+- scrollUntilVisible:
+    element: "Создать код привязки"
+    direction: DOWN
+    timeout: 10000
 - assertVisible: "Создать код привязки"
 - tapOn: "☰"
 - scrollUntilVisible:
