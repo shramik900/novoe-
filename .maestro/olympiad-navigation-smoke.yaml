@@ -1,0 +1,33 @@
+appId: ru.znanie.next
+---
+- launchApp:
+    clearState: true
+- tapOn: "☰"
+- tapOn: "Олимпиады"
+- assertVisible: "Олимпиады"
+- assertVisible: "Олимпиада «Эверест»"
+- tapOn: "Участвовать  →"
+- assertVisible: "Предметы именно этой олимпиады"
+- assertVisible: "Математика"
+- assertVisible: "Татарский язык"
+- scrollUntilVisible:
+    element: "Математика"
+    direction: DOWN
+    timeout: 10000
+- tapOn: "Открыть задания  →"
+- assertVisible: "Билет 1 из 1"
+- assertVisible: "Улитка поднимается на 3 м за день"
+- tapOn: "←  Назад к предметам олимпиады"
+- assertVisible: "Предметы именно этой олимпиады"
+- scrollUntilVisible:
+    element: "Татарская литература"
+    direction: DOWN
+    timeout: 10000
+- tapOn: "Открыть задания  →"
+- assertVisible: "Материалы готовятся"
+- assertVisible: "Здесь пока нет заданий"
+- tapOn: "Вернуться в раздел"
+- assertVisible: "Предметы именно этой олимпиады"
+- tapOn: "←  Назад к олимпиадам"
+- assertVisible: "Олимпиады"
+- assertVisible: "Олимпиада «Эверест»"
