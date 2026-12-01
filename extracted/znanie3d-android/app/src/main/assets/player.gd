@@ -53,8 +53,6 @@ func _build_articulated_avatar() -> void:
     _visual.name = "AvatarRig"
     add_child(_visual)
 
-    # Skeleton root and named bones form the character rig; visible low-poly parts
-    # are attached as articulated pieces so the prototype works without external assets.
     var skeleton := Skeleton3D.new()
     skeleton.name = "Skeleton3D"
     _visual.add_child(skeleton)
@@ -67,6 +65,13 @@ func _build_articulated_avatar() -> void:
     skeleton.set_bone_parent(4, 1)
     skeleton.set_bone_parent(5, 0)
     skeleton.set_bone_parent(6, 0)
+    skeleton.set_bone_rest(0, Transform3D(Basis.IDENTITY, Vector3.ZERO))
+    skeleton.set_bone_rest(1, Transform3D(Basis.IDENTITY, Vector3(0, 1.02, 0)))
+    skeleton.set_bone_rest(2, Transform3D(Basis.IDENTITY, Vector3(0, 0.60, 0)))
+    skeleton.set_bone_rest(3, Transform3D(Basis.IDENTITY, Vector3(-0.39, 0.02, 0)))
+    skeleton.set_bone_rest(4, Transform3D(Basis.IDENTITY, Vector3(0.39, 0.02, 0)))
+    skeleton.set_bone_rest(5, Transform3D(Basis.IDENTITY, Vector3(-0.17, 0.39, 0)))
+    skeleton.set_bone_rest(6, Transform3D(Basis.IDENTITY, Vector3(0.17, 0.39, 0)))
 
     var torso_mesh := CapsuleMesh.new()
     torso_mesh.radius = 0.32
@@ -76,37 +81,48 @@ func _build_articulated_avatar() -> void:
     var head_mesh := SphereMesh.new()
     head_mesh.radius = 0.27
     head_mesh.height = 0.54
-    _part(_visual, "Head", head_mesh, Vector3(0, 1.62, 0), Color(0.96, 0.73, 0.57))
+    _bone_part(skeleton, "Head", "HeadMesh", head_mesh, Vector3.ZERO, Color(0.96, 0.73, 0.57))
 
     var hair_mesh := SphereMesh.new()
     hair_mesh.radius = 0.28
     hair_mesh.height = 0.26
-    _part(_visual, "Hair", hair_mesh, Vector3(0, 1.79, -0.035), Color(0.18, 0.12, 0.09))
+    _bone_part(skeleton, "Head", "Hair", hair_mesh, Vector3(0, 0.17, -0.035), Color(0.18, 0.12, 0.09))
 
     var eye_mesh := SphereMesh.new()
     eye_mesh.radius = 0.035
     eye_mesh.height = 0.07
-    _part(_visual, "EyeL", eye_mesh, Vector3(-0.095, 1.65, 0.235), Color(0.04, 0.06, 0.1))
-    _part(_visual, "EyeR", eye_mesh, Vector3(0.095, 1.65, 0.235), Color(0.04, 0.06, 0.1))
+    _bone_part(skeleton, "Head", "EyeL", eye_mesh, Vector3(-0.095, 0.03, 0.235), Color(0.04, 0.06, 0.1))
+    _bone_part(skeleton, "Head", "EyeR", eye_mesh, Vector3(0.095, 0.03, 0.235), Color(0.04, 0.06, 0.1))
 
     var arm_mesh := CapsuleMesh.new()
     arm_mesh.radius = 0.105
     arm_mesh.height = 0.58
-    var left_arm := _part(_visual, "LeftArm", arm_mesh, Vector3(-0.39, 1.04, 0), Color(0.96, 0.73, 0.57))
-    left_arm.rotation.z = deg_to_rad(-12)
-    var right_arm := _part(_visual, "RightArm", arm_mesh, Vector3(0.39, 1.04, 0), Color(0.96, 0.73, 0.57))
-    right_arm.rotation.z = deg_to_rad(12)
+    _bone_part(skeleton, "LeftArm", "LeftArmMesh", arm_mesh, Vector3(0, -0.29, 0), Color(0.96, 0.73, 0.57))
+    _bone_part(skeleton, "RightArm", "RightArmMesh", arm_mesh, Vector3(0, -0.29, 0), Color(0.96, 0.73, 0.57))
 
     var leg_mesh := CapsuleMesh.new()
     leg_mesh.radius = 0.13
     leg_mesh.height = 0.62
-    _part(_visual, "LeftLeg", leg_mesh, Vector3(-0.17, 0.39, 0), Color(0.12, 0.18, 0.34))
-    _part(_visual, "RightLeg", leg_mesh, Vector3(0.17, 0.39, 0), Color(0.12, 0.18, 0.34))
+    _bone_part(skeleton, "LeftLeg", "LeftLegMesh", leg_mesh, Vector3(0, -0.29, 0), Color(0.12, 0.18, 0.34))
+    _bone_part(skeleton, "RightLeg", "RightLegMesh", leg_mesh, Vector3(0, -0.29, 0), Color(0.12, 0.18, 0.34))
 
     var shoe_mesh := BoxMesh.new()
     shoe_mesh.size = Vector3(0.27, 0.13, 0.4)
-    _part(_visual, "LeftShoe", shoe_mesh, Vector3(-0.17, 0.09, 0.08), Color(0.96, 0.97, 1.0))
-    _part(_visual, "RightShoe", shoe_mesh, Vector3(0.17, 0.09, 0.08), Color(0.96, 0.97, 1.0))
+    _bone_part(skeleton, "LeftLeg", "LeftShoe", shoe_mesh, Vector3(0, -0.57, 0.08), Color(0.96, 0.97, 1.0))
+    _bone_part(skeleton, "RightLeg", "RightShoe", shoe_mesh, Vector3(0, -0.57, 0.08), Color(0.96, 0.97, 1.0))
+
+func _bone_part(skeleton: Skeleton3D, bone: String, part_name: String, mesh: PrimitiveMesh, offset: Vector3, color: Color) -> MeshInstance3D:
+    var attachment := BoneAttachment3D.new()
+    attachment.name = part_name + "Attachment"
+    attachment.bone_name = bone
+    skeleton.add_child(attachment)
+    var instance := MeshInstance3D.new()
+    instance.name = part_name
+    instance.mesh = mesh
+    instance.position = offset
+    instance.material_override = _mat(color)
+    attachment.add_child(instance)
+    return instance
 
 func _build_animation_graph() -> void:
     var animation_player := AnimationPlayer.new()
@@ -144,11 +160,18 @@ func _make_cycle_animation(amount: float) -> Animation:
     var anim := Animation.new()
     anim.length = 0.8
     anim.loop_mode = Animation.LOOP_LINEAR
-    _add_rotation_track(anim, "AvatarRig/LeftArm", Vector3(deg_to_rad(-18) * amount, 0, 0), Vector3(deg_to_rad(18) * amount, 0, 0))
-    _add_rotation_track(anim, "AvatarRig/RightArm", Vector3(deg_to_rad(18) * amount, 0, 0), Vector3(deg_to_rad(-18) * amount, 0, 0))
-    _add_rotation_track(anim, "AvatarRig/LeftLeg", Vector3(deg_to_rad(22) * amount, 0, 0), Vector3(deg_to_rad(-22) * amount, 0, 0))
-    _add_rotation_track(anim, "AvatarRig/RightLeg", Vector3(deg_to_rad(-22) * amount, 0, 0), Vector3(deg_to_rad(22) * amount, 0, 0))
+    _add_bone_rotation_track(anim, 3, deg_to_rad(-18) * amount, deg_to_rad(18) * amount)
+    _add_bone_rotation_track(anim, 4, deg_to_rad(18) * amount, deg_to_rad(-18) * amount)
+    _add_bone_rotation_track(anim, 5, deg_to_rad(22) * amount, deg_to_rad(-22) * amount)
+    _add_bone_rotation_track(anim, 6, deg_to_rad(-22) * amount, deg_to_rad(22) * amount)
     return anim
+
+func _add_bone_rotation_track(anim: Animation, bone_index: int, first_angle: float, last_angle: float) -> void:
+    var track := anim.add_track(Animation.TYPE_VALUE)
+    anim.track_set_path(track, NodePath("AvatarRig/Skeleton3D:bones/" + str(bone_index) + "/rotation"))
+    anim.track_insert_key(track, 0.0, Quaternion(Vector3.RIGHT, first_angle))
+    anim.track_insert_key(track, 0.4, Quaternion(Vector3.RIGHT, last_angle))
+    anim.track_insert_key(track, 0.8, Quaternion(Vector3.RIGHT, first_angle))
 
 func _make_jump_animation() -> Animation:
     var anim := Animation.new()
