@@ -28,17 +28,77 @@ final class NativeContent {
     };
 
     static final String[][] OLYMPIADS = {
-        {"Олимпиада «Эверест»","1–11 классы • тренировочная подборка"},
-        {"ВсОШ","4–11 классы • предметная подготовка"},
+        {"Олимпиада «Эверест»","1–11 классы • школьные предметы"},
+        {"Олимпиада «Мудрая Сова»","Логика и эрудиция"},
+        {"Олимпиада «Юный Эрудит»","Метапредметная олимпиада"},
+        {"Олимпиада «Формула Успеха»","Точные науки"},
+        {"ВсОШ","4–11 классы • муниципальный этап Заинского района"},
         {"Олимпиады КФУ","5–11 классы • межпредметные направления"},
         {"Иннополис","7–11 классы • информатика и математика"},
         {"Олимпиада «Звезда»","6–11 классы • инженерные дисциплины"},
         {"Олимпиада им. Эйлера","7–8 классы • математика"},
-        {"Будущее химии","8–11 классы • химия и экология"},
+        {"Олимпиада Максвелла","7–8 классы • физика"},
+        {"Будущее химии","8–11 классы • химия"},
         {"Татарский язык","8–11 классы • язык и культура"},
+        {"Международная олимпиада по татарскому языку","8–11 классы • татарский язык"},
+        {"РОЦ РТ","4–11 классы • татарский язык, история Татарстана и геология"},
         {"Юные знатоки Заинска","1–8 классы • краеведение"},
-        {"Региональные олимпиады РТ","4–11 классы • предметная подготовка"}
+        {"Региональные олимпиады РТ","4–11 классы • предметы уточняются"}
     };
+
+    static boolean isEverest(String olympiadName) {
+        return normalizeOlympiadName(olympiadName).contains("эверест");
+    }
+
+    static String[] subjectsForOlympiad(String olympiadName) {
+        String name = normalizeOlympiadName(olympiadName);
+        if (name.isEmpty()) return new String[0];
+
+        if (name.contains("эверест")) {
+            return new String[]{
+                    "Математика", "Русский язык", "Химия", "Физика", "История",
+                    "Информатика", "Татарский язык", "Татарская литература",
+                    "Обществознание", "Геометрия"
+            };
+        }
+        if (name.contains("мудрая сова")) return new String[]{"Логика и эрудиция"};
+        if (name.contains("юный эрудит")) return new String[]{"Межпредметные задания"};
+        if (name.contains("формула успеха")) {
+            return new String[]{"Математика", "Физика", "Химия", "Информатика", "Геометрия"};
+        }
+        if (name.contains("всош")) {
+            return new String[]{"Математика", "Русский язык", "Физика", "Химия", "Информатика"};
+        }
+        if (name.contains("кфу")) return new String[]{"Межпредметные задания"};
+        if (name.contains("иннополис")) return new String[]{"Математика", "Информатика"};
+        if (name.contains("звезда")) return new String[]{"Инженерные дисциплины"};
+        if (name.contains("эйлер")) return new String[]{"Математика"};
+        if (name.contains("максвелл")) return new String[]{"Физика"};
+        if (name.contains("будущее химии")) return new String[]{"Химия"};
+        if (name.contains("международная олимпиада по татарскому языку")) {
+            return new String[]{"Татарский язык"};
+        }
+        if (name.equals("татарский язык")) return new String[]{"Татарский язык"};
+        if (name.contains("роц рт") || name.contains("региональный олимпиад")) {
+            if (name.contains("роц рт")) {
+                return new String[]{"Татарский язык", "История Татарстана", "Геология"};
+            }
+            return new String[0];
+        }
+        if (name.contains("юные знатоки заинска")) return new String[]{"Краеведение"};
+        return new String[0];
+    }
+
+    private static String normalizeOlympiadName(String value) {
+        if (value == null) return "";
+        return value.toLowerCase(java.util.Locale.ROOT)
+                .replace('ё', 'е')
+                .replace("«", "")
+                .replace("»", "")
+                .replace("\"", "")
+                .replace("'", "")
+                .trim();
+    }
 
     private NativeContent() {}
 }
