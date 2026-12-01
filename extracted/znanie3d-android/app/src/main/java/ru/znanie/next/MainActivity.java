@@ -193,7 +193,7 @@ public class MainActivity extends Activity {
         View v = new View(this); l.addView(v, new LinearLayout.LayoutParams(1,dp(h)));
     }
     private void render(String screen) {
-        if ((("olympiads".equals(screen) || "olympiadSubjects".equals(screen)) && !parentAllowOlympiads) ||
+        if ((("olympiads".equals(screen) || "olympiadSubjects".equals(screen) || "olympiadTraining".equals(screen)) && !parentAllowOlympiads) ||
             (("cards".equals(screen) || "botFarmer".equals(screen)) && !parentAllowGames) ||
             (("fgos".equals(screen) || "programs".equals(screen) || "homework".equals(screen) || "learn".equals(screen)) && !parentAllowLearning)) {
             Toast.makeText(this, "Этот раздел временно ограничен родителем.", Toast.LENGTH_LONG).show();
@@ -209,7 +209,7 @@ public class MainActivity extends Activity {
             startActivity(new Intent(this, SchoolProgramActivity.class));
             return;
         }
-        if (!"olympiadSubjects".equals(screen)) olympiadTrainingActive = false;
+        if (!"olympiadSubjects".equals(screen) && !"olympiadTraining".equals(screen)) olympiadTrainingActive = false;
         if (!restoringNavigation && !screen.equals(current)) {
             if ("home".equals(screen)) navigationHistory.clear();
             else navigationHistory.push(current);
@@ -264,6 +264,7 @@ public class MainActivity extends Activity {
         else if ("premium".equals(screen)) premium();
         else if ("olympiads".equals(screen)) olympiads();
         else if ("olympiadSubjects".equals(screen)) olympiadSubjects();
+        else if ("olympiadTraining".equals(screen)) olympiadTraining();
         else if ("fgos".equals(screen)) fgos();
         else if ("cards".equals(screen)) cards();
         else if ("notebook".equals(screen)) notebook();
@@ -612,7 +613,7 @@ public class MainActivity extends Activity {
             Button back = action("Вернуться в раздел", PANEL2);
             back.setTextColor(TEXT);
             empty.addView(back);
-            back.setOnClickListener(v -> { olympiadTrainingActive = false; render(nativeCardOriginScreen); });
+            back.setOnClickListener(v -> returnFromNativeCards());
             // card() already attaches the card to page.
             return;
         }
@@ -628,7 +629,7 @@ public class MainActivity extends Activity {
             Button back = action("Вернуться в раздел", PANEL2);
             back.setTextColor(TEXT);
             done.addView(back);
-            back.setOnClickListener(v -> { olympiadTrainingActive = false; render(nativeCardOriginScreen); });
+            back.setOnClickListener(v -> returnFromNativeCards());
             return;
         }
         NativeContent.Question q=deck.get(nativeCardIndex);
@@ -1555,6 +1556,20 @@ public class MainActivity extends Activity {
         note.addView(label("Встроенные вопросы — тренировочные материалы, а не официальные варианты и не подтверждение регистрации. Состав предметов показывается отдельно для каждой олимпиады; неподтверждённые предметы не добавляются.", 12, MUTED, false));
     }
 
+    private void olympiadTraining() {
+        runNativeCards(quizSubject);
+    }
+
+    private void returnFromNativeCards() {
+        if ("olympiadSubjects".equals(nativeCardOriginScreen) && "olympiadTraining".equals(current)) {
+            olympiadTrainingActive = false;
+            onBackPressed();
+        } else {
+            olympiadTrainingActive = false;
+            render(nativeCardOriginScreen);
+        }
+    }
+
     private void olympiadSubjects() {
         Button backToOlympiads = action("←  Назад к олимпиадам", PANEL2);
         backToOlympiads.setTextColor(TEXT);
@@ -1601,7 +1616,7 @@ public class MainActivity extends Activity {
                 nativeCardOriginScreen = "olympiadSubjects";
                 quizSubject = subject;
                 olympiadTrainingActive = true;
-                runNativeCards(subject);
+                render("olympiadTraining");
             });
         }
 
@@ -1711,12 +1726,8 @@ public class MainActivity extends Activity {
         } catch(Exception e){return false;}
     }
     @Override public void onBackPressed() {
-        if ("olympiadSubjects".equals(current) && olympiadTrainingActive) {
+        if ("olympiadTraining".equals(current) && olympiadTrainingActive) {
             olympiadTrainingActive = false;
-            restoringNavigation = true;
-            render("olympiadSubjects");
-            restoringNavigation = false;
-            return;
         }
         if (!navigationHistory.isEmpty()) {
             String previous = navigationHistory.pop();
