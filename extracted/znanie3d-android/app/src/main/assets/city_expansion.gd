@@ -4,11 +4,13 @@ extends Node3D
 # The original world_hub.gd, player, destinations and save data remain intact.
 
 func _ready() -> void:
+    print("[Znayka] CityExpansion: старт построения города")
     _build_subject_buildings()
     _build_central_plaza()
     _build_crosswalks_and_road_markings()
     _build_street_furniture()
     _build_mascots()
+    print("[Znayka] CityExpansion: город создан")
 
 func _material(color: Color, roughness: float = 0.72, metallic: float = 0.0, glow: bool = false) -> StandardMaterial3D:
     var material := StandardMaterial3D.new()
