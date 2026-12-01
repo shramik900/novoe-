@@ -269,7 +269,7 @@ func _set_camera_mode(mode: String) -> void:
         return
     if mode == "isometric":
         camera.projection = Camera3D.PROJECTION_ORTHOGONAL
-        camera.size = 25
+        camera.size = 32
         camera.position = Vector3(17, 20, 17)
         camera.look_at(Vector3.ZERO, Vector3.UP)
     else:
@@ -332,7 +332,15 @@ func _update_destination_label() -> void:
         "math": "Планета математики • выбрана",
         "science": "Планета науки • выбрана",
         "language": "Планета языка • выбрана",
-        "history": "Планета истории • выбрана"
+        "history": "Планета истории • выбрана",
+        "russian": "Русский язык • учебный центр",
+        "physics": "Физика • лаборатория экспериментов",
+        "chemistry": "Химия • химическая лаборатория",
+        "informatics": "Информатика • цифровая мастерская",
+        "biology": "Биология • мир живой природы",
+        "geography": "География • исследовательский центр",
+        "tatar": "Татарский язык • учебный центр",
+        "literature": "Татарская литература • библиотека"
     }
     destination_label.text = names.get(selected_destination, "Место выбрано")
 
