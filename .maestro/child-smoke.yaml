@@ -11,11 +11,11 @@ appId: ru.znanie.next
 - assertVisible: "Школьная программа"
 - assertVisible: "Класс 1 • темы и уроки только этого класса"
 - scrollUntilVisible:
-    element: "Татарский язык"
+    element: "Татарский язык • объяснения на русском"
     direction: DOWN
-    timeout: 10000
-- assertVisible: "Татарский язык"
-- tapOn: "Открыть темы: Татарский язык"
+    timeout: 15000
+- assertVisible: "Татарский язык • объяснения на русском"
+- tapOn: "Открыть темы: Татарский язык • объяснения на русском"
 - assertVisible: "Әлифба: авазлар һәм хәрефләр"
 - tapOn: "Әлифба: авазлар һәм хәрефләр"
 - assertVisible: "ОБЪЯСНЕНИЕ"

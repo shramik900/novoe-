@@ -3,7 +3,7 @@ appId: ru.znanie.next
 - launchApp:
     clearState: true
 - tapOn: "☰"
-- tapOn: "Школьная программа"
+- tapOn: "Школьные предметы"
 - assertVisible: "Школьная программа"
 - assertVisible: "Класс 1 • темы и уроки только этого класса"
 - tapOn: "2"

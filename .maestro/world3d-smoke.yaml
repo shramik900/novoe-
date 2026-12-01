@@ -10,6 +10,8 @@ appId: ru.znanie.next
     direction: DOWN
     timeout: 10000
 - tapOn: "Открыть большой 3D-мир  →"
-- assertVisible: "ЗНАЙКА  •  ЦЕНТРАЛЬНЫЙ ГОРОД"
+- assertVisible: "ГОРОД ЗНАНИЙ"
+- tapOn: "☰"
+- assertVisible: "Школьные предметы"
 - back
 - assertVisible: "✦  ЗНАЙКА"

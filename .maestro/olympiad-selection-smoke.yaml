@@ -3,6 +3,10 @@ appId: ru.znanie.next
 - launchApp:
     clearState: true
 - tapOn: "☰"
+- scrollUntilVisible:
+    element: "Олимпиады"
+    direction: DOWN
+    timeout: 15000
 - tapOn: "Олимпиады"
 - assertVisible: "Олимпиады и конкурсы"
 - assertVisible: "Эверест"

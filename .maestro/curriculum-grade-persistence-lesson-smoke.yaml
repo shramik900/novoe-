@@ -3,27 +3,29 @@ appId: ru.znanie.next
 - launchApp:
     clearState: true
 - tapOn: "☰"
-- scrollUntilVisible:
-    element: "Профиль и настройки"
-    direction: DOWN
-    timeout: 10000
+- swipe:
+    start: 15%, 85%
+    end: 15%, 25%
+    duration: 650
+- assertVisible: "Профиль и настройки"
 - tapOn: "Профиль и настройки"
 - assertVisible: "Сейчас выбран: 1 класс"
 - tapOn: "Изменить класс"
 - tapOn: "11 класс"
 - assertVisible: "✦  ЗНАЙКА"
 - tapOn: "☰"
-- scrollUntilVisible:
-    element: "Профиль и настройки"
-    direction: DOWN
-    timeout: 10000
+- swipe:
+    start: 15%, 85%
+    end: 15%, 25%
+    duration: 650
+- assertVisible: "Профиль и настройки"
 - tapOn: "Профиль и настройки"
 - assertVisible: "Сейчас выбран: 11 класс"
 - tapOn: "Изменить класс"
 - tapOn: "7 класс"
 - assertVisible: "✦  ЗНАЙКА"
 - tapOn: "☰"
-- tapOn: "Школьная программа"
+- tapOn: "Школьные предметы"
 - assertVisible: "Класс 7 • темы и уроки только этого класса"
 - assertVisible: "Алгебра"
 - tapOn: "Открыть темы"
