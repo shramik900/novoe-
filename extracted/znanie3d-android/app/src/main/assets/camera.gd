@@ -17,6 +17,7 @@ var top_view := false
 var _dragging := false
 var _last_pointer := Vector2.ZERO
 var _pinch_distance := 0.0
+var _touch_points: Dictionary = {}
 var _target_position := Vector3.ZERO
 
 func _ready() -> void:
@@ -59,15 +60,29 @@ func _process(delta: float) -> void:
 func _unhandled_input(event: InputEvent) -> void:
     if event is InputEventScreenTouch:
         if event.pressed:
-            _dragging = event.position.x > get_viewport().get_visible_rect().size.x * 0.42
+            _touch_points[event.index] = event.position
+            _dragging = _touch_points.size() == 1 and event.position.x > get_viewport().get_visible_rect().size.x * 0.42
             _last_pointer = event.position
+            if _touch_points.size() == 2:
+                var points: Array = _touch_points.values()
+                _pinch_distance = points[0].distance_to(points[1])
         else:
+            _touch_points.erase(event.index)
             _dragging = false
-    elif event is InputEventScreenDrag and _dragging:
-        var delta := event.relative
-        yaw -= delta.x * rotation_sensitivity
-        if not top_view:
-            pitch = clamp(pitch - delta.y * rotation_sensitivity, deg_to_rad(-35), deg_to_rad(8))
+            _pinch_distance = 0.0
+    elif event is InputEventScreenDrag:
+        if _touch_points.has(event.index):
+            _touch_points[event.index] = event.position
+        if _touch_points.size() >= 2:
+            var points: Array = _touch_points.values()
+            var distance: float = points[0].distance_to(points[1])
+            if _pinch_distance > 0.0:
+                zoom_distance = clamp(zoom_distance + (_pinch_distance - distance) * 0.025, min_zoom, max_zoom)
+            _pinch_distance = distance
+        elif _dragging:
+            yaw -= event.relative.x * rotation_sensitivity
+            if not top_view:
+                pitch = clamp(pitch - event.relative.y * rotation_sensitivity, deg_to_rad(-35), deg_to_rad(8))
     elif event is InputEventMouseButton:
         if event.button_index == MOUSE_BUTTON_LEFT:
             _dragging = event.pressed
