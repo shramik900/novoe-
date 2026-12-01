@@ -7,7 +7,7 @@ appId: ru.znanie.next
 - assertVisible: "Олимпиады"
 - assertVisible: "Олимпиада «Эверест»"
 - tapOn: "Участвовать  →"
-- assertVisible: "Предметы именно этой олимпиады"
+- assertVisible: "Предметы именно этой олимпиады. Выбери предмет, чтобы открыть задания."
 - assertVisible: "Математика"
 - assertVisible: "Татарский язык"
 - scrollUntilVisible:
@@ -18,7 +18,7 @@ appId: ru.znanie.next
 - assertVisible: "Билет 1 из 1"
 - assertVisible: "Улитка поднимается на 3 м за день и сползает на 2 м за ночь. За сколько дней она достигнет вершины столба высотой 10 м?"
 - tapOn: "←  Назад к предметам олимпиады"
-- assertVisible: "Предметы именно этой олимпиады"
+- assertVisible: "Предметы именно этой олимпиады. Выбери предмет, чтобы открыть задания."
 - scrollUntilVisible:
     element: "Татарская литература"
     direction: DOWN
@@ -27,7 +27,7 @@ appId: ru.znanie.next
 - assertVisible: "Материалы готовятся"
 - assertVisible: "Здесь пока нет заданий"
 - tapOn: "Вернуться в раздел"
-- assertVisible: "Предметы именно этой олимпиады"
+- assertVisible: "Предметы именно этой олимпиады. Выбери предмет, чтобы открыть задания."
 - tapOn: "←  Назад к олимпиадам"
 - assertVisible: "Олимпиады"
 - assertVisible: "Олимпиада «Эверест»"
