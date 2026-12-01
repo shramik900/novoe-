@@ -1,0 +1,67 @@
+appId: ru.znanie.next
+---
+- launchApp:
+    clearState: true
+- tapOn: "☰"
+- scrollUntilVisible:
+    element: "Профиль и настройки"
+    direction: DOWN
+    timeout: 15000
+- assertVisible: "Профиль и настройки"
+- tapOn: "Профиль и настройки"
+- assertVisible: "Сейчас выбран: 1 класс"
+- tapOn: "Изменить класс"
+- tapOn: "11 класс"
+- assertVisible: "✦  ЗНАЙКА"
+- tapOn: "☰"
+- scrollUntilVisible:
+    element: "Профиль и настройки"
+    direction: DOWN
+    timeout: 15000
+- assertVisible: "Профиль и настройки"
+- tapOn: "Профиль и настройки"
+- assertVisible: "Сейчас выбран: 11 класс"
+- tapOn: "Изменить класс"
+- tapOn: "7 класс"
+- assertVisible: "✦  ЗНАЙКА"
+- tapOn: "☰"
+- tapOn: "Школьные предметы"
+- assertVisible: "Класс 7 • темы и уроки только этого класса"
+- assertVisible: "Алгебра"
+- scrollUntilVisible:
+    element: "Открыть темы: Алгебра"
+    direction: DOWN
+    timeout: 10000
+- tapOn: "Открыть темы: Алгебра"
+- assertVisible: "Линейные уравнения и задачи"
+- tapOn: "Линейные уравнения и задачи"
+- scrollUntilVisible:
+    element: "ОБЪЯСНЕНИЕ"
+    direction: DOWN
+    timeout: 10000
+- assertVisible: "ОБЪЯСНЕНИЕ"
+- scrollUntilVisible:
+    element: "РАЗОБРАННЫЙ ПРИМЕР"
+    direction: DOWN
+    timeout: 10000
+- assertVisible: "РАЗОБРАННЫЙ ПРИМЕР"
+- scrollUntilVisible:
+    element: "ОТВЕТ И РАЗБОР"
+    direction: DOWN
+    timeout: 10000
+- assertVisible: "ОТВЕТ И РАЗБОР"
+- scrollUntilVisible:
+    element: "МАТЕРИАЛ ПРОХОДИТ ПРОВЕРКУ"
+    direction: DOWN
+    timeout: 10000
+- assertVisible: "МАТЕРИАЛ ПРОХОДИТ ПРОВЕРКУ"
+- assertVisible: "Открыть 3D-практику"
+- tapOn: "Открыть 3D-практику"
+- assertVisible: "⚖  Алгебраические весы"
+- assertVisible: "Линейные уравнения и задачи"
+- back
+- assertVisible: "Открыть 3D-практику"
+- back
+- assertVisible: "Класс 7 • темы и уроки только этого класса"
+- back
+- assertVisible: "✦  ЗНАЙКА"

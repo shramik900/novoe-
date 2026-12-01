@@ -1,0 +1,17 @@
+appId: ru.znanie.next
+---
+- launchApp:
+    clearState: true
+- tapOn: "☰"
+- tapOn: "Обучающие карточки 3D"
+- assertVisible: "Обучающие 3D-миры"
+- scrollUntilVisible:
+    element: "Открыть большой 3D-мир  →"
+    direction: DOWN
+    timeout: 10000
+- tapOn: "Открыть большой 3D-мир  →"
+- assertVisible: "ГОРОД ЗНАНИЙ"
+- tapOn: "☰"
+- assertVisible: "Школьные предметы"
+- back
+- assertVisible: "✦  ЗНАЙКА"

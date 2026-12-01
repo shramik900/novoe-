@@ -1,0 +1,24 @@
+appId: ru.znanie.next
+---
+- launchApp:
+    clearState: true
+- tapOn: "☰"
+- scrollUntilVisible:
+    element: "Олимпиады"
+    direction: DOWN
+    timeout: 15000
+- tapOn: "Олимпиады"
+- assertVisible: "Олимпиады и конкурсы"
+- assertVisible: "Эверест"
+- scrollUntilVisible:
+    element: "Выбрать предмет  →"
+    direction: DOWN
+    timeout: 10000
+- tapOn: "Выбрать предмет  →"
+- assertVisible: "Эверест • предметы"
+- tapOn: "Математика"
+- assertVisible: "⚖  Алгебраические весы"
+- back
+- assertVisible: "Олимпиады и конкурсы"
+- back
+- assertVisible: "✦  ЗНАЙКА"

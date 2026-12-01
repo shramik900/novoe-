@@ -1,0 +1,49 @@
+appId: ru.znanie.next
+---
+- launchApp:
+    clearState: true
+- tapOn: "☰"
+- tapOn: "Школьные предметы"
+- assertVisible: "Школьная программа"
+- assertVisible: "Класс 1 • темы и уроки только этого класса"
+- tapOn: "2"
+- assertVisible: "Класс 2 • темы и уроки только этого класса"
+- tapOn: "3"
+- assertVisible: "Класс 3 • темы и уроки только этого класса"
+- tapOn: "4"
+- assertVisible: "Класс 4 • темы и уроки только этого класса"
+- tapOn: "5"
+- assertVisible: "Класс 5 • темы и уроки только этого класса"
+- tapOn: "6"
+- assertVisible: "Класс 6 • темы и уроки только этого класса"
+- tapOn: "7"
+- assertVisible: "Класс 7 • темы и уроки только этого класса"
+- scrollUntilVisible:
+    element: "8"
+    direction: RIGHT
+    timeout: 10000
+- tapOn: "8"
+- assertVisible: "Класс 8 • темы и уроки только этого класса"
+- scrollUntilVisible:
+    element: "9"
+    direction: RIGHT
+    timeout: 10000
+- tapOn: "9"
+- assertVisible: "Класс 9 • темы и уроки только этого класса"
+- scrollUntilVisible:
+    element: "10"
+    direction: RIGHT
+    timeout: 10000
+- tapOn: "10"
+- assertVisible: "Класс 10 • темы и уроки только этого класса"
+- scrollUntilVisible:
+    element: "11"
+    direction: RIGHT
+    timeout: 10000
+- tapOn: "11"
+- assertVisible: "Класс 11 • темы и уроки только этого класса"
+- back
+- tapOn: "☰"
+- tapOn: "Школьные предметы"
+- assertVisible: "Класс 11 • темы и уроки только этого класса"
+- back

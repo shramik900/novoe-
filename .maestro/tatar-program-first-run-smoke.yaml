@@ -1,0 +1,68 @@
+appId: ru.znanie.next
+---
+- launchApp:
+    clearState: true
+- assertNotVisible: "Выбери программу татарского языка"
+# The Tatar learning-language selector is inside Settings/Profile, not on first launch.
+- tapOn: "☰"
+- scrollUntilVisible:
+    element: "Профиль и настройки"
+    direction: DOWN
+    timeout: 15000
+- assertVisible: "Профиль и настройки"
+- tapOn: "Профиль и настройки"
+- assertVisible: "Настройки и профиль"
+# The settings page is a long scrollable screen; bring the language card into view.
+- scrollUntilVisible:
+    element: "ЯЗЫК ИЗУЧЕНИЯ ТАТАРСКОГО"
+    direction: DOWN
+    timeout: 15000
+- assertVisible: "ЯЗЫК ИЗУЧЕНИЯ ТАТАРСКОГО"
+- assertVisible: "Объяснения и обучение на русском языке"
+- tapOn: "Выбрать язык обучения"
+- assertVisible: "Язык изучения татарского"
+- assertVisible: "Русский вариант — объяснения и обучение на русском"
+- assertVisible: "Татарский вариант — полностью на татарском"
+- tapOn: "Татарский вариант — полностью на татарском"
+- scrollUntilVisible:
+    element: "Выбрать язык обучения"
+    direction: DOWN
+    timeout: 10000
+- assertVisible: "Обучение полностью на татарском языке"
+# Reopen the selector to verify the choice is persisted in Settings.
+- tapOn: "Выбрать язык обучения"
+- assertVisible: "Язык изучения татарского"
+- assertVisible: "Татарский вариант — полностью на татарском"
+- tapOn: "Отмена"
+# Verify the selected language changes real lesson content, not only the profile label.
+- tapOn: "☰"
+- tapOn: "Школьные предметы"
+- assertVisible: "Сыйныф 1 • бу сыйныфның темалары һәм дәресләре"
+- scrollUntilVisible:
+    element: "Татар теле • тулысынча татарча укыту"
+    direction: DOWN
+    timeout: 10000
+- tapOn: "Темаларны ачарга: Татар теле • тулысынча татарча укыту"
+- assertVisible: "Авазлар һәм хәрефләр"
+- tapOn: "Авазлар һәм хәрефләр"
+- scrollUntilVisible:
+    element: "ДӘРЕСНЕҢ МАКСАТЫ"
+    direction: DOWN
+    timeout: 10000
+- assertVisible: "ДӘРЕСНЕҢ МАКСАТЫ"
+- scrollUntilVisible:
+    element: "АҢЛАТМА"
+    direction: DOWN
+    timeout: 10000
+- assertVisible: "АҢЛАТМА"
+- assertNotVisible: "ОБЪЯСНЕНИЕ"
+- scrollUntilVisible:
+    element: "МАТЕРИАЛ ТИКШЕРҮДӘ"
+    direction: DOWN
+    timeout: 10000
+- assertVisible: "МАТЕРИАЛ ТИКШЕРҮДӘ"
+- scrollUntilVisible:
+    element: "Авазны әйтәбез һәм ишетәбез, хәрефне күрәбез һәм язабыз. Татар телендә сузык һәм тартык авазлар бар. Сузыклар калын һәм нечкә була."
+    direction: DOWN
+    timeout: 10000
+- assertVisible: "Авазны әйтәбез һәм ишетәбез, хәрефне күрәбез һәм язабыз. Татар телендә сузык һәм тартык авазлар бар. Сузыклар калын һәм нечкә була."

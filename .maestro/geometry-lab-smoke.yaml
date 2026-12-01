@@ -1,0 +1,24 @@
+appId: ru.znanie.next
+---
+- launchApp:
+    clearState: true
+- tapOn: "☰"
+- tapOn: "Обучающие карточки 3D"
+- assertVisible: "Обучающие 3D-миры"
+- tapOn: "Играть: Весы и числа"
+- assertVisible: "⚖  Алгебраические весы"
+- tapOn: "Открыть 3D-лабораторию геометрии"
+- assertVisible: "3D-лаборатория геометрии"
+- tapOn: "Призма"
+- assertVisible: "ТРИУГОЛЬНАЯ ПРИЗМА"
+- tapOn: "5"
+- assertVisible: "✓ Верно! У фигуры 5 граней."
+- tapOn: "Следующий вопрос"
+- tapOn: "9"
+- assertVisible: "✓ Верно! У фигуры 9 рёбер."
+- tapOn: "Пирамида"
+- assertVisible: "ЧЕТЫРЁХУГОЛЬНАЯ ПИРАМИДА"
+- tapOn: "Следующий вопрос"
+- tapOn: "Следующий вопрос"
+- tapOn: "5"
+- assertVisible: "✓ Верно! У фигуры 5 вершин."
