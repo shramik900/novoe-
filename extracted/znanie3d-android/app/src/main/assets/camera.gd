@@ -18,7 +18,6 @@ var _dragging := false
 var _last_pointer := Vector2.ZERO
 var _pinch_distance := 0.0
 var _touch_points: Dictionary = {}
-var _target_position := Vector3.ZERO
 
 func _ready() -> void:
     spring_arm = SpringArm3D.new()
