@@ -29,7 +29,10 @@ settings.write_text(text)
 
 app_gradle = ANDROID / "app/build.gradle"
 text = app_gradle.read_text()
-text = re.sub(r"\s*// Isolated 3D runtime prototype,.*?\n\s*implementation 'org\.godotengine:godot:[^']+'\s*\n", "\n    // Unity 3D city is embedded as a library; native learning screens and sync remain in this app.\n    implementation project(':unityLibrary')\n", text, flags=re.S)
+text = re.sub(r"(?m)^\s*// Isolated 3D runtime prototype;[^\n]*\n\s*implementation 'org\.godotengine:godot:[^']+'\s*\n", "\n    // Unity 3D city is embedded as a library; native learning screens and sync remain in this app.\n    implementation project(':unityLibrary')\n", text)
+text = re.sub(r"(?m)^\s*// Godot publishes Fragment[^\n]*\n\s*// extends FragmentActivity[^\n]*\n\s*implementation 'androidx\.fragment:fragment:[^']+'\s*\n", "", text)
+if "org.godotengine:godot" in text:
+    raise SystemExit("Godot runtime dependency remained after Unity integration patch")
 if "implementation project(':unityLibrary')" not in text:
     text = text.replace("dependencies {", "dependencies {\n    implementation project(':unityLibrary')", 1)
 app_gradle.write_text(text)
