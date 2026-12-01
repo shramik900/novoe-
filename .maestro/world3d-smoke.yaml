@@ -6,10 +6,10 @@ appId: ru.znanie.next
 - tapOn: "Обучающие карточки 3D"
 - assertVisible: "Обучающие 3D-миры"
 - scrollUntilVisible:
-    element: "Открыть большой 3D-мир"
+    element: "Открыть большой 3D-мир  →"
     direction: DOWN
     timeout: 10000
-- tapOn: "Открыть большой 3D-мир"
+- tapOn: "Открыть большой 3D-мир  →"
 - assertVisible: "ЗНАЙКА  •  ЦЕНТРАЛЬНЫЙ ГОРОД"
 - back
 - assertVisible: "✦  ЗНАЙКА"
