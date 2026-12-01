@@ -29,6 +29,7 @@ jobs:
           cp extracted/znanie3d-android/app/src/main/assets/player.gd znayka-3d-game-changes/
           cp extracted/znanie3d-android/app/src/main/assets/camera.gd znayka-3d-game-changes/
           cp extracted/znanie3d-android/app/src/main/assets/project.godot znayka-3d-game-changes/
+          cp -r extracted/znanie3d-android/app/src/main/assets/models znayka-3d-game-changes/
           zip -r znayka-3d-game-changes.zip znayka-3d-game-changes
       - name: Upload changes archive
         uses: actions/upload-artifact@v4
