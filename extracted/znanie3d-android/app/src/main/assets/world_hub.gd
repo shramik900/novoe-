@@ -9,9 +9,13 @@ var move_axis := Vector2.ZERO
 var selected_destination := "central_city"
 var destination_label: Label
 var joystick_knob: Panel
+var camera_rig: Node3D
+var zone_button: Button
+var current_zone := ""
 var destinations: Dictionary = {}
 
 func _ready() -> void:
+    _setup_input_actions()
     _build_environment()
     _build_ground()
     _build_player()
@@ -25,19 +29,56 @@ func _ready() -> void:
 func _build_environment() -> void:
     var world_env := WorldEnvironment.new()
     var env := Environment.new()
-    env.background_mode = Environment.BG_COLOR
-    env.background_color = Color(0.035, 0.055, 0.11)
-    env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-    env.ambient_light_color = Color(0.72, 0.79, 1.0)
-    env.ambient_light_energy = 0.72
+    env.background_mode = Environment.BG_SKY
+    var sky := Sky.new()
+    var sky_material := ProceduralSkyMaterial.new()
+    sky_material.sky_top_color = Color(0.12, 0.30, 0.58)
+    sky_material.sky_horizon_color = Color(0.68, 0.82, 0.96)
+    sky_material.ground_bottom_color = Color(0.12, 0.17, 0.22)
+    sky_material.ground_horizon_color = Color(0.46, 0.55, 0.63)
+    sky_material.sun_angle_max = 18.0
+    sky.sky_material = sky_material
+    env.sky = sky
+    env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
+    env.ambient_light_energy = 0.85
+    env.reflected_light_source = Environment.REFLECTION_SOURCE_SKY
+    env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+    env.fog_enabled = true
+    env.fog_light_color = Color(0.62, 0.73, 0.84)
+    env.fog_density = 0.006
+    env.ssao_enabled = true
+    env.ssao_radius = 1.2
+    env.ssao_intensity = 1.15
+    env.ssao_power = 1.4
     world_env.environment = env
     add_child(world_env)
 
     var sun := DirectionalLight3D.new()
-    sun.rotation_degrees = Vector3(-52, -32, 0)
-    sun.light_energy = 1.35
+    sun.name = "SunWithShadows"
+    sun.rotation_degrees = Vector3(-48, -32, 0)
+    sun.light_color = Color(1.0, 0.91, 0.78)
+    sun.light_energy = 1.25
     sun.shadow_enabled = true
+    sun.directional_shadow_max_distance = 65.0
+    sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
     add_child(sun)
+
+func _setup_input_actions() -> void:
+    var actions := {
+        "move_left": KEY_A,
+        "move_right": KEY_D,
+        "move_forward": KEY_W,
+        "move_back": KEY_S,
+        "run": KEY_SHIFT
+    }
+    for action_name in actions:
+        if not InputMap.has_action(action_name):
+            InputMap.add_action(action_name)
+        var event := InputEventKey.new()
+        event.keycode = actions[action_name]
+        InputMap.action_add_event(action_name, event)
+    if not InputMap.has_action("jump"):
+        InputMap.add_action("jump")
 
 func _build_ground() -> void:
     var ground := MeshInstance3D.new()
@@ -76,35 +117,15 @@ func _add_path(at: Vector3, size: Vector3, color: Color) -> void:
     add_child(mesh_instance)
 
 func _build_player() -> void:
-    player = CharacterBody3D.new()
-    player.name = "ZnaykaExplorer"
-    player.position = Vector3(0, 0.9, 5)
-
-    var shape_node := CollisionShape3D.new()
-    var capsule_shape := CapsuleShape3D.new()
-    capsule_shape.radius = 0.36
-    capsule_shape.height = 1.65
-    shape_node.shape = capsule_shape
-    player.add_child(shape_node)
-
-    var avatar := MeshInstance3D.new()
-    var capsule := CapsuleMesh.new()
-    capsule.radius = 0.36
-    capsule.height = 1.65
-    avatar.mesh = capsule
-    var avatar_mat := StandardMaterial3D.new()
-    avatar_mat.albedo_color = Color(0.22, 0.72, 0.95)
-    avatar_mat.metallic = 0.12
-    avatar_mat.roughness = 0.28
-    avatar.material_override = avatar_mat
-    player.add_child(avatar)
-    add_child(player)
-
-    camera = Camera3D.new()
-    camera.name = "WorldCamera"
-    camera.current = true
-    camera.fov = 58
-    add_child(camera)
+    player = get_node_or_null("Player") as CharacterBody3D
+    camera_rig = get_node_or_null("CameraRig")
+    if player == null:
+        push_error("Player node missing from world_hub.tscn")
+        return
+    player.position = Vector3(0, 0.12, 5)
+    if camera_rig != null:
+        camera_rig.set_target(player)
+        camera = camera_rig.get("camera") as Camera3D
 
 func _build_city_destinations() -> void:
     _add_building("academy", "АКАДЕМИЯ", Vector3(-7, 1.1, -5), Vector3(3.2, 2.2, 3.2), Color(0.34, 0.53, 0.95))
@@ -145,6 +166,20 @@ func _add_building(id: String, title: String, at: Vector3, size: Vector3, color:
     add_child(body)
     _add_label(title, at + Vector3(0, size.y * 0.95, 0))
     destinations[id] = body
+    var zone := Area3D.new()
+    zone.name = "EntryZone_" + id
+    zone.position = at
+    zone.collision_layer = 0
+    zone.collision_mask = 1
+    var zone_shape := CollisionShape3D.new()
+    var zone_sphere := SphereShape3D.new()
+    zone_sphere.radius = 2.8
+    zone_shape.shape = zone_sphere
+    zone_shape.position.y = 1.0
+    zone.add_child(zone_shape)
+    zone.body_entered.connect(_on_zone_entered.bind(id, title))
+    zone.body_exited.connect(_on_zone_exited.bind(id))
+    add_child(zone)
 
 func _build_planets() -> void:
     _add_planet("math", "ПЛАНЕТА МАТЕМАТИКИ", Vector3(0, 2.4, -11), Color(0.97, 0.68, 0.25))
@@ -283,6 +318,39 @@ func _build_ui() -> void:
     action_button.offset_bottom = -24
     action_button.add_theme_font_size_override("font_size", 15)
     root.add_child(action_button)
+    zone_button = _make_ui_button("ВОЙТИ", _enter_current_zone)
+    zone_button.anchor_left = 0.5
+    zone_button.anchor_right = 0.5
+    zone_button.anchor_top = 1.0
+    zone_button.anchor_bottom = 1.0
+    zone_button.offset_left = -72
+    zone_button.offset_right = 72
+    zone_button.offset_top = -108
+    zone_button.offset_bottom = -58
+    zone_button.visible = false
+    root.add_child(zone_button)
+
+func _on_zone_entered(body: Node3D, zone_id: String, zone_title: String) -> void:
+    if body != player:
+        return
+    current_zone = zone_id
+    if destination_label != null:
+        destination_label.text = zone_title
+    if zone_button != null:
+        zone_button.visible = true
+
+func _on_zone_exited(body: Node3D, zone_id: String) -> void:
+    if body != player or current_zone != zone_id:
+        return
+    current_zone = ""
+    if zone_button != null:
+        zone_button.visible = false
+
+func _enter_current_zone() -> void:
+    if current_zone != "":
+        selected_destination = current_zone
+        _update_destination_label()
+        _save_state()
 
 func _panel_style(bg: Color, radius: int, border: Color, border_width: int = 1) -> StyleBoxFlat:
     var style := StyleBoxFlat.new()
@@ -335,51 +403,31 @@ func _update_joystick(local_position: Vector2) -> void:
         offset = offset.normalized() * radius
     joystick_knob.position = center + offset - joystick_knob.size * 0.5
     move_axis = Vector2(offset.x / radius, offset.y / radius)
+    if player != null:
+        player.set_mobile_axis(move_axis)
 
 func _reset_joystick() -> void:
     move_axis = Vector2.ZERO
+    if player != null:
+        player.set_mobile_axis(Vector2.ZERO)
     if joystick_knob != null:
         joystick_knob.position = Vector2(48, 48)
 
 func _jump_player() -> void:
-    if player != null and player.is_on_floor():
-        player.velocity.y = 5.2
+    if player != null:
+        player.request_jump()
 
 func _set_camera_mode(mode: String) -> void:
     camera_mode = mode
-    if camera == null or player == null:
-        return
-    if mode == "isometric":
-        camera.projection = Camera3D.PROJECTION_ORTHOGONAL
-        camera.size = 40
-        camera.position = Vector3(17, 20, 17)
-        camera.look_at(Vector3.ZERO, Vector3.UP)
-    else:
-        camera.projection = Camera3D.PROJECTION_PERSPECTIVE
-        camera.fov = 62
-        camera.position = player.global_position + Vector3(0, 4.2, 7.5)
-        camera.look_at(player.global_position + Vector3(0, 1, 0), Vector3.UP)
-    camera.make_current()
+    if camera_rig != null:
+        camera_rig.set_top_view(mode == "isometric")
+    if camera != null:
+        camera.make_current()
 
-func _physics_process(delta: float) -> void:
-    if player == null:
-        return
-    var direction := Vector3(move_axis.x, 0, move_axis.y)
-    if direction.length() > 1.0:
-        direction = direction.normalized()
-    player.velocity.x = direction.x * 4.2
-    player.velocity.z = direction.z * 4.2
-    if not player.is_on_floor():
-        player.velocity.y -= 9.8 * delta
-    else:
-        player.velocity.y = -0.15
-    player.move_and_slide()
 
-func _process(_delta: float) -> void:
-    if camera_mode == "third_person" and camera != null and player != null:
-        var target := player.global_position + Vector3(0, 4.2, 7.5)
-        camera.global_position = camera.global_position.lerp(target, 0.12)
-        camera.look_at(player.global_position + Vector3(0, 1, 0), Vector3.UP)
+func _physics_process(_delta: float) -> void:
+    pass
+
 
 func _unhandled_input(event: InputEvent) -> void:
     if event is InputEventScreenTouch and event.pressed:
