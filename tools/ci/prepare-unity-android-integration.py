@@ -72,6 +72,10 @@ for legacy_name in ("project.godot", "world_hub.gd", "world_hub.tscn"):
 
 manifest = ANDROID / "app/src/main/AndroidManifest.xml"
 text = manifest.read_text()
+legacy_features = '    <uses-feature android:glEsVersion="0x00020000" android:required="true" />\n    <uses-feature android:glEsVersion="0x00030000" android:required="false" />'
+if legacy_features not in text:
+    raise SystemExit("Expected legacy GLES feature declarations were not found")
+text = text.replace(legacy_features, '    <uses-feature android:glEsVersion="0x00030000" android:required="true" />')
 text = text.replace('android:supportsRtl="true">', 'android:supportsRtl="true"\n        android:hardwareAccelerated="true">')
 text = text.replace('android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout"', 'android:configChanges="mcc|mnc|locale|touchscreen|keyboard|keyboardHidden|navigation|orientation|screenLayout|uiMode|screenSize|smallestScreenSize|fontScale|layoutDirection|density"')
 text = text.replace('android:name=".World3DActivity"','android:name=".World3DActivity"')
