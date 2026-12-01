@@ -828,7 +828,7 @@ public class MainActivity extends Activity {
         classButton.setTextColor(Color.rgb(45, 104, 207));
         profileCard.addView(classButton);
         classButton.setOnClickListener(v -> chooseGrade());
-        page.addView(profileCard, new LinearLayout.LayoutParams(-1, -2));
+        // card() already attaches the card to the current page; do not add it twice.
 
         space(page, 9);
         LinearLayout progressCard = card();
