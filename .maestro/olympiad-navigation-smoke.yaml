@@ -9,6 +9,10 @@ appId: ru.znanie.next
 - tapOn: "Участвовать  →"
 - assertVisible: "Предметы именно этой олимпиады. Выбери предмет, чтобы открыть задания."
 - assertVisible: "Математика"
+- scrollUntilVisible:
+    element: "Татарский язык"
+    direction: DOWN
+    timeout: 10000
 - assertVisible: "Татарский язык"
 - scrollUntilVisible:
     element: "Математика"
