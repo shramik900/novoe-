@@ -124,7 +124,7 @@ func _build_player() -> void:
         return
     player.position = Vector3(0, 0.12, 5)
     if camera_rig != null:
-        camera_rig.set_target(player)
+        camera_rig.call("set_target", player)
         camera = camera_rig.get("camera") as Camera3D
 
 func _build_city_destinations() -> void:
@@ -223,6 +223,21 @@ func _add_planet(id: String, title: String, at: Vector3, color: Color) -> void:
     add_child(body)
     _add_label(title, at + Vector3(0, 1.65, 0))
     destinations[id] = body
+
+    var entry_zone := Area3D.new()
+    entry_zone.name = "PlanetEntryZone_" + id
+    entry_zone.position = at
+    entry_zone.collision_layer = 0
+    entry_zone.collision_mask = 1
+    var entry_shape := CollisionShape3D.new()
+    var entry_sphere := SphereShape3D.new()
+    entry_sphere.radius = 3.2
+    entry_shape.shape = entry_sphere
+    entry_shape.position.y = 1.0
+    entry_zone.add_child(entry_shape)
+    entry_zone.body_entered.connect(_on_zone_entered.bind(id, title))
+    entry_zone.body_exited.connect(_on_zone_exited.bind(id))
+    add_child(entry_zone)
 
 func _add_label(value: String, at: Vector3) -> void:
     var label_3d := Label3D.new()
@@ -404,29 +419,25 @@ func _update_joystick(local_position: Vector2) -> void:
     joystick_knob.position = center + offset - joystick_knob.size * 0.5
     move_axis = Vector2(offset.x / radius, offset.y / radius)
     if player != null:
-        player.set_mobile_axis(move_axis)
+        player.call("set_mobile_axis", move_axis)
 
 func _reset_joystick() -> void:
     move_axis = Vector2.ZERO
     if player != null:
-        player.set_mobile_axis(Vector2.ZERO)
+        player.call("set_mobile_axis", Vector2.ZERO)
     if joystick_knob != null:
         joystick_knob.position = Vector2(48, 48)
 
 func _jump_player() -> void:
     if player != null:
-        player.request_jump()
+        player.call("request_jump")
 
 func _set_camera_mode(mode: String) -> void:
     camera_mode = mode
     if camera_rig != null:
-        camera_rig.set_top_view(mode == "isometric")
+        camera_rig.call("set_top_view", mode == "isometric")
     if camera != null:
         camera.make_current()
-
-
-func _physics_process(_delta: float) -> void:
-    pass
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -436,6 +447,8 @@ func _unhandled_input(event: InputEvent) -> void:
         _pick_destination(event.position)
 
 func _pick_destination(screen_position: Vector2) -> void:
+    if camera == null or player == null:
+        return
     var origin := camera.project_ray_origin(screen_position)
     var direction := camera.project_ray_normal(screen_position)
     var query := PhysicsRayQueryParameters3D.create(origin, origin + direction * 80.0)
