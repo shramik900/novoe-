@@ -38,6 +38,7 @@ func set_target(node: Node3D) -> void:
     target = node
     if target != null:
         global_position = target.global_position + Vector3(0, 1.1, 0)
+        spring_arm.add_excluded_object(target.get_rid())
 
 func set_top_view(enabled: bool) -> void:
     top_view = enabled
