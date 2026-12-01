@@ -46,10 +46,6 @@ func _build_environment() -> void:
     env.fog_enabled = true
     env.fog_light_color = Color(0.62, 0.73, 0.84)
     env.fog_density = 0.006
-    env.ssao_enabled = true
-    env.ssao_radius = 1.2
-    env.ssao_intensity = 1.15
-    env.ssao_power = 1.4
     world_env.environment = env
     add_child(world_env)
 
@@ -59,8 +55,8 @@ func _build_environment() -> void:
     sun.light_color = Color(1.0, 0.91, 0.78)
     sun.light_energy = 1.25
     sun.shadow_enabled = true
-    sun.directional_shadow_max_distance = 65.0
-    sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
+    sun.directional_shadow_max_distance = 35.0
+    sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
     add_child(sun)
 
 func _setup_input_actions() -> void:
