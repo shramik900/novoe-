@@ -1,0 +1,1 @@
+Build trigger after correcting Android SDK setup. The CI job normalizes source images to real PNG before Godot import.
