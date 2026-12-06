@@ -14,6 +14,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
       - name: Install Godot 4.4.1
         uses: chickensoft-games/setup-godot@v2
         with:
@@ -21,11 +25,26 @@ jobs:
           use-dotnet: false
       - uses: android-actions/setup-android@v3
       - name: Install Android SDK
-        run: sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0"
-      - name: Import project
+        run: sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0" "cmdline-tools;latest"
+      - name: Install matching Godot export templates
+        run: |
+          mkdir -p "$HOME/.local/share/godot/export_templates/4.4.1.stable"
+          curl -L "https://github.com/godotengine/godot/releases/download/4.4.1/Godot_v4.4.1-stable_export_templates.tpz" -o /tmp/godot-templates.tpz
+          unzip -q /tmp/godot-templates.tpz -d /tmp/godot-templates
+          cp -a /tmp/godot-templates/templates/. "$HOME/.local/share/godot/export_templates/4.4.1.stable/"
+      - name: Convert mislabeled source images to real PNG
+        run: |
+          python -m pip install --quiet Pillow
+          python - <<'PY'
+          from PIL import Image
+          for path in ("godot/assets/background/bg.png", "godot/assets/reference/c.png"):
+              image = Image.open(path).convert("RGBA")
+              image.save(path, format="PNG", optimize=True)
+          PY
+      - name: Import Godot resources
         working-directory: godot
         run: godot --headless --editor --path . --quit
-      - name: Export APK
+      - name: Export Android APK
         working-directory: godot
         run: |
           mkdir -p build
