@@ -31,7 +31,7 @@ jobs:
       - name: Install matching Godot export templates
         run: |
           mkdir -p "$HOME/.local/share/godot/export_templates/4.4.1.stable"
-          curl -L "https://github.com/godotengine/godot/releases/download/4.4.1/Godot_v4.4.1-stable_export_templates.tpz" -o /tmp/godot-templates.tpz
+          curl -L "https://github.com/godotengine/godot/releases/download/4.4.1-stable/Godot_v4.4.1-stable_export_templates.tpz" -o /tmp/godot-templates.tpz
           unzip -q /tmp/godot-templates.tpz -d /tmp/godot-templates
           cp -a /tmp/godot-templates/templates/. "$HOME/.local/share/godot/export_templates/4.4.1.stable/"
       - name: Convert mislabeled source images to real PNG
